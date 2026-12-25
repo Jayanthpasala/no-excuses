@@ -59,10 +59,11 @@ if (!PHONE) {
     const openssl = ['C:/Program Files/Git/usr/bin/openssl.exe', 'C:/Program Files/Git/mingw64/bin/openssl.exe'].find(existsSync) ?? 'openssl';
     execFileSync(openssl, ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '14', '-keyout', key, '-out', cert, '-config', join(box, 'make.cnf')], { stdio: 'ignore' });
   }
-  const code = randomBytes(8).toString('hex'), same = (a) => typeof a === 'string' && a.length === code.length && timingSafeEqual(Buffer.from(a), Buffer.from(code));
+  // PHONE_CODE keeps the same link after a restart. The cookie is Lax, because a link tapped in another app does not send a Strict one.
+  const code = /^[0-9a-f]{16}$/.test(process.env.PHONE_CODE ?? '') ? process.env.PHONE_CODE : randomBytes(8).toString('hex'), same = (a) => typeof a === 'string' && a.length === code.length && timingSafeEqual(Buffer.from(a), Buffer.from(code));
   createSafeServer({ key: readFileSync(key), cert: readFileSync(cert) }, async (req, res) => {
     const url = new URL(req.url, `https://${home}`);
-    if (same(url.searchParams.get('code') ?? '')) return res.writeHead(302, { location: url.pathname, 'set-cookie': `code=${code}; HttpOnly; Secure; SameSite=Strict; Path=/` }).end();
+    if (same(url.searchParams.get('code') ?? '')) return res.writeHead(302, { location: url.pathname, 'set-cookie': `code=${code}; HttpOnly; Secure; SameSite=Lax; Path=/` }).end();
     if (!same(/(?:^|; )code=([0-9a-f]+)/.exec(req.headers.cookie ?? '')?.[1])) return res.writeHead(403).end('Open the full link again.');
     if (url.pathname === '/save-points' && own(req, 'https')) return savePoints(req, res);
     if (own(req, 'https') && SERVICES[url.pathname]) return serve(url, req, res);
