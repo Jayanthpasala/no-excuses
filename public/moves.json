@@ -1,0 +1,2499 @@
+{
+ "gear": {
+  "chair": "A chair",
+  "mat": "A mat",
+  "wall": "A wall",
+  "stairs": "Stairs or a step",
+  "dumbbells": "Dumbbells (or water bottles)",
+  "kettlebell": "A kettlebell",
+  "band": "A resistance band",
+  "pullUpBar": "A pull-up bar",
+  "barbell": "A barbell",
+  "bench": "A bench",
+  "cable": "A cable machine",
+  "machine": "Machines",
+  "box": "A box"
+ },
+ "moves": [
+  {
+   "id": "squat",
+   "name": "Squat",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "jump_squat",
+   "loops": false,
+   "tips": [
+    "Feet shoulder-width, toes slightly out",
+    "Hips back and down, chest up",
+    "Knees follow your toes"
+   ]
+  },
+  {
+   "id": "chair_squat",
+   "name": "Sit to stand",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [
+    "chair",
+    "bench"
+   ],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "squat",
+   "loops": false,
+   "tips": [
+    "Sit back until you just touch the chair",
+    "Stand up through your heels",
+    "Keep your chest up"
+   ]
+  },
+  {
+   "id": "jump_squat",
+   "name": "Jump squat",
+   "pattern": "knee",
+   "jumps": true,
+   "group": "Cardio",
+   "areas": [
+    "Quadriceps",
+    "Glutes",
+    "Calves"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "squat",
+   "loops": false,
+   "tips": [
+    "Squat down, then jump straight up",
+    "Land softly on the balls of your feet",
+    "Go straight into the next one"
+   ]
+  },
+  {
+   "id": "wall_sit",
+   "name": "Wall sit",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [
+    "wall"
+   ],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Back flat on the wall",
+    "Thighs level with the floor",
+    "Knees over your ankles"
+   ]
+  },
+  {
+   "id": "reverse_lunge",
+   "name": "Reverse lunge",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "forward_lunge",
+   "loops": false,
+   "tips": [
+    "Step back, lower the back knee towards the floor",
+    "Front knee over the ankle",
+    "Push through the front heel"
+   ]
+  },
+  {
+   "id": "forward_lunge",
+   "name": "Forward lunge",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "reverse_lunge",
+   "loops": false,
+   "tips": [
+    "Long step forward",
+    "Both knees bend to about 90°",
+    "Push back up through the front heel"
+   ]
+  },
+  {
+   "id": "side_lunge",
+   "name": "Side lunge",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes",
+    "Hips"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Wide step to the side",
+    "Sit back on that leg, other leg straight",
+    "Feet flat, chest up"
+   ]
+  },
+  {
+   "id": "step_up",
+   "name": "Step-up",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [
+    "stairs",
+    "chair"
+   ],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Whole foot on the step",
+    "Push through that heel to stand tall",
+    "Step down slowly"
+   ]
+  },
+  {
+   "id": "goblet_squat",
+   "name": "Goblet squat",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [
+    "dumbbells",
+    "kettlebell"
+   ],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hold the weight at your chest",
+    "Elbows inside your knees at the bottom",
+    "Chest up, heels down"
+   ]
+  },
+  {
+   "id": "db_split_squat",
+   "name": "Bulgarian split squat",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 3,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [
+    "bench",
+    "chair"
+   ],
+   "hold": false,
+   "perSide": true,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Back foot on the bench",
+    "Drop straight down",
+    "Front knee follows the toes"
+   ]
+  },
+  {
+   "id": "db_walking_lunge",
+   "name": "Walking lunge",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Dumbbells at your sides",
+    "Back knee close to the floor",
+    "Upright body, steady steps"
+   ]
+  },
+  {
+   "id": "box_step_up",
+   "name": "Box step-up",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "box",
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Whole foot on the box",
+    "Drive through that heel",
+    "Don't push off the back foot"
+   ]
+  },
+  {
+   "id": "back_squat",
+   "name": "Barbell back squat",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees",
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Bar on your upper back, brace your stomach",
+    "Hips back, knees out, thighs to level",
+    "Drive up, chest leading"
+   ]
+  },
+  {
+   "id": "front_squat",
+   "name": "Front squat",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Core"
+   ],
+   "level": 3,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees",
+    "wrists"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Bar on the front of your shoulders, elbows high",
+    "Sit straight down",
+    "Keep the elbows up as you stand"
+   ]
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg press",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "machine"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Feet shoulder-width on the plate",
+    "Lower until knees are at 90°",
+    "Don't lock your knees at the top"
+   ]
+  },
+  {
+   "id": "leg_extension",
+   "name": "Leg extension",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "machine"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Knees in line with the machine's pivot",
+    "Straighten fully, squeeze",
+    "Lower slowly"
+   ]
+  },
+  {
+   "id": "glute_bridge",
+   "name": "Glute bridge",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Glutes",
+    "Hamstrings"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "single_leg_bridge",
+   "loops": false,
+   "tips": [
+    "Feet flat, close to your hips",
+    "Lift your hips in a straight line from knees to shoulders",
+    "Squeeze at the top"
+   ]
+  },
+  {
+   "id": "single_leg_bridge",
+   "name": "Single-leg glute bridge",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Glutes",
+    "Hamstrings"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "glute_bridge",
+   "loops": false,
+   "tips": [
+    "One foot down, other leg straight up",
+    "Hips stay level",
+    "Push through the heel"
+   ]
+  },
+  {
+   "id": "bw_single_leg_deadlift",
+   "name": "Single-leg deadlift",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Hamstrings",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Soft standing knee",
+    "Hinge forward, back leg straight behind",
+    "Back flat, hips square"
+   ]
+  },
+  {
+   "id": "good_morning",
+   "name": "Good morning",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Hamstrings",
+    "Back"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hands behind your head",
+    "Push your hips back, back flat",
+    "Stand up by squeezing your glutes"
+   ]
+  },
+  {
+   "id": "db_rdl",
+   "name": "Dumbbell Romanian deadlift",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Hamstrings",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Weights close to your legs",
+    "Hips back, slight knee bend",
+    "Back flat, stop at mid-shin"
+   ]
+  },
+  {
+   "id": "kb_swing",
+   "name": "Kettlebell swing",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Glutes",
+    "Hamstrings",
+    "Core"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "kettlebell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hinge, don't squat",
+    "Snap your hips forward to swing",
+    "Arms just guide the bell to chest height"
+   ]
+  },
+  {
+   "id": "deadlift",
+   "name": "Deadlift",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Hamstrings",
+    "Glutes",
+    "Back"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Bar over mid-foot, shins close",
+    "Flat back, brace, push the floor away",
+    "Stand tall, lower with control"
+   ]
+  },
+  {
+   "id": "romanian_deadlift",
+   "name": "Romanian deadlift",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Hamstrings",
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Slight knee bend, push hips back",
+    "Bar slides down your thighs",
+    "Back flat, feel the hamstrings"
+   ]
+  },
+  {
+   "id": "hip_thrust",
+   "name": "Hip thrust",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Glutes"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell",
+    "bench"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Upper back on the bench",
+    "Drive hips up until level",
+    "Chin tucked, squeeze at the top"
+   ]
+  },
+  {
+   "id": "leg_curl",
+   "name": "Leg curl",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Hamstrings"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "machine"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Knees in line with the pivot",
+    "Curl all the way",
+    "Lower slowly"
+   ]
+  },
+  {
+   "id": "wall_push_up",
+   "name": "Wall push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [
+    "wall"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "incline_push_up",
+   "loops": false,
+   "tips": [
+    "Hands on the wall at chest height",
+    "Body straight, lean in until your nose nearly touches",
+    "Sore wrists: make fists"
+   ]
+  },
+  {
+   "id": "incline_push_up",
+   "name": "Incline push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [
+    "chair",
+    "stairs"
+   ],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "wall_push_up",
+   "harder": "knee_push_up",
+   "loops": false,
+   "tips": [
+    "Hands on the chair edge",
+    "Straight line from head to heels",
+    "Chest to the edge, push away"
+   ]
+  },
+  {
+   "id": "knee_push_up",
+   "name": "Knee push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "incline_push_up",
+   "harder": "push_up",
+   "loops": false,
+   "tips": [
+    "Straight line from head to knees",
+    "Elbows at about 45°",
+    "Chest close to the floor"
+   ]
+  },
+  {
+   "id": "push_up",
+   "name": "Push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps",
+    "Shoulders"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists",
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "knee_push_up",
+   "loops": false,
+   "tips": [
+    "Straight line from head to heels",
+    "Elbows at about 45°",
+    "Chest close to the floor, push away"
+   ]
+  },
+  {
+   "id": "pike_push_up",
+   "name": "Pike push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders",
+    "Triceps"
+   ],
+   "level": 3,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists",
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hips high, an upside-down V",
+    "Lower your head between your hands",
+    "Push straight back up"
+   ]
+  },
+  {
+   "id": "chair_dip",
+   "name": "Chair dip",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Triceps",
+    "Shoulders"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [
+    "chair"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders",
+    "wrists"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hands on the chair edge, fingers forward",
+    "Lower until elbows are at 90°",
+    "Shoulders down, away from ears"
+   ]
+  },
+  {
+   "id": "db_shoulder_press",
+   "name": "Dumbbell shoulder press",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders",
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Weights at shoulder height",
+    "Press straight up, don't arch your back",
+    "Lower with control"
+   ]
+  },
+  {
+   "id": "db_floor_press",
+   "name": "Dumbbell floor press",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lie on your back, knees bent",
+    "Elbows touch the floor lightly",
+    "Press up over your chest"
+   ]
+  },
+  {
+   "id": "bench_press",
+   "name": "Bench press",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps",
+    "Shoulders"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell",
+    "bench"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Feet flat, shoulder blades pulled back",
+    "Bar to the lower chest",
+    "Press up and slightly back"
+   ]
+  },
+  {
+   "id": "incline_db_press",
+   "name": "Incline dumbbell press",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Shoulders"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "dumbbells",
+    "bench"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Bench at a low incline",
+    "Weights at chest level, elbows at 45°",
+    "Press up together"
+   ]
+  },
+  {
+   "id": "overhead_press",
+   "name": "Overhead press",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders",
+    "Triceps"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders",
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Squeeze glutes and stomach",
+    "Press the bar straight up past your face",
+    "Head through at the top"
+   ]
+  },
+  {
+   "id": "lateral_raise",
+   "name": "Lateral raise",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Slight bend in the elbows",
+    "Raise to shoulder height",
+    "Lower slowly"
+   ]
+  },
+  {
+   "id": "triceps_pushdown",
+   "name": "Triceps pushdown",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "cable"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Elbows pinned to your sides",
+    "Push down until straight",
+    "Let it up slowly"
+   ]
+  },
+  {
+   "id": "superman",
+   "name": "Superman",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Glutes"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lie face down, arms forward",
+    "Lift arms, chest and legs a little",
+    "Look at the floor, hold, lower"
+   ]
+  },
+  {
+   "id": "prone_y_raise",
+   "name": "Y raise",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lie face down, arms in a Y",
+    "Thumbs up, lift your arms",
+    "Squeeze your shoulder blades"
+   ]
+  },
+  {
+   "id": "db_row",
+   "name": "One-arm dumbbell row",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Lats",
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [
+    "chair",
+    "bench"
+   ],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hand and knee on the bench, back flat",
+    "Pull the weight to your hip",
+    "Lower until the arm is straight"
+   ]
+  },
+  {
+   "id": "band_row",
+   "name": "Band row",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [
+    "band"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Band around your feet or a door anchor",
+    "Pull your elbows back",
+    "Squeeze your shoulder blades"
+   ]
+  },
+  {
+   "id": "band_pull_apart",
+   "name": "Band pull-apart",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "band"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Arms straight in front",
+    "Pull the band apart to your chest",
+    "Slow on the way back"
+   ]
+  },
+  {
+   "id": "band_assisted_pull_up",
+   "name": "Band-assisted pull-up",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Lats",
+    "Biceps"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "pullUpBar",
+    "band"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "pull_up",
+   "loops": false,
+   "tips": [
+    "Band looped on the bar, knee or foot in it",
+    "Pull your chest to the bar",
+    "Lower all the way"
+   ]
+  },
+  {
+   "id": "pull_up",
+   "name": "Pull-up",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Lats",
+    "Biceps",
+    "Back"
+   ],
+   "level": 3,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "pullUpBar"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "band_assisted_pull_up",
+   "loops": false,
+   "tips": [
+    "Hands just wider than shoulders",
+    "Pull until your chin is over the bar",
+    "Lower all the way, no swinging"
+   ]
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Lats",
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "cable"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hands wider than shoulders",
+    "Pull the bar to your upper chest",
+    "Chest up, don't lean far back"
+   ]
+  },
+  {
+   "id": "seated_cable_row",
+   "name": "Seated cable row",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Lats",
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "cable"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Sit tall, slight knee bend",
+    "Pull the handle to your stomach",
+    "Shoulder blades back, then forward slowly"
+   ]
+  },
+  {
+   "id": "barbell_row",
+   "name": "Bent-over row",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Back",
+    "Lats"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hinge forward, back flat",
+    "Pull the bar to your lower ribs",
+    "Lower with control"
+   ]
+  },
+  {
+   "id": "face_pull",
+   "name": "Face pull",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders",
+    "Back"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "cable"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Rope at face height",
+    "Pull to your face, hands apart",
+    "Elbows high"
+   ]
+  },
+  {
+   "id": "biceps_curl",
+   "name": "Biceps curl",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Elbows at your sides",
+    "Curl up without swinging",
+    "Lower slowly"
+   ]
+  },
+  {
+   "id": "hammer_curl",
+   "name": "Hammer curl",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Palms facing each other",
+    "Elbows still",
+    "Lower slowly"
+   ]
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Elbows under shoulders",
+    "Straight line from head to heels",
+    "Squeeze stomach and glutes"
+   ]
+  },
+  {
+   "id": "side_plank",
+   "name": "Side plank",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core",
+    "Hips"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Elbow under shoulder",
+    "Hips lifted, body in a line",
+    "Don't let the hips drop"
+   ]
+  },
+  {
+   "id": "dead_bug",
+   "name": "Dead bug",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lower back pressed to the floor",
+    "Lower opposite arm and leg slowly",
+    "Breathe out as you reach"
+   ]
+  },
+  {
+   "id": "bird_dog",
+   "name": "Bird dog",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core",
+    "Back"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hands under shoulders, knees under hips",
+    "Reach opposite arm and leg out long",
+    "Keep your hips level"
+   ]
+  },
+  {
+   "id": "crunch",
+   "name": "Crunch",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Knees bent, hands by your ears",
+    "Curl your shoulders off the floor",
+    "Don't pull on your neck"
+   ]
+  },
+  {
+   "id": "bicycle_crunch",
+   "name": "Bicycle crunch",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Elbow towards the opposite knee",
+    "Other leg long and low",
+    "Slow and controlled"
+   ]
+  },
+  {
+   "id": "leg_raise",
+   "name": "Leg raise",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lower back pressed to the floor",
+    "Legs straight, lower slowly",
+    "Stop before your back lifts"
+   ]
+  },
+  {
+   "id": "russian_twist",
+   "name": "Russian twist",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lean back a little, chest up",
+    "Turn your shoulders side to side",
+    "Feet down if it's too hard"
+   ]
+  },
+  {
+   "id": "cable_crunch",
+   "name": "Cable crunch",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "cable"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Kneel, rope by your head",
+    "Curl your ribs towards your hips",
+    "Hips stay still"
+   ]
+  },
+  {
+   "id": "hanging_knee_raise",
+   "name": "Hanging knee raise",
+   "pattern": "core",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Core"
+   ],
+   "level": 2,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "pullUpBar"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hang still, no swinging",
+    "Bring your knees up to your chest",
+    "Lower slowly"
+   ]
+  },
+  {
+   "id": "farmers_carry",
+   "name": "Farmer's carry",
+   "pattern": "carry",
+   "jumps": false,
+   "group": "Core",
+   "areas": [
+    "Full body",
+    "Core"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Heavy weights at your sides",
+    "Stand tall, shoulders back",
+    "Short, steady steps"
+   ]
+  },
+  {
+   "id": "calf_raise",
+   "name": "Calf raise",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Calves"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Rise high onto your toes",
+    "Pause at the top",
+    "Lower all the way"
+   ]
+  },
+  {
+   "id": "march",
+   "name": "March in place",
+   "pattern": "conditioning",
+   "jumps": false,
+   "group": "Cardio",
+   "areas": [
+    "Full body"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Knees up to hip height",
+    "Swing your arms",
+    "Stay tall"
+   ]
+  },
+  {
+   "id": "jumping_jack",
+   "name": "Jumping jacks",
+   "pattern": "conditioning",
+   "jumps": true,
+   "group": "Cardio",
+   "areas": [
+    "Full body"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Jump feet out, arms up",
+    "Land softly",
+    "Steady rhythm"
+   ]
+  },
+  {
+   "id": "high_knees",
+   "name": "High knees",
+   "pattern": "conditioning",
+   "jumps": true,
+   "group": "Cardio",
+   "areas": [
+    "Full body"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Run on the spot",
+    "Knees to hip height",
+    "Quick, light feet"
+   ]
+  },
+  {
+   "id": "butt_kicks",
+   "name": "Butt kicks",
+   "pattern": "conditioning",
+   "jumps": true,
+   "group": "Cardio",
+   "areas": [
+    "Hamstrings"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Run on the spot",
+    "Heels up towards your glutes",
+    "Arms moving"
+   ]
+  },
+  {
+   "id": "mountain_climber",
+   "name": "Mountain climbers",
+   "pattern": "conditioning",
+   "jumps": false,
+   "group": "Cardio",
+   "areas": [
+    "Core",
+    "Full body"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "wrists"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Hands under shoulders, body straight",
+    "Drive your knees in one at a time",
+    "Hips stay low"
+   ]
+  },
+  {
+   "id": "skater_hop",
+   "name": "Skater hops",
+   "pattern": "conditioning",
+   "jumps": true,
+   "group": "Cardio",
+   "areas": [
+    "Glutes",
+    "Full body"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hop side to side",
+    "Land softly on one leg",
+    "Swing your arms across"
+   ]
+  },
+  {
+   "id": "burpee",
+   "name": "Burpee",
+   "pattern": "conditioning",
+   "jumps": true,
+   "group": "Cardio",
+   "areas": [
+    "Full body"
+   ],
+   "level": 3,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "wrists",
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Squat, hands down, jump the feet back",
+    "Jump the feet in, then jump up",
+    "Land softly"
+   ]
+  },
+  {
+   "id": "arm_circles",
+   "name": "Arm circles",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": true,
+   "tips": [
+    "Arms out to the sides",
+    "Small circles, then bigger",
+    "Change direction halfway"
+   ]
+  },
+  {
+   "id": "leg_swings",
+   "name": "Leg swings",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Hips",
+    "Hamstrings"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Hold a wall or chair",
+    "Swing one leg forward and back",
+    "Relaxed, bigger each time"
+   ]
+  },
+  {
+   "id": "inchworm",
+   "name": "Inchworm",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Hamstrings",
+    "Shoulders",
+    "Core"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [
+    "wrists"
+   ],
+   "warmUp": true,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Bend forward, hands to the floor",
+    "Walk your hands out to a plank",
+    "Walk them back and stand"
+   ]
+  },
+  {
+   "id": "cat_cow",
+   "name": "Cat-cow",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Back"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": true,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "On hands and knees",
+    "Round your back up, then let it dip",
+    "Move with your breath"
+   ]
+  },
+  {
+   "id": "hamstring_stretch",
+   "name": "Hamstring stretch",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Hamstrings"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "One leg straight in front, heel down",
+    "Hinge forward with a flat back",
+    "Gentle stretch, no bouncing"
+   ]
+  },
+  {
+   "id": "quad_stretch",
+   "name": "Quad stretch",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Quadriceps"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "Hold a wall for balance",
+    "Heel towards your glutes",
+    "Knees together"
+   ]
+  },
+  {
+   "id": "hip_flexor_stretch",
+   "name": "Hip flexor stretch",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Hips"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "Kneel on one knee, other foot forward",
+    "Tuck your hips under, lean forward a little",
+    "Tall chest"
+   ]
+  },
+  {
+   "id": "calf_stretch",
+   "name": "Calf stretch",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Calves"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "Hands on a wall, one leg back",
+    "Back heel down, leg straight",
+    "Lean in gently"
+   ]
+  },
+  {
+   "id": "childs_pose",
+   "name": "Child's pose",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Back",
+    "Hips"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "Knees wide, sit back on your heels",
+    "Arms long in front",
+    "Breathe slowly"
+   ]
+  },
+  {
+   "id": "chest_stretch",
+   "name": "Chest stretch",
+   "pattern": "mobility",
+   "jumps": false,
+   "group": "Stretch",
+   "areas": [
+    "Chest",
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": true,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": true,
+   "loops": false,
+   "tips": [
+    "Forearm on a wall or door frame",
+    "Turn your body away gently",
+    "Shoulder down"
+   ]
+  }
+ ]
+}

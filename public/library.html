@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exercise library: No Excuses</title>
+<meta name="description" content="81 exercises, each shown move by move.">
+<meta name="theme-color" content="#12372a">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/library.css">
+</head>
+<body>
+<main class="wide">
+  <h1>Exercise library</h1>
+  <p class="lead" id="count" role="status">Loading…</p>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search an exercise" aria-label="Search an exercise" autocomplete="off">
+    <div class="chips" id="who" role="group" aria-label="Who shows it"><button type="button" data-who="man" aria-pressed="true">Man</button><button type="button" data-who="woman" aria-pressed="false">Woman</button></div>
+    <div class="chips" id="groups" role="group" aria-label="Kind of exercise"></div>
+  </div>
+  <ul id="grid"></ul>
+  <footer><p>Drawings from Truth, by the same maker. <a href="/">Back to the coach</a></p></footer>
+</main>
+<dialog id="card" aria-labelledby="name">
+  <button type="button" class="close" id="close" aria-label="Close">×</button>
+  <div class="stage" id="stage"></div>
+  <div class="chips" id="side" role="group" aria-label="View"><button type="button" data-side="a" aria-pressed="true">Side</button><button type="button" data-side="b" aria-pressed="false">Back</button></div>
+  <h2 id="name"></h2>
+  <p id="facts"></p>
+  <ol id="tips"></ol>
+</dialog>
+<script type="module" src="/library.js"></script>
+</body>
+</html>
