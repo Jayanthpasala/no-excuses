@@ -72,3 +72,17 @@ test('small dips that never become a rep hear "lower", not "keep going"', () => 
   const k = said.map((l) => l.key);
   assert.ok(k.filter((x) => x === 'lower_squat').length >= 3 && !k.includes('keep_going'), k.join());
 });
+test('a rep that is only just deep enough is never told to go lower', () => {
+  const hear = createTalker('squat'), said = [];
+  for (let t = 0; t < 1500; t += 50) hear(ok(), t);
+  for (let t = 1500; t < 4100; t += 50) { const deep = 0.86 * (1 - Math.cos(((t - 1500) / 2600) * 2 * Math.PI)) / 2; said.push(...hear(ok({ deep, enough: deep > 0.84 }), t)); }
+  assert.deepEqual(said, []);
+});
+test('after a rep is counted, coming up is not taken for a small dip', () => {
+  const hear = createTalker('squat'), said = [];
+  for (let t = 0; t < 1500; t += 50) hear(ok(), t);
+  for (let t = 1500; t < 3000; t += 50) hear(ok({ deep: (t - 1500) / 1500, enough: t > 2800 }), t);
+  said.push(...hear(ok({ deep: 0.4, event: { full: true, n: 1, keys: [] } }), 3000));
+  for (let t = 3050; t < 4500; t += 50) said.push(...hear(ok({ deep: Math.max(0, 0.35 - (t - 3050) / 1500) }), t));
+  assert.deepEqual(said.map((l) => l.key), ['1']);
+});

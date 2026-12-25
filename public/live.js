@@ -3,7 +3,7 @@
 import { CHECKED, createChecker, sayFix, viewFor } from '/checker.js';
 import { createTalker } from '/coach.js';
 import { showDrawing } from '/drawing.js';
-import { dayKey } from '/habits.js';
+import { dayKey, setDone } from '/habits.js';
 import { amountOf, changePlan, DAYS, freshPlan, idsFor, loadPlan, markDone, setOf, weekdayOf } from '/plan.js';
 import { drawStills, stillHtml } from '/still.js';
 import { getLighter, getTracker, look } from '/tracker.js';
@@ -16,17 +16,19 @@ const REST = 20, PACE = 3200; // seconds between exercises, and the time of one 
 // On this computer or the home network only: the points are kept (no picture), so a wrong count can be replayed and fixed.
 const KEEPS = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 
-const asked = location.hash.slice(1).split(',').filter((id) => by[id]);
+// The coach may ask for a small number: #squat:3
+const few = {}, asked = location.hash.slice(1).split(',').map((x) => { const [id, n] = x.split(':'); if (n > 0 && n <= 50) few[id] = Math.round(n); return id; }).filter((id) => by[id]);
+const setFor = (id) => { const set = setOf(by[id]); return few[id] && set.goal ? { goal: few[id] } : set; };
 const queue = asked.length ? asked : idsFor(plan, weekdayOf(today), moves).length ? idsFor(plan, weekdayOf(today), moves) : ['squat'];
 const watched = queue.filter((id) => CHECKED.has(id));
 const PLACE = { side: 'Put the phone at your <b>side</b>', front: 'Put the phone in <b>front</b> of you', any: 'Put the phone in front of you or at your side' };
 $('title').textContent = queue.length > 1 ? `${DAYS[kind].name} day` : by[queue[0]].name;
-$('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
+$('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
 drawStills();
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
-$('lang').value = localStorage.getItem('lang') || 'te-IN';
-if (!$('lang').value) $('lang').value = 'te-IN';
+$('lang').value = localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
+if (!$('lang').value) $('lang').value = 'en-IN'; // the exercise voice is recorded in three languages
 if (watched.length) getTracker().catch(console.error); // gets ready while the person is still reading
 
 // ---- Voice: every line is loaded before the start, so it plays at once ----
@@ -86,7 +88,7 @@ async function begin() {
     return;
   } finally { $('go').disabled = false; }
   $('status').textContent = '';
-  localStorage.setItem('lang', $('lang').value);
+  localStorage.setItem('coachlang', $('lang').value);
   $('say').lang = $('lang').value.slice(0, 2);
   $('view').classList.toggle('mirror', stream?.getVideoTracks()[0].getSettings().facingMode !== 'environment');
   $('setup').hidden = $('result').hidden = true;
@@ -103,7 +105,7 @@ const look_ = (name) => { state = name; $('room').classList.toggle('rest', name 
 function showModel(id) { beat?.destroy(); beat = null; const mine = (model = {}); showDrawing($('model'), `man_${id}_a`, by[id].loops, () => model === mine).then((p) => { if (p) beat = p; }, console.error); }
 
 function startSet() {
-  const id = queue[at], set = setOf(by[id]);
+  const id = queue[at], set = setFor(id);
   since = performance.now();
   $('which').textContent = queue.length > 1 ? `${by[id].name}, ${at + 1} of ${queue.length}` : by[id].name;
   $('skip').textContent = at < queue.length - 1 ? 'Next exercise' : 'Finish';
@@ -134,7 +136,7 @@ function endSet() {
     if (KEEPS && tape.length > 30) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: r.id, at: new Date().toISOString(), shape: video.videoWidth / video.videoHeight, said: [], tape }) }).catch(() => {});
     tape = [];
   }
-  if (r.done >= r.want) changePlan((p) => markDone(p, today, r.id, r.done), today);
+  if (r.done >= r.want) { if (!few[r.id]) changePlan((p) => markDone(p, today, r.id, r.done), today); setDone(); }
 }
 
 function next(wait) {

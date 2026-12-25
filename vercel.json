@@ -5,7 +5,7 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "regions": ["bom1"],
-  "functions": { "api/talk.js": { "maxDuration": 60 } },
+  "functions": { "api/*.js": { "maxDuration": 60 } },
   "headers": [
     {
       "source": "/(.*)",

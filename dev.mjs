@@ -1,5 +1,5 @@
 // Local preview on this computer: node dev.mjs
-// Camera test on a phone in the same Wi-Fi: node dev.mjs phone   (https, needs the code in the link, no AI service, no key)
+// The app on a phone in the same Wi-Fi: node dev.mjs phone   (https, needs the code in the link; the Sarvam key stays on this computer)
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -11,7 +11,6 @@ import { extname, join, normalize } from 'node:path';
 
 const PHONE = process.argv[2] === 'phone';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-
 
 // Test bench only: keeps body points (numbers, no picture) in a folder outside this repo.
 async function savePoints(req, res) {
@@ -31,18 +30,21 @@ async function sendFile(url, res) {
 }
 const own = (req, scheme) => req.method === 'POST' && req.headers.origin === `${scheme}://${req.headers.host}`;
 
+for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
+const SERVICES = Object.fromEntries(await Promise.all(['talk', 'photo', 'report', 'week'].map(async (name) => [`/api/${name}`, (await import(`./api/${name}.js`)).POST])));
+async function serve(url, req, res) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) { if ((size += chunk.length) > 5e6) return res.writeHead(413).end(); chunks.push(chunk); }
+  const answer = await SERVICES[url.pathname](new Request(url, { method: 'POST', headers: req.headers, body: Buffer.concat(chunks) }));
+  res.writeHead(answer.status, { 'content-type': 'application/json' });
+  res.end(await answer.text());
+}
+
 if (!PHONE) {
-  for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
-  const { POST } = await import('./api/talk.js');
   createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
-    if (url.pathname === '/api/talk' && req.method === 'POST') {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      const answer = await POST(new Request(url, { method: 'POST', headers: req.headers, body: Buffer.concat(chunks) }));
-      res.writeHead(answer.status, { 'content-type': 'application/json' });
-      return res.end(await answer.text());
-    }
+    if (req.method === 'POST' && SERVICES[url.pathname]) return serve(url, req, res);
     if (url.pathname === '/save-points' && own(req, 'http')) return savePoints(req, res);
     return sendFile(url, res);
   }).listen(3000, '127.0.0.1', () => console.log('http://localhost:3000'));
@@ -63,6 +65,7 @@ if (!PHONE) {
     if (same(url.searchParams.get('code') ?? '')) return res.writeHead(302, { location: url.pathname, 'set-cookie': `code=${code}; HttpOnly; Secure; SameSite=Strict; Path=/` }).end();
     if (!same(/(?:^|; )code=([0-9a-f]+)/.exec(req.headers.cookie ?? '')?.[1])) return res.writeHead(403).end('Open the full link again.');
     if (url.pathname === '/save-points' && own(req, 'https')) return savePoints(req, res);
+    if (own(req, 'https') && SERVICES[url.pathname]) return serve(url, req, res);
     return req.method === 'GET' ? sendFile(url, res) : res.writeHead(404).end();
-  }).listen(3443, home, () => console.log(`https://${home}:3443/train.html?code=${code}`));
+  }).listen(3443, home, () => console.log(`https://${home}:3443/?code=${code}`));
 }

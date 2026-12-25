@@ -1,0 +1,46 @@
+// The one thing to do now, and how the week went. Plain rules, no screen, no AI.
+import { addDays, amountText, goalOf, habitsOn, nextUp, slotAt, stateOn, strokeOf, strokes, words } from './habits.js';
+import { eaten, helpWith, missing, whyIn } from './keep.js';
+import { DAYS, idsFor, stateOf, weekdayOf } from './plan.js';
+
+// Everything the pages know: { today, hour, book, plan, moves, food, need, excuses }
+export function nextThing({ today, hour, book, plan, moves, food, need }) {
+  const d = weekdayOf(today), kind = plan.days[d], ids = idsFor(plan, d, moves), did = plan.done[today] ?? {}, left = ids.filter((id) => !did[id]);
+  const names = left.map((id) => moves.find((m) => m.id === id)?.name.toLowerCase());
+  const habit = nextUp(book, today, hour), late = hour >= 22 || hour < 4;
+  if (left.length && !late) return { type: 'exercise', ids: left, title: left.length < ids.length ? `${left.length} more and ${DAYS[kind].name.toLowerCase()} day is done.` : `${DAYS[kind].name} day. ${left.length} ${left.length === 1 ? 'exercise' : 'exercises'}.`, say: `Start with ${names[0]}. The whole thing takes about ${Math.max(5, left.length * 2)} minutes.` };
+  if (habit) {
+    const n = strokes(book, habit, today), each = strokeOf(habit.amount);
+    return { type: 'habit', habit, title: `${habit.name}.`, say: n ? `${n * each} of ${words(habit.amount, habit.unit)} done. Keep going.` : habit.amount === 1 && habit.unit === 'time' ? 'A small one. Do it now and mark it.' : `${amountText(habit)} today.` };
+  }
+  const plate = eaten(food, today), low = missing(plate, need);
+  if (hour >= 12 && !late && low.length) return { type: 'food', title: plate.any ? 'Finish your plate.' : 'What did you eat today?', say: plate.any ? `Have ${helpWith(low)}.` : 'Say it out loud. It takes five seconds.' };
+  return { type: 'rest', title: late ? 'Go to sleep.' : 'You are done for today.', say: late ? 'Muscles grow at night. The rest can wait for tomorrow.' : 'Everything is finished. See you tomorrow.' };
+}
+
+// What the talking coach may know about today, in one short text.
+export function nowText(all) {
+  const { today, book, plan, moves, food, need } = all, d = weekdayOf(today), ids = idsFor(plan, d, moves), did = plan.done[today] ?? {}, left = ids.filter((id) => !did[id]).map((id) => moves.find((m) => m.id === id).name), plate = eaten(food, today);
+  const open = habitsOn(book, today).filter((h) => stateOn(book, h, today, today) !== 'full').map((h) => h.name);
+  return [`It is ${slotAt(all.hour)}.`, plan.days[d] === 'rest' ? 'Today is a rest day.' : left.length ? `${DAYS[plan.days[d]].name} day, still to do: ${left.join(', ')}.` : 'Today\'s exercise is done.', open.length ? `Habits still open: ${open.slice(0, 6).join(', ')}.` : '', plate.any ? `Protein ${plate.protein} of ${need} g.` : 'No food noted yet.'].filter(Boolean).join(' ');
+}
+
+const doneOn = (plan, key) => Object.keys(plan.done[key] ?? {}).length > 0;
+// One week, Monday to Sunday, counted up to today.
+export function weekOf({ today, book, plan, moves, food, excuses }, monday) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i)), past = days.filter((k) => k <= today);
+  const marks = past.map((k) => { const on = habitsOn(book, k); return [on.filter((h) => stateOn(book, h, k, today) === 'full').length, on.length]; });
+  const exercise = past.map((k) => stateOf(plan, k, today, moves)), done = past.filter((k) => doneOn(plan, k)).length;
+  const ate = past.map((k) => eaten(food, k)).filter((e) => e.any), why = whyIn(excuses, monday, days[6]);
+  const missed = past.filter((_, i) => exercise[i] === 'missed');
+  return { days, marks, exercise, done, planned: past.filter((k, i) => k >= plan.from && exercise[i] !== 'rest' && exercise[i] !== 'open').length, kept: marks.reduce((n, m) => n + m[0], 0), all: marks.reduce((n, m) => n + m[1], 0), protein: ate.length ? Math.round(ate.reduce((n, e) => n + e.protein, 0) / ate.length) : null, why, missed };
+}
+
+// The weekday that was missed most often in the last four weeks, and a rest day it could change places with.
+export function betterDay({ today, plan, moves }) {
+  const count = Array(7).fill(0);
+  for (let i = 1; i <= 28; i++) { const k = addDays(today, -i); if (stateOf(plan, k, today, moves) === 'missed') count[weekdayOf(k)]++; }
+  const most = Math.max(...count), hard = count.indexOf(most), rest = plan.days.map((k, i) => (k === 'rest' ? i : -1)).filter((i) => i >= 0 && i !== hard);
+  if (most < 2 || plan.days[hard] === 'rest') return null;
+  return { hard, times: most, rest: rest.sort((a, b) => count[a] - count[b])[0] ?? null };
+}

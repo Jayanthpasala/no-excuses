@@ -207,4 +207,3 @@ p { margin: 0; }
 :root { --push: #1f3fae; --pull: #0c7f74; --legs: #15202b; }
 .push, .pull, .legs, .upper, .whole { --on: #fff; } .push { --c: var(--push); } .pull { --c: var(--pull); } .legs { --c: var(--legs); } .upper { --c: #5a3d9a; } .whole { --c: #7a2f52; }
 .core, .cardio, .stretch { --on: var(--ink); } .core { --c: #92a8ec; } .cardio { --c: #f3a58d; } .stretch { --c: #a5d3c4; }
-@media (max-width: 59.99rem) { .nav { grid-template-columns: repeat(var(--n), 1fr); } }

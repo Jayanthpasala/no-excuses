@@ -215,7 +215,7 @@ export function createChecker(id) {
     if (!limbs.some((l) => l.moving)) { start = { up: body.up, angles: { ...body.angles } }; }
     const rest = limbs[sides[0]].rest, deep = Math.max(0, Math.min(1, (angle - rest) / (goal - rest || 1)));
     const bad = moving ? lasting(faultsNow(r.checks, body, deep, start), now) : null;
-    return out('ok', { angle, goal, deep, event, key: bad ?? '', tell: FIX[bad] ?? '', good: !bad });
+    return out('ok', { angle, goal, deep, enough: (angle - goal) * dir >= -SLACK, event, key: bad ?? '', tell: FIX[bad] ?? '', good: !bad });
   }
 
   // A fault must stay for a moment, so one shaky look says nothing.

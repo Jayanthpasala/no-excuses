@@ -3,47 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>No Excuses: a coach who talks back</title>
-<meta name="description" content="Tell the coach why you can't exercise today. It answers in your language.">
-<meta name="theme-color" content="#12372a">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2312372a'/><path d='M7 16h18M9 11v10M23 11v10' stroke='%23ffc845' stroke-width='3' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="/style.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<title>No Excuses</title>
+<meta name="description" content="A coach that watches your exercise, counts it, corrects it and talks back in your language.">
+<meta name="theme-color" content="#ffb300">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/pages.css">
 </head>
 <body>
-<main>
-  <h1>No Excuses</h1>
-  <p class="lead">Tell me why you can't exercise today. I'll answer in your language.</p>
-
-  <label for="lang">Language</label>
-  <select id="lang">
-    <option value="te-IN">తెలుగు</option>
-    <option value="hi-IN">हिन्दी</option>
-    <option value="ta-IN">தமிழ்</option>
-    <option value="kn-IN">ಕನ್ನಡ</option>
-    <option value="ml-IN">മലയാളം</option>
-    <option value="mr-IN">मराठी</option>
-    <option value="gu-IN">ગુજરાતી</option>
-    <option value="bn-IN">বাংলা</option>
-    <option value="pa-IN">ਪੰਜਾਬੀ</option>
-    <option value="od-IN">ଓଡ଼ିଆ</option>
-    <option value="en-IN">English</option>
-  </select>
-
-  <button id="talk" type="button">Tap and talk</button>
-  <p id="status" role="status"></p>
-
-  <section id="chat" aria-label="Conversation" hidden>
-    <p class="you"><span>You</span><q id="heard"></q></p>
-    <p class="coach"><span>Coach</span><q id="reply"></q></p>
-  </section>
-
-  <p class="more"><a href="/live.html">Start the live coach</a> · <a href="/library.html">See all 94 exercises</a></p>
-
-  <footer>
-    <p>Chest pain, fainting or trouble breathing? Stop and call <a href="tel:112">112</a>.</p>
-    <p>Your voice clip is sent to Sarvam AI to understand and answer you. We don't save it.</p>
-  </footer>
-</main>
-<script type="module" src="/app.js"></script>
+<nav class="nav" aria-label="App"></nav>
+<main id="main"></main>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/home.js"></script>
 </body>
 </html>

@@ -63,37 +63,15 @@ const progress = (h, n) => {
 };
 const doText = (h) => (goalOf(h) === 1 ? 'Mark it done' : `Add ${words(strokeOf(h.amount), h.unit)}`);
 
-let figure = null, figureOn = false;
-async function showFigure(on) {
-  $('now').classList.toggle('figure', on);
-  if (on === figureOn) return;
-  figureOn = on;
-  figure?.destroy();
-  figure = null;
-  if (!on) return;
-  try {
-    const { showDrawing } = await import('/drawing.js');
-    figure = await showDrawing($('figure'), 'man_squat_a', false, () => figureOn);
-  } catch { figureOn = false; $('now').classList.remove('figure'); }
-}
-
 function draw() {
   const isToday = day === today, list = choosing ? [] : habitsOn(book, day), none = choosing || !book.habits.some((h) => !h.until);
   document.querySelector('main').classList.toggle('empty', choosing);
-  $('day').textContent = NAMES[weekday(day)];
-  $('date').replaceChildren(long(day, { day: 'numeric', month: 'long' }), isToday ? '' : make('button', { type: 'button', textContent: 'Back to today', onclick: () => go(today) }));
-
+  $('day').textContent = isToday ? 'Today' : NAMES[weekday(day)];
+  $('date').replaceChildren(long(day, { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? '' : make('button', { type: 'button', textContent: 'Back to today', onclick: () => go(today) }));
+  const best = book.habits.filter((h) => !h.until).map((h) => [h.name, streak(book, h, today).run]).sort((a, b) => b[1] - a[1])[0];
+  $('bestText').textContent = best?.[1] ? `${best[0]} is your longest streak.` : choosing ? 'Small things, every day.' : 'Mark one today and your streak begins.';
+  $('bestDays').replaceChildren(...(best?.[1] ? [String(best[1]), make('span', { textContent: best[1] === 1 ? ' day' : ' days' })] : []));
   const next = isToday && !choosing ? nextUp(book, today, new Date().getHours()) : null;
-  $('now').hidden = !next;
-  if (next) {
-    const n = strokes(book, next, day);
-    $('nowName').textContent = next.name;
-    $('nowText').textContent = `Do this now. ${progress(next, n)}`;
-    $('nowTally').replaceChildren(goalOf(next) > 1 ? tally(goalOf(next), n, fresh === next.id) : '');
-    const done = make('button', { type: 'button', textContent: doText(next), className: next.kind ? '' : 'do', onclick: () => add(next) });
-    $('nowDo').replaceChildren(...(next.kind ? [make('a', { href: '/live.html', className: 'do', textContent: 'Count with camera' }), done] : [done]));
-  }
-  showFigure(next?.kind === 'exercise');
 
   $('list').replaceChildren(...list.map((h) => {
     const n = strokes(book, h, day), goal = goalOf(h), full = stateOn(book, h, day, today) === 'full';
@@ -119,7 +97,7 @@ function go(key) {
 }
 
 // ---- Register ----
-const wide = matchMedia('(min-width: 64rem)'), CELL = { full: 'done', half: 'half done', missed: 'missed', open: 'not done yet', off: 'not planned' };
+const wide = matchMedia('(min-width: 60rem)'), CELL = { full: 'done', half: 'half done', missed: 'missed', open: 'not done yet', off: 'not planned' };
 function register() {
   const many = wide.matches ? 14 : 7, dates = Array.from({ length: many }, (_, i) => addDays(end, i - many + 1));
   const rows = book.habits.filter((h) => dates.some((d) => isOn(h, d)));
@@ -232,15 +210,4 @@ addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
 addEventListener('storage', wake);
 setInterval(() => { if (dayKey() !== today) wake(); }, 30000);
 
-// ---- Like an app ----
-navigator.serviceWorker?.register('/worker.js').catch(console.error);
-navigator.storage?.persist?.().catch(() => {});
-const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  $('install').replaceChildren(make('button', { type: 'button', textContent: 'Add No Excuses to your home screen', onclick: () => e.prompt() }));
-  $('install').hidden = false;
-});
-addEventListener('appinstalled', () => { $('install').hidden = true; });
-if (!installed && /iPhone|iPad/.test(navigator.userAgent)) { $('install').textContent = 'To keep this on your home screen: tap Share, then Add to Home Screen.'; $('install').hidden = false; }
 draw();

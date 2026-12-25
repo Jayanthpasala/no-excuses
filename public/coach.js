@@ -27,7 +27,7 @@ export const LINE = { hidden: 'step_back', nobody: 'step_back', turn_side: 'turn
 export function createTalker(id, { goal = 10, seconds } = {}) {
   const at = {}; // when each line was last said
   let lastFix = -1e9, lastWord = -1e9, begun = false, okSince = 0, wrong = '', wrongAt = 0, noneSince = 0, lastRepAt = 0, second = 0, over = false;
-  let looks = 0, dipAt = 0, deepest = 0, grewAt = 0, clean = 0;
+  let looks = 0, dipAt = 0, deepest = 0, grewAt = 0, clean = 0, enough = false, rising = false;
 
   // A correction is not repeated at once, and two never come on top of each other.
   function fix(key, now, wait = 4500) {
@@ -72,7 +72,9 @@ export function createTalker(id, { goal = 10, seconds } = {}) {
     if (seen.event) {
       const { full, n, keys } = seen.event;
       lastRepAt = now;
-      deepest = 0;
+      deepest = dipAt = 0;
+      enough = false;
+      rising = true;
       if (!full) { const line = fix(MORE[id]?.[0], now, 2000); return line ? [line] : []; }
       const out = [say(n, 'count', now)];
       if (n >= goal) { over = true; return [...out, { key: 'done', kind: 'done' }]; }
@@ -87,12 +89,15 @@ export function createTalker(id, { goal = 10, seconds } = {}) {
 
     // Going down, but stopping before it is deep enough: say so while there is still time to go on.
     const deep = seen.deep || 0;
+    if (rising && deep > 0.15 && now - lastRepAt < 900) return []; // the last rep is counted, and the body is still on its way back
+    rising = false;
+    if (seen.enough) enough = true; // deep enough to count, so nothing to correct
     // A small dip that never became a rep: the person is trying, so show the way instead of saying "don't stop".
     if (deep > 0.15) dipAt ||= now;
-    if (deep < 0.15) { const tried = deepest > 0.18 && now - dipAt > 500; dipAt = 0; if (tried) { deepest = 0; const line = fix(MORE[id]?.[0], now, 2500); if (line) return [line]; } }
-    if (deep < 0.15) deepest = 0;
+    if (deep < 0.15) { const tried = !enough && deepest > 0.18 && now - dipAt > 500; dipAt = 0; if (tried) { deepest = 0; const line = fix(MORE[id]?.[0], now, 2500); if (line) return [line]; } }
+    if (deep < 0.15) { deepest = 0; enough = false; }
     else if (deep > deepest + 0.03) { deepest = deep; grewAt = now; looks = 0; } else looks++;
-    if (deep > 0.35 && deepest < 0.85 && deep > deepest - 0.1 && now - grewAt > 600 && looks > 7) // several looks, so a stuttering camera is not taken for a stop
+    if (deep > 0.35 && !enough && deepest < 0.85 && deep > deepest - 0.1 && now - grewAt > 600 && looks > 7) // several looks, so a stuttering camera is not taken for a stop
       {
       const line = fix(MORE[id]?.[0], now, 3500);
       if (line) return [line];
