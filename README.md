@@ -6,9 +6,9 @@ An exercise coach that talks to you in your own language. Built for the Sarvam Y
 
 Tell it why you can't exercise. It hears you, teases the excuse, and offers something small, out loud, in 11 languages.
 
-## Coming next
+**Live coach** (`/live.html`, squat, push-up and knee push-up): the camera watches from the side, counts full reps and corrects you out loud in Telugu, Hindi or English. [MediaPipe Pose](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (Apache 2.0, in `public/pose`) finds the body points on the device. `public/form.js` measures joint angles, counts and judges; no AI model decides your form. The picture never leaves the device. The spoken lines were recorded once with Bulbul (`tools/make-voices.mjs`), so they play instantly.
 
-The phone camera watches your squats and push-ups, counts them, and corrects your form by voice.
+Tests: `node --test tests/form.test.mjs`. They replay body points taken from videos of 3D figures, not real people.
 
 ## How it uses Sarvam
 
