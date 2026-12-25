@@ -1,14 +1,19 @@
 import { showDrawing } from '/drawing.js';
 import { formLines, loadForm } from '/formlines.js';
-import { grouped, partOf, PARTS, plain } from '/groups.js';
+import { bestSide, bodySvg, inWords, MUSCLES, nameOf, WORKS } from '/muscles.js';
+import { addTo, changePlan, dayOf, DAYS } from '/plan.js';
+import { dayKey } from '/habits.js';
+import { CHECKED } from '/checker.js';
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
 const { gear, moves } = await (await fetch('/moves.json')).json();
 const LEVELS = ['', 'Starter', 'Regular', 'Strong'];
-const TITLE = Object.fromEntries(PARTS);
-let who = 'man', place = 'home', view = 'a', open = null, player = null, turn = 0;
-
+// Four ways to sort the same 94 exercises.
+const WAYS = { day: 'Day', muscle: 'Muscle', items: 'Items', level: 'Level' };
+const uses = (...names) => (m) => [...m.gear, ...m.anyGear].some((g) => names.includes(g));
+const ITEMS = [['No items', 'Only your body', (m) => !m.gear.length && !m.anyGear.length], ['Chair, wall or step', 'Things every home has', uses('chair', 'wall', 'stairs', 'box', 'bench')], ['Dumbbells', 'And kettlebell', uses('dumbbells', 'kettlebell')], ['Band', 'Rubber exercise band', uses('band')], ['Bar', 'Barbell or pull-up bar', uses('barbell', 'pullUpBar')], ['Machine', 'Cable and gym machines', uses('machine', 'cable')]];
+let way = 'day', muscle = 'chest', who = 'man', place = '', view = 'a', open = null, player = null, turn = 0;
 const lower = (s) => s.replace(/^An? /, '').replace(/^\w/, (c) => c.toLowerCase());
 const needs = (m) => {
   const list = m.gear.map((g) => lower(gear[g]));
@@ -59,24 +64,44 @@ function stop(box) {
   players.delete(box);
 }
 
+function groups(some) {
+  if (way === 'day') return ['push', 'pull', 'legs', 'core', 'cardio', 'stretch'].map((k) => ({ look: k, title: DAYS[k].name, say: DAYS[k].say, paint: DAYS[k].paint, moves: some.filter((m) => dayOf(m) === k) }));
+  if (way === 'items') return ITEMS.map(([title, say, fits]) => ({ title, say, moves: some.filter(fits) }));
+  if (way === 'level') return [1, 2, 3].map((n) => ({ title: LEVELS[n], say: ['', 'Good for the first weeks', 'When starter feels easy', 'Hard. Good form first'][n], moves: some.filter((m) => m.level === n) }));
+  return [{ title: nameOf(muscle), say: 'Does most of the work', paint: [muscle], moves: some.filter((m) => WORKS[m.id].main.includes(muscle)) }, { title: 'Also helps', say: `${nameOf(muscle)} works along`, moves: some.filter((m) => WORKS[m.id].help.includes(muscle)) }];
+}
+
+const LOW = ['quads', 'hams', 'calves', 'inner', 'shins', 'glutes', 'hipflex'];
 function list() {
   seen.disconnect();
   for (const box of [...players.keys()]) stop(box);
   const words = $('search').value.trim().toLowerCase();
-  const groups = grouped(moves.filter((m) => `${m.name} ${m.areas.join(' ')} ${m.areas.map(plain).join(' ')} ${TITLE[partOf(m)]}`.toLowerCase().includes(words)), place);
-  $('list').replaceChildren(...groups.map(({ key, title, moves: some }) => make('section', { id: key }, make('h2', { textContent: title }), make('ul', {}, ...some.map((m) => {
-    const box = make('div', { className: 'stage' });
-    box.dataset.id = m.id;
-    box.dataset.loops = m.loops;
-    const need = needs(m);
-    return make('li', {}, make('button', { type: 'button', onclick: () => showCard(m) }, box, make('b', { textContent: m.name }), make('small', { textContent: need === 'Nothing' ? 'No equipment' : need })));
-  })))));
-  $('jump').replaceChildren(...groups.map(({ key, title }) => make('a', { href: `#${key}`, textContent: title })));
-  $('none').hidden = groups.length > 0;
-  const other = place === 'home' ? 'the gym' : 'home';
-  $('none').textContent = `Nothing here matches "${$('search').value.trim()}". Try another word, or look under ${other}.`;
+  const some = moves.filter((m) => (!place || m.places.includes(place)) && `${m.name} ${[...WORKS[m.id].main, ...WORKS[m.id].help].map((x) => MUSCLES[x]).join(' ')} ${DAYS[dayOf(m)].name}`.toLowerCase().includes(words));
+  const shown = groups(some).filter((g) => g.moves.length);
+  $('list').replaceChildren(...shown.map(({ look = '', title, say, paint, moves: those }) => {
+    const top = make('header', {}, make('div', {}, make('h2', { textContent: title }), make('p', { textContent: `${say}. ${those.length} ${those.length === 1 ? 'exercise' : 'exercises'}` })));
+    if (paint) top.append(make('div', { className: 'mini', innerHTML: bodySvg({ main: paint }, bestSide({ main: paint })) }));
+    top.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+    return make('section', { className: `group ${look} ${paint && LOW.includes(paint[0]) ? 'low' : ''}` }, top, make('ul', {}, ...those.map((m) => {
+      const box = make('div', { className: 'stage' });
+      box.dataset.id = m.id;
+      box.dataset.loops = m.loops;
+      return make('li', {}, make('button', { type: 'button', onclick: () => showCard(m) }, box, make('b', { textContent: m.name }), make('small', { textContent: inWords(WORKS[m.id].main) })));
+    })));
+  }));
+  $('none').hidden = shown.length > 0;
+  $('none').textContent = `Nothing here matches${words ? ` "${$('search').value.trim()}"` : ''}. Try another word${place ? ', or choose Everywhere' : ''}.`;
   for (const box of document.querySelectorAll('#list .stage')) seen.observe(box);
 }
+
+// Tap a muscle on the body to see what trains it.
+function pick() {
+  $('pick').hidden = way !== 'muscle';
+  if (way !== 'muscle') return;
+  $('pick').innerHTML = `<p>Tap a muscle.</p>${bodySvg({ main: [muscle] })}`;
+  $('pick').lastElementChild.classList.add('tap');
+}
+$('pick').onclick = (e) => { const m = e.target.dataset?.m; if (m && Object.values(WORKS).some((w) => [...w.main, ...w.help].includes(m))) { muscle = m; pick(); list(); } };
 
 async function drawCard() {
   const mine = ++turn;
@@ -99,16 +124,23 @@ async function drawCard() {
 }
 
 function showCard(m) {
+  const w = WORKS[m.id], need = needs(m), row = (k, title, text) => { const d = make('div', {}, make('dt', { textContent: title }), make('dd', { textContent: text })); d.style.setProperty('--k', k); return d; };
   open = m;
   view = 'a';
   $('side').setAttribute('aria-pressed', 'false');
   $('name').textContent = m.name;
-  $('angle').textContent = angleText(m);
+  $('facts').textContent = `${DAYS[dayOf(m)].name} day, ${LEVELS[m.level].toLowerCase()} level. ${need === 'Nothing' ? 'No items needed.' : `You need ${lower(need)}.`}`;
+  $('coach').hidden = !CHECKED.has(m.id);
+  $('nocoach').hidden = CHECKED.has(m.id);
+  $('coach').href = `/live.html#${m.id}`;
   $('tips').replaceChildren(...m.tips.map((textContent) => make('li', { textContent })));
-  $('works').textContent = m.areas.map(plain).join(', ');
-  $('needs').textContent = needs(m);
-  $('level').textContent = LEVELS[m.level];
-  $('card').showModal();
+  $('angle').textContent = angleText(m);
+  $('body').innerHTML = bodySvg(w);
+  const stretch = dayOf(m) === 'stretch';
+  $('works').replaceChildren(row('#1f3fae', stretch ? 'Loosens' : 'Main', inWords(w.main)), ...(w.help.length ? [row('#92a8ec', stretch ? 'Also' : 'Helpers', inWords(w.help))] : []));
+  $('next').replaceChildren(...[['easier', 'Easier'], ['harder', 'Harder']].flatMap(([k, word]) => { const other = moves.find((x) => x.id === m[k]); return other ? [make('button', { type: 'button', className: 'link', textContent: `${word}: ${other.name}`, onclick: () => showCard(other) })] : []; }));
+  $('added').textContent = '';
+  if (!$('card').open) $('card').showModal();
   $('card').scrollTop = 0;
   card = drawCard();
 }
@@ -127,7 +159,8 @@ const choose = (id, then) => {
 
 choose('who', (v) => { who = v; });
 choose('place', (v) => { place = v; });
-for (const b of $('place').children) b.firstElementChild.textContent = moves.filter((m) => m.places.includes(b.dataset.v)).length;
+$('by').replaceChildren(...Object.entries(WAYS).map(([k, name]) => { const b = make('button', { type: 'button', textContent: name }); b.dataset.v = k; b.setAttribute('aria-pressed', String(k === way)); return b; }));
+choose('by', (v) => { way = v; pick(); scrollTo({ top: 0 }); });
 $('search').oninput = list;
 $('lines').onclick = () => { flip('lines'); player?.redraw(); };
 $('slow').onclick = () => { flip('slow'); player?.slow(on('slow')); };
@@ -136,3 +169,12 @@ $('close').onclick = () => $('card').close();
 $('card').onclick = (e) => { if (e.target === $('card')) $('card').close(); };
 $('card').onclose = () => { if ($('card').open) return; /* already showing the next one */ turn++; player?.destroy(); player = null; $('stage').replaceChildren(); };
 list();
+// Put this exercise on a day of the person's own week.
+$('days').onclick = (e) => {
+  const d = e.target.dataset.d;
+  if (!d) return;
+  changePlan((p) => addTo(p, +d, open.id, moves), dayKey());
+  $('added').textContent = `${open.name} is in your ${e.target.getAttribute('aria-label')}.`;
+};
+const asked = moves.find((m) => m.id === location.hash.slice(1));
+if (asked) showCard(asked);

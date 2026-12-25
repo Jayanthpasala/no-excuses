@@ -20,3 +20,4 @@ export function look(tracker, picture) {
   const { landmarks, worldLandmarks } = tracker.detectForVideo(picture, clock);
   return { image: landmarks[0], world: worldLandmarks[0] };
 }
+export const getLighter = () => make('lite', 'GPU').catch(() => make('lite', 'CPU'));

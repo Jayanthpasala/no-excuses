@@ -1,165 +1,223 @@
-// The live coach: camera -> body points (MediaPipe, on this device) -> form.js -> voice.
+// The live coach: camera -> body points (on this device) -> checker.js -> coach.js -> recorded voice.
+// Runs every exercise of the day one after the other, so nobody has to walk back to the phone.
+import { CHECKED, createChecker, sayFix, viewFor } from '/checker.js';
+import { createTalker } from '/coach.js';
 import { showDrawing } from '/drawing.js';
-import { createCoach, EXERCISES } from '/form.js';
+import { dayKey } from '/habits.js';
+import { amountOf, changePlan, DAYS, freshPlan, idsFor, loadPlan, markDone, setOf, weekdayOf } from '/plan.js';
+import { drawStills, stillHtml } from '/still.js';
+import { getLighter, getTracker, look } from '/tracker.js';
 
 const $ = (id) => document.getElementById(id);
-const lines = await (await fetch('/voice/lines.json')).json();
+const [{ moves }, lines] = await Promise.all(['/moves.json', '/voice/lines.json'].map(async (f) => (await fetch(f)).json()));
+const by = Object.fromEntries(moves.map((m) => [m.id, m])), today = dayKey(), plan = loadPlan(today) ?? freshPlan(today), kind = plan.days[weekdayOf(today)];
 const video = $('video'), canvas = $('lines'), ctx = canvas.getContext('2d');
-const FIXES = new Set(['lower_squat', 'lower_push', 'chest_up', 'hips_up', 'hips_down', 'step_back', 'turn_side', 'get_down', 'stand_up']);
-const BONES = [[11, 13], [13, 15], [11, 23], [23, 25], [25, 27]];
+const REST = 20, PACE = 3200; // seconds between exercises, and the time of one rep when only counting along
+// On this computer or the home network only: the points are kept (no picture), so a wrong count can be replayed and fixed.
+const KEEPS = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 
-for (const box of document.querySelectorAll('#picks .stage')) showDrawing(box, `man_${box.previousElementSibling.value}_a`, false).catch(() => {});
+const asked = location.hash.slice(1).split(',').filter((id) => by[id]);
+const queue = asked.length ? asked : idsFor(plan, weekdayOf(today), moves).length ? idsFor(plan, weekdayOf(today), moves) : ['squat'];
+const watched = queue.filter((id) => CHECKED.has(id));
+const PLACE = { side: 'Put the phone at your <b>side</b>', front: 'Put the phone in <b>front</b> of you', any: 'Put the phone in front of you or at your side' };
+$('title').textContent = queue.length > 1 ? `${DAYS[kind].name} day` : by[queue[0]].name;
+$('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
+drawStills();
+$('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.` : 'No camera needed. Keep the phone where you can see it.';
+$('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
 $('lang').value = localStorage.getItem('lang') || 'te-IN';
 if (!$('lang').value) $('lang').value = 'te-IN';
+if (watched.length) getTracker().catch(console.error); // gets ready while the person is still reading
 
-// ---- Voice: every line is loaded before the set, so it plays at once ----
+// ---- Voice: every line is loaded before the start, so it plays at once ----
 let audio, clips = {}, clipsFor, voice = null, turn = {};
+const RANK = { word: 1, count: 1, fix: 2, done: 3 };
 
 async function loadVoice(lang) {
   if (clipsFor === lang) return;
-  const found = {};
-  await Promise.all(Object.entries(lines[lang]).flatMap(([key, texts]) => texts.map(async (text, i) => {
-    const sound = await audio.decodeAudioData(await (await fetch(`/voice/${lang}/${key}-${i}.mp3`)).arrayBuffer());
-    (found[key] ??= [])[i] = { text, sound };
+  const found = {}, all = { ...lines[lang], ...Object.fromEntries(queue.map((id) => [`name_${id}`, [by[id].name]])) };
+  await Promise.all(Object.entries(all).flatMap(([key, texts]) => texts.map(async (text, i) => {
+    const answer = await fetch(`/voice/${lang}/${key}-${i}.mp3`);
+    if (!answer.ok) throw new Error(`No voice ${lang} ${key}`);
+    (found[key] ??= [])[i] = { text, sound: await audio.decodeAudioData(await answer.arrayBuffer()) };
   })));
   clips = found;
   clipsFor = lang;
 }
 
-// A correction may cut off a count; nothing cuts off a correction.
-function speak(key, then) {
-  const options = clips[key], rank = FIXES.has(key) ? 2 : 1;
-  if (!options) return;
-  if (voice && voice.rank > rank) return;
+// Says the lines one after the other. A correction may cut off a count; a count never cuts off a correction.
+function speak([line, ...after]) {
+  if (!line) return;
+  const options = clips[line.key], rank = RANK[line.kind];
+  if (!options || (voice && voice.rank > rank)) return;
   voice?.node.stop();
-  const clip = options[(turn[key] = ((turn[key] ?? -1) + 1) % options.length)];
-  const node = audio.createBufferSource();
+  const clip = options[(turn[line.key] = ((turn[line.key] ?? -1) + 1) % options.length)], node = audio.createBufferSource();
   node.buffer = clip.sound;
   node.connect(audio.destination);
   const mine = (voice = { node, rank });
-  node.onended = () => { if (voice === mine) { voice = null; if (then) speak(then); } };
+  node.onended = () => { if (voice === mine) { voice = null; speak(after); } };
   node.start();
-  $('say').textContent = clip.text;
-  $('say').classList.toggle('fix', rank === 2);
+  if (line.kind !== 'count') write(clip.text, line.kind === 'fix');
 }
+// Fill the screen, unless that would cut off much of the person: then show the whole picture.
+function fit() { const box = [innerWidth, innerHeight - 220], a = video.videoWidth / video.videoHeight / (box[0] / box[1]); $('view').classList.toggle('whole', Math.max(a, 1 / a) > 1.35); }
+addEventListener('resize', () => { if (running) fit(); });
+function write(text, fix = false) { $('say').textContent = text; $('room').classList.toggle('fix', fix); }
 
-// ---- Body tracker ----
-let tracker, trackerKind, clock = 0;
+// ---- One exercise after the other ----
+let running = false, state = '', at = 0, hear, checker, stream, tracker, awake, since = 0, results = [], tape = [], took = [], lastTime = -1, beat = null, model, switching = false;
 
-async function loadTracker(kind) {
-  if (trackerKind === kind) return;
-  const { FilesetResolver, PoseLandmarker } = await import('/pose/vision_bundle.mjs');
-  const files = await FilesetResolver.forVisionTasks('/pose');
-  const [model, delegate] = kind.split(' ');
-  tracker?.close();
-  tracker = trackerKind = undefined;
-  tracker = await PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: `/pose/${model}.task`, delegate }, runningMode: 'VIDEO', numPoses: 1 });
-  // The first look is slow, so spend it on an empty picture.
-  const blank = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
-  blank.getContext('2d').fillRect(0, 0, 64, 64);
-  tracker.detectForVideo(blank, (clock = Math.max(clock + 1, Math.round(performance.now()))));
-  trackerKind = kind;
-}
-
-// Gets ready while the person is still choosing. A failure is tried again when they press start.
-let getting;
-const getTracker = () => (getting ??= loadTracker('full GPU').catch(() => loadTracker('full CPU')).catch((error) => { getting = undefined; throw error; }));
-
-// ---- The set ----
-let coach, exercise, stream, running = false, lastTime = -1, speeds = [], awake;
-
-async function start() {
+async function begin() {
   $('go').disabled = true;
   audio ??= new AudioContext();
   audio.resume(); // phones only allow sound that starts from a tap
   try {
-    $('status').textContent = 'Opening the camera…';
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+    if (watched.length) {
+      $('status').textContent = 'Opening the camera…';
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+    }
     $('status').textContent = 'Getting the coach ready…';
-    await Promise.all([loadVoice($('lang').value), getTracker()]);
-    video.srcObject = stream;
-    await video.play();
+    [, tracker] = await Promise.all([loadVoice($('lang').value), watched.length ? getTracker() : null]);
+    if (stream) { video.srcObject = stream; await video.play(); fit(); }
   } catch (error) {
     close();
-    $('status').textContent = error.name === 'NotAllowedError' ? 'I need your camera. Allow it in the browser and try again.'
-      : error.name === 'NotFoundError' ? 'No camera found on this device.'
-      : error.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.'
-      : 'The coach did not load. Check your connection and try again.';
+    $('status').textContent = !navigator.mediaDevices ? 'This link cannot use the camera. Open the https link.' : { NotAllowedError: 'I need your camera. Allow it in the browser and try again.', NotFoundError: 'No camera found on this device.', NotReadableError: 'Another app is using the camera. Close it and try again.' }[error.name] ?? 'The coach did not load. Check your connection and try again.';
     console.error(error);
     return;
-  } finally {
-    $('go').disabled = false;
-  }
+  } finally { $('go').disabled = false; }
   $('status').textContent = '';
   localStorage.setItem('lang', $('lang').value);
-  exercise = document.querySelector('[name=ex]:checked').value;
-  coach = createCoach(exercise);
-  speeds = [];
-  $('view').classList.toggle('mirror', stream.getVideoTracks()[0].getSettings().facingMode !== 'environment');
-  $('count').textContent = '0';
-  $('say').textContent = 'Get into position, sideways to the camera.';
-  $('say').classList.remove('fix');
+  $('say').lang = $('lang').value.slice(0, 2);
+  $('view').classList.toggle('mirror', stream?.getVideoTracks()[0].getSettings().facingMode !== 'environment');
   $('setup').hidden = $('result').hidden = true;
-  $('live').hidden = false;
+  $('room').hidden = false;
   awake = await navigator.wakeLock?.request('screen').catch(() => null);
+  results = [];
+  at = 0;
   running = true;
-  requestAnimationFrame(watch);
+  startSet();
+  requestAnimationFrame(tick);
 }
 
-let switching = false;
+const look_ = (name) => { state = name; $('room').classList.toggle('rest', name === 'rest'); $('room').classList.toggle('guide', name === 'guide'); };
+function showModel(id) { beat?.destroy(); beat = null; const mine = (model = {}); showDrawing($('model'), `man_${id}_a`, by[id].loops, () => model === mine).then((p) => { if (p) beat = p; }, console.error); }
 
-function watch() {
-  if (!running) return;
-  requestAnimationFrame(watch);
-  if (switching || video.currentTime === lastTime || !video.videoWidth) return;
-  lastTime = video.currentTime;
-  const now = performance.now();
-  clock = Math.max(clock + 1, Math.round(now)); // the tracker needs time that only goes up
-  const points = tracker.detectForVideo(video, clock).landmarks[0];
-  speeds.push(performance.now() - now);
-  const seen = coach.feed(points, video.videoWidth, video.videoHeight, now);
-  draw(points, seen);
-  react(seen);
-  if (speeds.length === 25) quicken();
-}
-
-// A slow device gets the lighter tracker, because a late correction is worse than a slightly rougher one.
-async function quicken() {
-  const middle = speeds.slice(5).sort((a, b) => a - b)[10];
-  if (middle < 90 || trackerKind.startsWith('lite')) return;
-  switching = true;
-  try { await loadTracker(`lite ${trackerKind.split(' ')[1]}`); } catch (error) { console.error(error); await loadTracker('lite CPU'); } finally { switching = false; }
-}
-
-function react(seen) {
-  for (const e of seen.events) {
-    if (e.type === 'say') speak(e.key);
-    if (e.type === 'rep') {
-      $('count').textContent = e.n;
-      speak(String(e.n), e.done ? 'done' : e.n === 5 ? 'halfway' : e.n === 8 ? 'two_more' : e.clean && e.n % 3 === 0 ? 'good' : undefined);
-      if (e.done) { const set = coach; setTimeout(() => set === coach && finish(), 2600); }
-    }
+function startSet() {
+  const id = queue[at], set = setOf(by[id]);
+  since = performance.now();
+  $('which').textContent = queue.length > 1 ? `${by[id].name}, ${at + 1} of ${queue.length}` : by[id].name;
+  $('skip').textContent = at < queue.length - 1 ? 'Next exercise' : 'Finish';
+  $('count').textContent = '0';
+  hear = createTalker(id, set);
+  results[at] = { id, done: 0, want: set.goal ?? set.seconds, unit: set.goal ? '' : ' seconds', watched: CHECKED.has(id) };
+  tape = [];
+  showModel(id);
+  if (CHECKED.has(id)) {
+    look_('watch');
+    checker = createChecker(id);
+    if (!at) speak([{ key: `name_${id}`, kind: 'word' }]);
+    write(by[id].tips[0]);
+  } else {
+    look_('guide');
+    checker = null;
+    speak([...(at ? [] : [{ key: `name_${id}`, kind: 'word' }]), { key: 'follow', kind: 'word' }]);
+    since += at ? 3000 : 4500; // time to say it
   }
 }
 
+function endSet() {
+  const r = results[at];
+  if (checker) {
+    const { faults, short } = checker.total;
+    r.short = short;
+    r.fault = Object.entries(faults).sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (KEEPS && tape.length > 30) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: r.id, at: new Date().toISOString(), shape: video.videoWidth / video.videoHeight, said: [], tape }) }).catch(() => {});
+    tape = [];
+  }
+  if (r.done >= r.want) changePlan((p) => markDone(p, today, r.id, r.done), today);
+}
+
+function next(wait) {
+  endSet();
+  if (++at >= queue.length) return finish(true, wait);
+  const id = queue[at];
+  look_('rest');
+  since = performance.now() + (wait ? 2600 : 0);
+  $('which').textContent = `Next: ${by[id].name}`;
+  $('skip').textContent = 'Skip the rest';
+  setTimeout(() => { if (running && state === 'rest' && queue[at] === id) { showModel(id); speak([{ key: 'rest', kind: 'word' }, { key: `name_${id}`, kind: 'word' }]); } }, wait ? 2600 : 0);
+}
+
+function tick() {
+  if (!running) return;
+  requestAnimationFrame(tick);
+  const now = performance.now();
+  if (state === 'rest') {
+    const left = Math.ceil(REST - (now - since) / 1000);
+    const show = String(Math.max(0, Math.min(REST, left)));
+    if ($('count').textContent !== show) $('count').textContent = show;
+    if (left <= 0) startSet();
+    return;
+  }
+  if (state === 'guide') return count(now);
+  if (state !== 'watch' || switching || video.currentTime === lastTime || !video.videoWidth) return;
+  lastTime = video.currentTime;
+  const points = look(tracker, video);
+  took.push(performance.now() - now);
+  if (took.length === 25) quicken();
+  if (KEEPS && tape.length < 20000) tape.push([Math.round(now), ...(points.image ?? []).flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, points.world[i].x, points.world[i].y, points.world[i].z].map((v) => +v.toFixed(3)))]);
+  const seen = checker.feed(points.world, points.image, now, video.videoWidth / video.videoHeight);
+  draw(points.image, seen);
+  react(seen, now);
+}
+
+// The camera cannot judge this one, so the coach only keeps the beat.
+function count(now) {
+  const t = now - since, r = results[at];
+  if (t < 0) return;
+  const seen = { status: 'ok', good: true, key: '', deep: 0 };
+  if (r.unit) seen.held = t / 1000;
+  else if (Math.floor(t / PACE) > r.done) seen.event = { full: true, n: r.done + 1, keys: [] };
+  react(seen, now);
+}
+
+function react(seen, now) {
+  const r = results[at], before = r.done;
+  if (seen.held !== undefined) r.done = Math.min(r.want, Math.floor(seen.held));
+  if (seen.event?.full) r.done = seen.event.n;
+  if (r.done !== before) $('count').textContent = r.done;
+  const said = hear(seen, now);
+  speak(said);
+  if (said.some((l) => l.kind === 'done')) { state = 'over'; next(true); }
+}
+
+// A slow phone gets the lighter tracker, because a late correction is worse than a slightly rougher one.
+async function quicken() {
+  if (took.slice(5).sort((a, b) => a - b)[10] < 90) return;
+  switching = true;
+  try { tracker = await getLighter(); } catch (error) { console.error(error); } finally { switching = false; }
+}
+
+const BONES = [[11, 13], [13, 15], [11, 23], [23, 25], [25, 27]];
 function draw(points, seen) {
-  if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  $('depth').firstElementChild.style.transform = `scaleY(${(seen.depth ?? 0).toFixed(3)})`;
-  $('depth').classList.toggle('full', seen.depth >= 1);
+  const deep = seen.deep || 0;
+  $('depth').hidden = seen.held !== undefined;
+  $('depth').firstElementChild.style.transform = `scaleY(${deep.toFixed(3)})`;
+  $('depth').classList.toggle('full', deep >= 0.97);
   if (!points) return;
-  const at = (i) => [points[i + seen.side].x * canvas.width, points[i + seen.side].y * canvas.height];
   const unit = canvas.width / 160;
   ctx.lineCap = 'round';
-  ctx.globalAlpha = seen.status === 'ok' ? 1 : 0.45;
-  for (const [style, width] of [['#06140f', unit * 2.2], ['#ffc845', unit * 1.2]]) {
-    ctx.strokeStyle = style;
+  for (const s of [0, 1]) for (const [colour, width] of [['#15202b', unit * 2.4], [seen.status === 'ok' && !seen.key ? '#fff' : '#ffb300', unit * 1.3]]) {
+    ctx.strokeStyle = colour;
     ctx.lineWidth = width;
-    for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(...at(a)); ctx.lineTo(...at(b)); ctx.stroke(); }
+    for (const [a, b] of BONES) {
+      const p = points[a + s], q = points[b + s];
+      if (Math.min(p.visibility ?? 1, q.visibility ?? 1) < 0.5) continue;
+      ctx.beginPath(); ctx.moveTo(p.x * canvas.width, p.y * canvas.height); ctx.lineTo(q.x * canvas.width, q.y * canvas.height); ctx.stroke();
+    }
   }
-  const [x, y] = at(EXERCISES[exercise].lying ? 13 : 25);
-  ctx.fillStyle = seen.depth >= 1 ? '#4fd18b' : '#fbf6e9';
-  ctx.beginPath(); ctx.arc(x, y, unit * 2.4, 0, 7); ctx.fill();
 }
 
 function close() {
@@ -168,22 +226,35 @@ function close() {
   stream = video.srcObject = null;
   awake?.release();
   awake = null;
+  model = null;
+  beat?.destroy();
+  beat = null;
 }
 
-function finish() {
-  if (!running) return;
-  close();
-  const { count, clean, shallow, faults } = coach.total;
-  const worst = Object.entries({ ...faults, [EXERCISES[exercise].lower]: shallow }).sort((a, b) => b[1] - a[1])[0];
-  $('score').textContent = `${count} good ${count === 1 ? 'rep' : 'reps'}`;
-  $('summary').textContent = worst?.[1] ? `Next time: ${lines['en-IN'][worst[0]][0]}` : count ? 'Nothing to fix. Clean set!' : 'No full reps yet. Try again with your whole body in view, from the side.';
-  $('numbers').replaceChildren(...[['Without any correction', clean], ['Not low enough', shallow]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), { textContent: a }), Object.assign(document.createElement('dd'), { textContent: b })]));
-  $('live').hidden = true;
+function finish(all, wait) {
+  state = 'over';
+  setTimeout(() => {
+    if (!running) return;
+    close();
+    if (all && results.every((r) => r.done >= r.want)) speak([{ key: 'all_done', kind: 'done' }]);
+    result('');
+  }, wait ? 2600 : 0);
+}
+function result(note) {
+  const did = results.filter((r) => r.done >= r.want).length;
+  $('score').textContent = queue.length > 1 ? `${did} of ${queue.length} done` : did ? 'Done' : 'Not finished';
+  $('sum').innerHTML = results.map((r, i) => `<div class="ex">${stillHtml(r.id, i)}<div><b>${by[r.id].name}: ${r.done}${r.unit}</b><span class="quiet">${!r.watched ? 'Not checked by the camera.' : r.fault && sayFix(r.fault) ? `Next time: ${sayFix(r.fault)}` : r.fault === 'even' ? 'Next time: do both sides the same.' : r.short ? `${r.short} did not go far enough.` : r.done ? 'Clean form.' : 'No full one seen yet.'}</span></div></div>`).join('');
+  drawStills($('sum'));
+  $('note').textContent = note;
+  $('note').hidden = !note;
+  $('room').hidden = true;
   $('result').hidden = false;
 }
+function stopNow(note = '') { if (!running) return; if (state === 'watch' || state === 'guide') endSet(); voice?.node.stop(); close(); result(note); }
 
-$('go').onclick = start;
-getTracker().catch(console.error);
-$('stop').onclick = finish;
+$('go').onclick = begin;
+$('stop').onclick = () => stopNow();
+$('hurt').onclick = () => stopNow('Stop here for today. Rest, and do not push through pain. If your chest hurts, you feel faint or cannot breathe well, call 112 now. If the pain stays, see a doctor.');
+$('skip').onclick = () => { voice?.node.stop(); voice = null; if (state === 'rest') startSet(); else if (state !== 'over') next(false); };
 $('again').onclick = () => { $('result').hidden = true; $('setup').hidden = false; };
-document.addEventListener('visibilitychange', () => { if (document.hidden && running) finish(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopNow(); });

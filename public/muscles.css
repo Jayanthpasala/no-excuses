@@ -1,0 +1,8 @@
+/* The body picture. Dark pen blue: main muscle. Light blue: helper. */
+.body { display: block; width: 100%; height: auto; overflow: visible; }
+.body .skin { fill: #c3ced6; }
+.body .m { fill: #e4eaee; stroke: #c3ced6; stroke-width: 1.2; stroke-linejoin: round; transition: fill .25s; }
+.body .help { fill: #92a8ec; }
+.body .main { fill: #1f3fae; }
+.body .fibre { fill: none; stroke: #c3ced6; stroke-width: 1.1; stroke-linecap: round; pointer-events: none; }
+.body.tap .m { cursor: pointer; } .body.tap .m:hover { fill: #ffb300; }

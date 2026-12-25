@@ -1,0 +1,134 @@
+// Which day an exercise belongs to (push, pull, legs...), and which exercises a day gets. Plain rules, no screen.
+import { CHECKED } from './checked.js';
+import { WORKS } from './muscles.js';
+
+export const DAYS = {
+  push: { name: 'Push', say: 'Chest, shoulders and back of arms', paint: ['chest', 'shoulders', 'triceps'] },
+  pull: { name: 'Pull', say: 'Back and front of arms', paint: ['lats', 'upperback', 'traps', 'rear', 'biceps', 'lowback'] },
+  legs: { name: 'Legs', say: 'Thighs, glutes and calves', paint: ['quads', 'hams', 'glutes', 'calves', 'inner'] },
+  upper: { name: 'Upper body', say: 'Chest, back, shoulders and arms', paint: ['chest', 'shoulders', 'triceps', 'lats', 'upperback', 'traps', 'rear', 'biceps', 'forearms'] },
+  whole: { name: 'Whole body', say: 'A little of everything', paint: ['quads', 'glutes', 'hams', 'chest', 'lats', 'upperback', 'shoulders', 'abs'] },
+  core: { name: 'Belly', say: 'Belly, sides and lower back', paint: ['abs', 'sides', 'lowback', 'hipflex'] },
+  cardio: { name: 'Cardio', say: 'Heart and breath', paint: ['quads', 'calves', 'hipflex', 'glutes'] },
+  stretch: { name: 'Stretch', say: 'Loosen up', paint: ['hams', 'hipflex', 'calves', 'lowback', 'chest'] },
+  rest: { name: 'Rest', say: 'Muscles grow today', paint: [] },
+};
+// Ready weeks, Monday first. Every day can be changed.
+export const WEEKS = {
+  ppl: ['Push, pull, legs', ['push', 'pull', 'legs', 'rest', 'push', 'pull', 'legs']],
+  upperlower: ['Upper and lower', ['upper', 'legs', 'rest', 'upper', 'legs', 'stretch', 'rest']],
+  three: ['Three whole-body days', ['whole', 'rest', 'whole', 'rest', 'whole', 'stretch', 'rest']],
+  easy: ['An easy start', ['whole', 'stretch', 'rest', 'whole', 'stretch', 'rest', 'rest']],
+};
+
+const PUSH = ['chest', 'shoulders', 'triceps'], LEGS = ['quads', 'hams', 'glutes', 'calves', 'inner'];
+export function dayOf(m) {
+  if (m.pattern === 'mobility') return 'stretch';
+  if (m.pattern === 'conditioning') return 'cardio';
+  if (m.group === 'Core') return 'core';
+  const first = WORKS[m.id].main[0];
+  if (LEGS.includes(first) || ['knee', 'hip'].includes(m.pattern)) return 'legs';
+  return PUSH.includes(first) ? 'push' : 'pull';
+}
+
+// The muscles each day should cover, most important first.
+const COVER = {
+  push: ['chest', 'shoulders', 'triceps', 'chest', 'shoulders'], pull: ['lats upperback', 'rear upperback', 'biceps', 'lowback traps', 'lats'],
+  legs: ['quads', 'hams', 'glutes', 'calves', 'quads'], upper: ['chest', 'lats upperback', 'shoulders', 'biceps', 'triceps'],
+  whole: ['quads', 'chest', 'lats upperback lowback', 'hams glutes', 'abs'], core: ['abs', 'sides', 'lowback', 'abs', 'hipflex'],
+  cardio: ['quads', 'calves', 'hipflex', 'glutes', 'abs'], stretch: ['hams', 'hipflex', 'lowback', 'chest', 'calves'],
+};
+const FROM = { upper: ['push', 'pull'], whole: ['push', 'pull', 'legs', 'core'] };
+const AROUND = ['wall', 'chair', 'stairs']; // what every home has
+
+const bare = (m) => !m.gear.length && !m.anyGear.length;
+export const canDo = (m, { place, gear = [] }) => (place === 'gym' ? m.places.includes('gym') || bare(m) : m.places.includes('home')) && (place === 'gym' || (m.gear.every((g) => AROUND.includes(g) || gear.includes(g)) && (!m.anyGear.length || m.anyGear.some((g) => AROUND.includes(g) || gear.includes(g)))));
+
+// turn: changes the pick, so two push days in a week are not the same.
+export function exercisesFor(kind, moves, { place = 'home', gear = [], level = 1, count = 4, turn = 0 } = {}) {
+  if (kind === 'rest') return [];
+  const all = moves.filter((m) => (FROM[kind] ?? [kind]).includes(dayOf(m)) && canDo(m, { place, gear }));
+  const near = (m) => Math.abs(m.level - level) + (place === 'gym' && bare(m) ? 2 : 0) + (CHECKED.has(m.id) ? 0 : 0.5); // in a gym, use the gym. Of two alike, the one the camera can check
+  const out = [];
+  const take = (list) => {
+    const free = list.filter((m) => !out.includes(m)), best = Math.min(...free.map(near)), top = free.filter((m) => near(m) === best);
+    if (top.length) out.push(top[turn % top.length]);
+  };
+  for (const muscles of COVER[kind]) if (out.length < count) take(all.filter((m) => muscles.split(' ').includes(WORKS[m.id].main[0])));
+  while (out.length < Math.min(count, all.length)) take(all);
+  // Pulling needs something to pull. With nothing at home, the rest of the back day comes from back and belly work.
+  if (out.length < count && kind === 'pull') { const more = moves.filter((m) => dayOf(m) === 'core' && canDo(m, { place, gear })).sort((a, b) => WORKS[b.id].main.includes('lowback') - WORKS[a.id].main.includes('lowback') || near(a) - near(b)); out.push(...more.slice(0, count - out.length)); }
+  return out.map((m) => m.id);
+}
+
+// How much of one exercise makes a set. The coach counts to the same number.
+export const setOf = (m) => {
+  if (m.hold && m.id !== 'jumping_jack') return { seconds: 30 };
+  if (dayOf(m) === 'stretch' || (dayOf(m) === 'cardio' && !CHECKED.has(m.id))) return { seconds: 30 };
+  return { goal: m.perSide || m.id === 'jumping_jack' ? 20 : 10 };
+};
+export const amountOf = (m) => { const { seconds, goal } = setOf(m); return seconds ? `${seconds} seconds` : m.perSide ? '10 each side' : `${goal} times`; };
+
+// ---- The person's own week, kept on this device. Day 0 is Monday. ----
+const KEY = 'plan';
+export const weekdayOf = (key) => (new Date(`${key}T00:00Z`).getUTCDay() + 6) % 7;
+export const freshPlan = (today) => ({ v: 1, from: today, days: [...WEEKS.ppl[1]], place: 'home', gear: [], level: 1, own: {}, done: {} });
+
+export function loadPlan(today, store = localStorage) {
+  const text = store.getItem(KEY);
+  if (!text) return null;
+  try {
+    const p = JSON.parse(text);
+    if (p?.v === 1 && p.days?.length === 7 && p.days.every((k) => DAYS[k])) return { ...freshPlan(today), ...p };
+  } catch { /* kept below */ }
+  store.setItem(`${KEY}.broken`, text); // never throw away what we cannot read
+  return null;
+}
+
+// Reads the newest copy first, so two open pages do not overwrite each other.
+export function changePlan(fn, today, store = localStorage) {
+  const p = loadPlan(today, store) ?? freshPlan(today), out = fn(p);
+  store.setItem(KEY, JSON.stringify(p));
+  return out;
+}
+
+// The exercises of one weekday: the person's own list, or a fresh pick by the rules.
+export function idsFor(p, day, moves) {
+  if (p.days[day] === 'rest') return [];
+  if (p.own[day]) return p.own[day].filter((id) => WORKS[id]);
+  return exercisesFor(p.days[day], moves, { ...p, turn: p.days.slice(0, day).filter((k) => k === p.days[day]).length });
+}
+
+export function setKind(p, day, kind) { p.days[day] = kind; delete p.own[day]; }
+export function useWeek(p, key) { p.days = [...WEEKS[key][1]]; p.own = {}; }
+export function setIds(p, day, ids) { p.own[day] = [...new Set(ids)]; }
+// Drag one day onto another: the two change places.
+export function swapDays(p, a, b) {
+  [p.days[a], p.days[b]] = [p.days[b], p.days[a]];
+  const x = p.own[a], y = p.own[b];
+  delete p.own[a]; delete p.own[b];
+  if (y) p.own[a] = y;
+  if (x) p.own[b] = x;
+}
+export function addTo(p, day, id, moves) {
+  const now = p.days[day] === 'rest' ? [] : idsFor(p, day, moves);
+  if (p.days[day] === 'rest') p.days[day] = dayOf(moves.find((m) => m.id === id));
+  setIds(p, day, [...now, id]);
+}
+
+// Same main muscle first, then the rest of that kind of day.
+export function swapsFor(id, p, moves, without = []) {
+  const m = moves.find((x) => x.id === id), main = WORKS[id].main, can = moves.filter((x) => x.id !== id && !without.includes(x.id) && canDo(x, p));
+  const same = can.filter((x) => WORKS[x.id].main.some((k) => main.includes(k)) && dayOf(x) === dayOf(m)).sort((a, b) => WORKS[b.id].main.includes(main[0]) - WORKS[a.id].main.includes(main[0]) || Math.abs(a.level - p.level) - Math.abs(b.level - p.level));
+  return [...same, ...can.filter((x) => dayOf(x) === dayOf(m) && !same.includes(x))].map((x) => x.id);
+}
+
+export function markDone(p, key, id, n) { ((p.done[key] ??= {})[id] = Math.max(p.done[key][id] ?? 0, n)); }
+// rest, done, some, missed or open
+export function stateOf(p, key, today, moves) {
+  const did = Object.keys(p.done[key] ?? {}), ids = idsFor(p, weekdayOf(key), moves);
+  if (did.length && ids.every((id) => did.includes(id))) return 'done';
+  if (did.length) return 'some';
+  if (!ids.length) return 'rest';
+  return key < today && key >= p.from ? 'missed' : 'open';
+}

@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
 import { test } from 'node:test';
 
-const body = new URL('../public/body.js', import.meta.url).href;
-register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => next(s === '/body.js' ? ${JSON.stringify(body)} : s, c);`)}`);
+const here = new URL('../public', import.meta.url).href; // the browser's "/x.js" is public/x.js here
+register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => next(s.startsWith('/') ? ${JSON.stringify(here)} + s : s, c);`)}`);
 const { createChecker, RULES } = await import('../public/checker.js');
 
 async function play(id, file, change = () => {}) {

@@ -3,42 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:">
-<title>Live coach: No Excuses</title>
-<meta name="theme-color" content="#12372a">
-<link rel="stylesheet" href="/style.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:">
+<title>Coach: No Excuses</title>
+<meta name="theme-color" content="#15202b">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/calendar.css">
 <link rel="stylesheet" href="/live.css">
 </head>
 <body>
-<main id="setup">
-  <h1>Live coach</h1>
-  <p class="lead">Pick one. The coach watches, counts ten and corrects you out loud.</p>
-  <fieldset id="picks"><legend>Exercise</legend>
-    <label><input type="radio" name="ex" value="squat" checked><span class="stage"></span>Squat</label>
-    <label><input type="radio" name="ex" value="push_up"><span class="stage"></span>Push-up</label>
-    <label><input type="radio" name="ex" value="knee_push_up"><span class="stage"></span>Knee push-up</label>
-  </fieldset>
-  <label for="lang">Coach speaks</label>
-  <select id="lang"><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
-  <button id="go" type="button">Start the camera</button>
-  <p id="status" role="status"></p>
-  <p class="hint">Put the camera at your side, about knee to waist high, 2 to 3 metres away. It must see your whole body.</p>
-  <footer><p>The camera picture stays on this device. Nothing is recorded or sent.</p><p>Chest pain, fainting or trouble breathing? Stop and call <a href="tel:112">112</a>.</p></footer>
+<main id="setup" class="setup">
+  <header><h1 id="title"></h1><a class="link" href="/train.html">Close</a></header>
+  <div id="set"></div>
+  <div class="how">
+    <p id="where"></p>
+    <label>The coach speaks <select id="lang"><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></label>
+    <button class="btn sun" id="go" type="button">Start</button>
+    <p id="status" role="status"></p>
+    <p class="quiet" id="keeps"></p>
+    <p class="quiet">Chest pain, fainting or trouble breathing? Stop and call <a href="tel:112">112</a>.</p>
+  </div>
 </main>
 
-<section id="live" hidden aria-label="Live coaching">
-  <div id="view"><video id="video" muted playsinline></video><canvas id="lines"></canvas></div>
-  <output id="count" aria-label="Good reps">0</output>
-  <div id="depth" aria-hidden="true"><i></i></div>
-  <p id="say" role="status"></p>
-  <button id="stop" type="button">Stop</button>
-</section>
+<main id="room" class="live" hidden>
+  <div class="view" id="view"><video id="video" muted playsinline></video><canvas id="lines"></canvas></div>
+  <div class="bar"><b id="which"></b><button type="button" class="link" id="stop">Stop</button></div>
+  <output id="count" class="big count" aria-label="Count">0</output>
+  <div class="model" id="model" aria-hidden="true"></div>
+  <div class="depth" id="depth" aria-hidden="true"><i></i></div>
+  <div class="line"><p class="big" id="say" role="status"></p><div><button class="btn" type="button" id="skip">Next exercise</button><button class="btn open" type="button" id="hurt">Something hurts</button></div></div>
+</main>
 
-<main id="result" hidden>
-  <h1 id="score"></h1>
-  <p class="lead" id="summary"></p>
-  <dl id="numbers"></dl>
-  <button id="again" type="button">Go again</button>
+<main id="result" class="setup" hidden>
+  <header><h1 id="score"></h1></header>
+  <div id="sum"></div>
+  <div class="how"><p id="note"></p><a class="btn" href="/train.html">Finish</a><button type="button" class="link" id="again">Do it again</button></div>
 </main>
 <script type="module" src="/live.js"></script>
 </body>

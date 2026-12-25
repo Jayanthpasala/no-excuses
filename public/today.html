@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>Today: No Excuses</title>
+<meta name="description" content="Your habits for today, and a register of the days you kept them.">
+<meta name="theme-color" content="#dbe4ea">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/today.css">
+</head>
+<body>
+<nav class="tabs" aria-label="App"><a href="/today.html" aria-current="page">Today</a><a href="/library.html">Exercises</a><a href="/live.html">Coach</a></nav>
+<main>
+  <div id="page">
+    <header><h1 id="day"></h1><p id="date"></p></header>
+    <p id="said" role="status"></p>
+    <div id="now" hidden><div class="stage" id="figure" aria-hidden="true"></div><div><h2 id="nowName"></h2><p id="nowText"></p><div id="nowTally" aria-hidden="true"></div><div id="nowDo"></div></div></div>
+    <ul id="list"></ul>
+    <div id="first" hidden><p>Pick two or three to begin. You can change them any time.</p><button type="button" class="solid" id="begin" hidden>Start with these</button></div>
+    <p id="more"><button type="button" id="change">Add or change habits</button></p>
+  </div>
+  <section id="register" aria-labelledby="regTitle">
+    <div class="turn"><h2 id="regTitle">Register</h2><button type="button" id="back">Earlier</button><button type="button" id="on">Later</button></div>
+    <table id="table"></table>
+    <p class="key">A red A is a missed day. One missed day keeps your streak; two in a row end it. Doing a little counts as a half day and saves it.</p>
+    <p id="install" hidden></p>
+  </section>
+</main>
+
+<dialog id="manage" aria-labelledby="manageTitle">
+  <button type="button" class="shut">Done</button>
+  <h2 id="manageTitle">Habits</h2>
+  <ul id="mine"></ul>
+  <button type="button" id="own" class="solid">Make your own</button>
+  <div id="ready"></div>
+</dialog>
+
+<dialog id="edit" aria-labelledby="editTitle">
+  <form id="form">
+    <h2 id="editTitle"></h2>
+    <label for="name">Habit</label><input id="name" required maxlength="40" autocomplete="off">
+    <div class="two"><div><label for="amount">How much</label><input id="amount" type="number" inputmode="numeric" min="1" max="1000" step="1" required></div><div><label for="unit">Counted in</label><select id="unit"></select></div></div>
+    <label for="slot">When</label><select id="slot"></select>
+    <fieldset id="days"><legend>Days</legend></fieldset>
+    <p id="wrong" role="alert"></p>
+    <div class="ends"><button type="submit" class="solid">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="remove">Remove habit</button></div>
+  </form>
+</dialog>
+<script type="module" src="/today.js"></script>
+</body>
+</html>

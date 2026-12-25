@@ -4,38 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Exercises: No Excuses</title>
-<meta name="description" content="94 exercises for home and the gym, each shown moving, with form lines.">
-<meta name="theme-color" content="#dbe4ea">
+<meta name="description" content="94 exercises for home and the gym. Each one shown moving, with the muscles it works.">
+<meta name="theme-color" content="#edf1f2">
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/muscles.css">
 <link rel="stylesheet" href="/library.css">
 </head>
 <body>
-<header>
-  <h1>Exercises</h1>
-  <div class="pair" id="who" role="group" aria-label="Who shows the exercise"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="woman" aria-pressed="false">Woman</button></div>
-</header>
-<div class="places" id="place" role="group" aria-label="Where you train"><button type="button" data-v="home" aria-pressed="true">At home <span></span></button><button type="button" data-v="gym" aria-pressed="false">At the gym <span></span></button></div>
-<nav aria-label="Body part"><input id="search" type="search" placeholder="Search" aria-label="Search exercises" autocomplete="off"><div id="jump"></div></nav>
-<main id="list"></main>
-<p id="none" role="status" hidden></p>
+<nav class="nav" aria-label="App"></nav>
+<main>
+  <header class="lead">
+    <h1>Exercises</h1>
+    <input id="search" type="search" placeholder="Search" aria-label="Search exercises" autocomplete="off">
+  </header>
+  <div class="by" id="by" role="group" aria-label="Group exercises by"></div>
+  <div class="sift">
+    <div class="pair" id="place" role="group" aria-label="Where you train"><button type="button" data-v="" aria-pressed="true">Everywhere</button><button type="button" data-v="home" aria-pressed="false">Home</button><button type="button" data-v="gym" aria-pressed="false">Gym</button></div>
+    <div class="pair" id="who" role="group" aria-label="Who shows the exercise"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="woman" aria-pressed="false">Woman</button></div>
+  </div>
+  <div id="pick" hidden></div>
+  <div id="list"></div>
+  <p id="none" role="status" hidden></p>
+</main>
 
 <dialog id="card" aria-labelledby="name">
   <div class="figure">
+    <button type="button" id="close" class="link">Close</button>
     <div class="stage" id="stage"></div>
-    <div class="controls">
-      <button type="button" id="lines" aria-pressed="true">Form lines</button>
-      <button type="button" id="slow" aria-pressed="false">Slow</button>
-      <button type="button" id="side" aria-pressed="false">Other side</button>
-    </div>
+    <div class="controls"><button type="button" id="lines" aria-pressed="true">Form lines</button><button type="button" id="slow" aria-pressed="false">Slow</button><button type="button" id="side" aria-pressed="false">Other side</button></div>
   </div>
   <div class="about">
     <h2 id="name"></h2>
+    <p class="quiet" id="facts"></p>
+    <a class="btn" id="coach">Do it with the coach</a>
+    <p class="quiet" id="nocoach">The camera cannot check this one yet.</p>
+    <p class="put">Add it to my week</p>
+    <div class="days" id="days" role="group" aria-label="Add to a day"><button type="button" data-d="0" aria-label="Monday">Mo</button><button type="button" data-d="1" aria-label="Tuesday">Tu</button><button type="button" data-d="2" aria-label="Wednesday">We</button><button type="button" data-d="3" aria-label="Thursday">Th</button><button type="button" data-d="4" aria-label="Friday">Fr</button><button type="button" data-d="5" aria-label="Saturday">Sa</button><button type="button" data-d="6" aria-label="Sunday">Su</button></div>
+    <p id="added" role="status"></p>
+    <h3>How to do it</h3>
+    <ol id="tips"></ol>
     <p id="angle"></p>
-    <ul id="tips"></ul>
-    <dl><dt>Works</dt><dd id="works"></dd><dt>Needs</dt><dd id="needs"></dd><dt>Level</dt><dd id="level"></dd></dl>
+    <h3>Muscles</h3>
+    <div id="body"></div>
+    <dl class="key" id="works"></dl>
+    <div id="next"></div>
   </div>
-  <button type="button" id="close">Close</button>
 </dialog>
+<script type="module" src="/shell.js"></script>
 <script type="module" src="/library.js"></script>
 </body>
 </html>

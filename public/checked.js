@@ -1,0 +1,2 @@
+// Depth and counting agreed with the exact 3D figures in tests (push-ups: only straight from the side). The others still make mistakes.
+export const CHECKED = new Set('squat push_up knee_push_up reverse_lunge glute_bridge deadlift wall_push_up triceps_pushdown band_row lat_pulldown biceps_curl dead_bug leg_raise chair_squat forward_lunge step_up db_split_squat box_step_up single_leg_bridge kb_swing leg_curl lateral_raise pull_up hammer_curl hanging_knee_raise jumping_jack plank'.split(' '));

@@ -54,6 +54,7 @@ const PLANTED = new Set(('squat back_squat goblet_squat front_squat sumo_squat c
 const MOVED = 0.35; // of the leg's length. Measured on a real person: squats up to 0.19, walking about from 0.9.
 const FRONT = new Set(['lateral_raise', 'jumping_jack']);
 const EITHER = new Set(['squat', 'jump_squat', 'back_squat', 'front_squat', 'goblet_squat', 'sumo_squat', 'chair_squat', 'thruster', 'biceps_curl', 'hammer_curl', 'barbell_curl', 'overhead_triceps', 'db_shoulder_press', 'overhead_press', 'pull_up', 'band_assisted_pull_up', 'lat_pulldown', 'march', 'high_knees']);
+export const sayFix = (key) => FIX[key];
 export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) ? 'any' : 'side');
 
 const FIX = {
@@ -84,8 +85,7 @@ const PLACES = {
 };
 const PARTS = { knee: 'legs', hip: 'legs', elbow: 'arms', shoulder: 'arms' };
 const LEG = new Set(['knee', 'hip']);
-// Depth and counting agreed with the exact 3D figures in tests (push-ups: only straight from the side). The others still make mistakes.
-export const CHECKED = new Set('squat push_up knee_push_up reverse_lunge glute_bridge deadlift wall_push_up triceps_pushdown band_row lat_pulldown biceps_curl dead_bug leg_raise chair_squat forward_lunge step_up db_split_squat box_step_up single_leg_bridge kb_swing leg_curl lateral_raise pull_up hammer_curl hanging_knee_raise jumping_jack plank'.split(' '));
+export { CHECKED } from '/checked.js';
 
 const leanBetween = (a, b) => (Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 180) / Math.PI;
 const span = (list) => Math.max(...list) - Math.min(...list);
@@ -172,7 +172,7 @@ export function createChecker(id) {
     const sides = [0, 1].filter((s) => body.seen[r.joint + s] >= 0.5);
     if (!sides.length) {
       blindSince ||= now;
-      return out('hidden', { tell: now - blindSince > 700 ? `Step back. I cannot see your ${PARTS[r.joint]}.` : '' });
+      return out('hidden', { key: now - blindSince > 700 ? 'hidden' : '', tell: now - blindSince > 700 ? `Step back. I cannot see your ${PARTS[r.joint]}.` : '' });
     }
     blindSince = 0;
     // leaning too far in the middle of a standing rep is a fault to fix, not a wrong start
@@ -185,13 +185,13 @@ export function createChecker(id) {
         start = null;
         // leaning far forward in a standing exercise is a fault, not a wrong start
         const key = r.place === 'up' && r.checks.includes('chest') && body.legsSeen && Math.min(body.angles.knee0, body.angles.knee1) < 140 ? 'chest' : r.place;
-        return out('place', { tell: FIX[key] });
+        return out('place', { key, tell: FIX[key] });
       }
     } else wrongSince = 0;
     const want = viewFor(id), turned = want === 'any' || (want === 'side' ? body.turn > 52 : body.turn < 60);
     if (!turned && !limbs.some((l) => l.moving)) {
       turnSince ||= now;
-      if (now - turnSince > 900) return out('turn', { tell: FIX[`turn_${want}`] });
+      if (now - turnSince > 900) return out('turn', { key: `turn_${want}`, tell: FIX[`turn_${want}`] });
     } else turnSince = 0;
 
     frames.push(body);
@@ -203,7 +203,7 @@ export function createChecker(id) {
       if (r.bend && angle > r.bend) now_.push('low');
       const bad = lasting(now_, now);
       if (!bad) held += dt;
-      return out('ok', { angle, held: held / 1000, tell: bad === 'low' ? 'Sit lower, until your knees make a square corner.' : FIX[bad] ?? '', good: !bad });
+      return out('ok', { angle, held: held / 1000, key: bad ?? '', tell: bad === 'low' ? 'Sit lower, until your knees make a square corner.' : FIX[bad] ?? '', good: !bad });
     }
 
     let event = null;
@@ -215,7 +215,7 @@ export function createChecker(id) {
     if (!limbs.some((l) => l.moving)) { start = { up: body.up, angles: { ...body.angles } }; }
     const rest = limbs[sides[0]].rest, deep = Math.max(0, Math.min(1, (angle - rest) / (goal - rest || 1)));
     const bad = moving ? lasting(faultsNow(r.checks, body, deep, start), now) : null;
-    return out('ok', { angle, goal, deep, event, tell: FIX[bad] ?? '', good: !bad });
+    return out('ok', { angle, goal, deep, event, key: bad ?? '', tell: FIX[bad] ?? '', good: !bad });
   }
 
   // A fault must stay for a moment, so one shaky look says nothing.
@@ -233,7 +233,7 @@ export function createChecker(id) {
     lastRep = rep;
     const part = frames.filter((f) => f.t >= rep.from);
     if (part.length < 4 || (PLANTED.has(id) && feetMoved(part))) return null;
-    const far = Math.round(rep.far), full = (rep.far - goal) * dir >= -SLACK, notes = [];
+    const far = Math.round(rep.far), full = (rep.far - goal) * dir >= -SLACK, notes = [], keys = []; // keys: the same faults, for the voice
     const begin = part[0];
     const seen = {};
     for (const f of part) {
@@ -241,17 +241,17 @@ export function createChecker(id) {
       for (const key of faultsNow(r.checks, f, deep, begin)) seen[key] = (seen[key] ?? 0) + 1;
     }
     if (!full) notes.push(r.open ? `Not full. Your ${r.joint} opened to ${far}°, go past ${goal}°.` : `Not full. Your ${r.joint} bent to ${far}°, go below ${goal}°.`);
-    for (const key in seen) if (seen[key] >= Math.max(3, part.length * 0.18)) { notes.push(FIX[key]); total.faults[key] = (total.faults[key] ?? 0) + 1; }
+    for (const key in seen) if (seen[key] >= Math.max(3, part.length * 0.18)) { notes.push(FIX[key]); keys.push(key); total.faults[key] = (total.faults[key] ?? 0) + 1; }
     if (r.checks.includes('even')) {
       const clear = part.filter((f) => f.facing && f.seen[r.joint + 0] > 0.6 && f.seen[r.joint + 1] > 0.6);
       if (clear.length > part.length * 0.8) {
         const [l, right] = [0, 1].map((s) => span(clear.map((f) => f.angles[r.joint + s])));
-        if (Math.abs(l - right) > 35) { notes.push(`Uneven. Your ${l < right ? 'left' : 'right'} ${LEG.has(r.joint) ? 'leg' : 'arm'} moves less.`); total.faults.even = (total.faults.even ?? 0) + 1; }
+        if (Math.abs(l - right) > 35) { notes.push(`Uneven. Your ${l < right ? 'left' : 'right'} ${LEG.has(r.joint) ? 'leg' : 'arm'} moves less.`); keys.push('even'); total.faults.even = (total.faults.even ?? 0) + 1; }
       }
     }
-    if (rep.to - rep.from < 700 && !['march', 'high_knees', 'butt_kicks', 'mountain_climber', 'jumping_jack', 'jump_squat', 'kb_swing'].includes(id)) notes.push('Too fast. Slow down.');
+    if (rep.to - rep.from < 700 && !['march', 'high_knees', 'butt_kicks', 'mountain_climber', 'jumping_jack', 'jump_squat', 'kb_swing'].includes(id)) { notes.push('Too fast. Slow down.'); keys.push('fast'); }
     full ? total.good++ : total.short++;
-    return { type: 'rep', n: total.good, full, far, goal, notes, clean: !notes.length, seconds: (rep.to - rep.from) / 1000 };
+    return { type: 'rep', n: total.good, full, far, goal, notes, keys, clean: !notes.length, seconds: (rep.to - rep.from) / 1000 };
   }
 
   return { feed, total, rule: r };

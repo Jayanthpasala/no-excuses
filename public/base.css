@@ -1,0 +1,21 @@
+/* Shared by every screen: the pale sheet, the letters, the pen colours and the tabs. */
+@font-face { font-family: "Anek Latin"; src: url(/fonts/anek-latin.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; }
+:root { --sheet: #dbe4ea; --lift: #eaf0f4; --ink: #17222c; --quiet: #465663; --rule: #a9b8c3; --mark: #c4124f; --pen: #1d3fa5; --edge: clamp(1rem, 4vw, 3.5rem); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 450 1.0625rem/1.45 "Anek Latin", system-ui, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; padding: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* The app's own tabs: under the thumb on a phone, along the top on a computer. */
+.tabs { display: flex; gap: 1.75rem; padding: .9rem var(--edge) 0; }
+.tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--quiet); font-weight: 600; text-decoration: none; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); font-weight: 750; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4em; }
+@media (max-width: 46rem) {
+  body { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  .tabs { position: fixed; inset: auto 0 0; z-index: 2; gap: 0; justify-content: space-around; padding: 0 0 env(safe-area-inset-bottom); background: var(--ink); }
+  .tabs a { flex: 1; justify-content: center; min-height: 3.5rem; color: #b9c7d2; }
+  .tabs a:hover, .tabs a[aria-current] { color: #fff; }
+}
