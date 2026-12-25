@@ -9,7 +9,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 
-const PHONE = process.argv[2] === 'phone';
+const PHONE = process.argv[2] === 'phone', PORT = Number(process.env.PORT) || 3000;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 // Test bench only: keeps body points (numbers, no picture) in a folder outside this repo.
@@ -47,7 +47,7 @@ if (!PHONE) {
     if (req.method === 'POST' && SERVICES[url.pathname]) return serve(url, req, res);
     if (url.pathname === '/save-points' && own(req, 'http')) return savePoints(req, res);
     return sendFile(url, res);
-  }).listen(3000, '127.0.0.1', () => console.log('http://localhost:3000'));
+  }).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}${process.env.SARVAM_API_KEY ? '' : '\nNo Sarvam key found, so Speak, food photos, lab reports and the spoken week will not work. Put it in .env.'}`));
 } else {
   // Phones open the camera only over https, so this makes its own certificate, kept outside this repo.
   const home = process.env.PHONE_HOST ?? Object.entries(networkInterfaces()).flatMap(([name, list]) => (/virtual|vethernet|wsl|vpn|tailscale|loopback/i.test(name) ? [] : list)).find((a) => a.family === 'IPv4' && !a.internal && /^(192\.168|10|172)\./.test(a.address))?.address;
