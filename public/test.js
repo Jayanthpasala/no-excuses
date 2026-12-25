@@ -66,10 +66,10 @@ function step() {
   const w = picture.videoWidth ?? picture.width, h = picture.videoHeight ?? picture.height;
   const out = checker.feed(seen.world, seen.image, now, w / h);
   if (seen.image && tape.length < 20000) tape.push([Math.round(now), ...seen.image.flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, seen.world[i].x, seen.world[i].y, seen.world[i].z].map((v) => +v.toFixed(3)))]);
-  show(picture, seen.image, out);
+  show(picture, seen.image, out, now);
 }
 
-function show(picture, points, { status, body, angle, goal, held, tell, good, event, total }) {
+function show(picture, points, { status, body, angle, goal, held, tell, good, event, total }, now) {
   const w = picture.videoWidth ?? picture.width, h = picture.videoHeight ?? picture.height;
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   ctx.save();
@@ -77,6 +77,8 @@ function show(picture, points, { status, body, angle, goal, held, tell, good, ev
   ctx.drawImage(picture, 0, 0, w, h);
   ctx.restore();
   if (body) drawBody(points, body, w, h);
+  // big enough to read from across the room
+  banner(event ? (event.clean ? 'Good rep.' : event.notes[0]) : tell, now, w, h);
 
   $('speed').textContent = `${Math.round([...took].sort((a, b) => a - b)[took.length >> 1])} ms a look`;
   if (tell && status !== 'ok') say(tell, true);
@@ -104,6 +106,32 @@ function show(picture, points, { status, body, angle, goal, held, tell, good, ev
   } else if (tell) say(tell, true);
 }
 
+let sign = '', signUntil = 0;
+function banner(words, now, w, h) {
+  if (words) { sign = words; signUntil = now + 1600; }
+  const size = Math.round(h / 12), pad = size * 0.5;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = `800 ${size * 2.4}px system-ui, sans-serif`;
+  const count = $('count').textContent, wide = ctx.measureText(count).width;
+  ctx.fillStyle = '#101820cc';
+  ctx.fillRect(0, 0, wide + pad * 2, size * 2.4 + pad);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(count, pad, pad * 0.6);
+  if (now > signUntil) return;
+  ctx.font = `700 ${size}px system-ui, sans-serif`;
+  const lines = [''];
+  for (const word of sign.split(' ')) {
+    const longer = `${lines.at(-1)} ${word}`.trim();
+    if (ctx.measureText(longer).width < w - pad * 2) lines[lines.length - 1] = longer; else lines.push(word);
+  }
+  const top = h - lines.length * size * 1.15 - pad;
+  ctx.fillStyle = '#101820cc';
+  ctx.fillRect(0, top - pad * 0.5, w, h);
+  ctx.fillStyle = sign === 'Good rep.' ? '#7be08a' : '#ffd166';
+  lines.forEach((line, i) => ctx.fillText(line, pad, top + i * size * 1.15));
+}
+
 function say(words, fix) {
   if (words === said) return;
   said = words;
@@ -120,6 +148,7 @@ function drawBody(points, body, w, h) {
     for (const [c, size] of [['#101820', 1.7], [colour, 0.9]]) { ctx.strokeStyle = c; ctx.lineWidth = unit * size; ctx.beginPath(); ctx.moveTo(...at(a)); ctx.lineTo(...at(b)); ctx.stroke(); }
   };
   ctx.lineCap = 'round';
+  ctx.textBaseline = 'alphabetic';
   line(11, 12, MIDDLE);
   line(23, 24, MIDDLE);
   for (const [a, b] of BONES) { line(a, b, LEFT); line(a + 1, b + 1, RIGHT); }
@@ -148,6 +177,7 @@ function stop() {
   run++;
   source?.end?.();
   source = null;
+  sign = '';
   $('stop').hidden = true;
   // Only on this computer: the points (no picture), so a wrong count can be replayed and fixed.
   if (tape.length > 30) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: doing, at: new Date().toISOString(), said: [...$('log').children].map((li) => li.textContent).reverse(), tape }) }).catch(() => {});

@@ -38,6 +38,20 @@ test('half squats never count', async () => {
   assert.ok(total.short >= 3);
 });
 
+// The same squats, turned to face the camera.
+const faceOn = (world, picture) => world.forEach((p, i) => {
+  [p.x, p.z] = [p.z, -p.x];
+  picture[i].x = 0.5 + p.x * 0.3;
+  picture[i].visibility = 0.95;
+});
+
+test('squats count facing the camera too, and half squats still do not', async () => {
+  const full = await play('squat', 'check_squat', faceOn), half = await play('squat', 'check_squat_half', faceOn);
+  assert.equal(full.total.good, (await play('squat', 'check_squat')).total.good);
+  assert.equal(half.total.good, 0);
+  assert.ok(half.total.short >= 3);
+});
+
 test('sagging hips are caught in a push-up', async () => {
   const { reps } = await play('push_up', 'check_push_up', (world, picture) => {
     for (const i of [23, 24]) { world[i].y += 0.19; picture[i].y += 0.1; }

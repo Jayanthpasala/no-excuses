@@ -7,7 +7,7 @@ import { readBody } from '/body.js';
 const rule = (ids, joint, how, goal, place, ...checks) => ids.split(' ').map((id) => [id, { joint, [how]: goal, place, checks }]);
 export const RULES = Object.fromEntries([
   ...rule('squat jump_squat back_squat', 'knee', 'bend', 105, 'up', 'chest', 'knees', 'even'),
-  ...rule('goblet_squat front_squat', 'knee', 'bend', 105, 'up', 'tall', 'knees', 'even'),
+  ...rule('goblet_squat front_squat sumo_squat thruster', 'knee', 'bend', 105, 'up', 'tall', 'knees', 'even'),
   ...rule('chair_squat', 'knee', 'bend', 112, 'up', 'chest', 'knees', 'even'),
   ...rule('reverse_lunge forward_lunge db_split_squat db_walking_lunge', 'knee', 'bend', 110, 'up', 'upright'),
   ...rule('side_lunge', 'knee', 'bend', 112, 'up', 'chest'),
@@ -21,33 +21,35 @@ export const RULES = Object.fromEntries([
   ...rule('glute_bridge single_leg_bridge', 'hip', 'open', 148, 'back'),
   ...rule('leg_raise', 'hip', 'bend', 115, 'back', 'legs'),
   ...rule('dead_bug', 'hip', 'open', 140, 'back'),
-  ...rule('bird_dog', 'hip', 'open', 140, 'any'),
+  ...rule('bird_dog donkey_kick', 'hip', 'open', 140, 'any'),
   ...rule('hanging_knee_raise', 'hip', 'bend', 110, 'up', 'swing'),
   ...rule('march high_knees', 'hip', 'bend', 120, 'up', 'upright'),
   ...rule('mountain_climber', 'hip', 'bend', 100, 'down'),
-  ...rule('push_up', 'elbow', 'bend', 105, 'down', 'line', 'even'),
+  ...rule('push_up wide_push_up decline_push_up diamond_push_up', 'elbow', 'bend', 105, 'down', 'line', 'even'),
   ...rule('knee_push_up', 'elbow', 'bend', 105, 'down', 'line', 'even'),
   ...rule('incline_push_up', 'elbow', 'bend', 105, 'any', 'line', 'even'),
   ...rule('wall_push_up', 'elbow', 'bend', 105, 'up', 'line', 'even'),
   ...rule('chair_dip', 'elbow', 'bend', 112, 'up'),
   ...rule('db_shoulder_press overhead_press', 'elbow', 'open', 130, 'up', 'swing', 'even'),
-  ...rule('db_floor_press bench_press incline_db_press', 'elbow', 'open', 112, 'any', 'even'),
+  ...rule('db_floor_press bench_press db_bench_press incline_db_press', 'elbow', 'open', 112, 'any', 'even'),
   ...rule('triceps_pushdown', 'elbow', 'open', 112, 'up', 'elbows', 'swing', 'even'),
-  ...rule('biceps_curl hammer_curl', 'elbow', 'bend', 88, 'up', 'elbows', 'swing', 'even'),
+  ...rule('overhead_triceps', 'elbow', 'bend', 95, 'up', 'swing', 'even'),
+  ...rule('triceps_kickback', 'elbow', 'open', 145, 'any', 'swing'),
+  ...rule('biceps_curl hammer_curl barbell_curl', 'elbow', 'bend', 88, 'up', 'elbows', 'swing', 'even'),
   ...rule('db_row barbell_row band_row seated_cable_row face_pull', 'elbow', 'bend', 95, 'any', 'swing'),
   ...rule('pull_up band_assisted_pull_up lat_pulldown', 'elbow', 'bend', 90, 'up', 'even'),
-  ...rule('lateral_raise', 'shoulder', 'open', 72, 'up', 'high', 'swing', 'even'),
+  ...rule('lateral_raise front_raise', 'shoulder', 'open', 72, 'up', 'high', 'swing', 'even'),
   ...rule('jumping_jack', 'shoulder', 'open', 115, 'up', 'even'),
   ['plank', { hold: true, joint: 'hip', place: 'down', checks: ['line'] }],
   ['side_plank', { hold: true, joint: 'hip', place: 'side', checks: [] }],
   ['wall_sit', { hold: true, joint: 'knee', bend: 115, place: 'up', checks: ['upright'] }],
 ]);
 
-// From the front, a bent knee or hip looks almost straight, so most are watched from the side.
+// From the front, a bent knee or hip can look almost straight, so most are watched from the side. Squats read well from both (checked on a real person, 25 Dec).
 // The tracker reads bent limbs a little straighter than they are, so a rep this close to the goal counts.
 const SLACK = 8;
 const FRONT = new Set(['lateral_raise', 'jumping_jack']);
-const EITHER = new Set(['biceps_curl', 'hammer_curl', 'db_shoulder_press', 'overhead_press', 'pull_up', 'band_assisted_pull_up', 'lat_pulldown', 'march', 'high_knees']);
+const EITHER = new Set(['squat', 'jump_squat', 'back_squat', 'front_squat', 'goblet_squat', 'sumo_squat', 'chair_squat', 'thruster', 'biceps_curl', 'hammer_curl', 'barbell_curl', 'overhead_triceps', 'db_shoulder_press', 'overhead_press', 'pull_up', 'band_assisted_pull_up', 'lat_pulldown', 'march', 'high_knees']);
 export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) ? 'any' : 'side');
 
 const FIX = {
@@ -156,7 +158,7 @@ export function createChecker(id) {
     const sides = [0, 1].filter((s) => body.seen[r.joint + s] >= 0.5);
     if (!sides.length) {
       blindSince ||= now;
-      return out('hidden', { tell: now - blindSince > 700 ? `I cannot see your ${PARTS[r.joint]}. Move until your whole body is in the picture.` : '' });
+      return out('hidden', { tell: now - blindSince > 700 ? `Step back. I cannot see your ${PARTS[r.joint]}.` : '' });
     }
     blindSince = 0;
     // leaning too far in the middle of a standing rep is a fault to fix, not a wrong start
