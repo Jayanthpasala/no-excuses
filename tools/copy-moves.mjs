@@ -62,10 +62,11 @@ for (const m of moves) for (const who of ['man', 'woman']) for (const side of ['
   if (!have.has(file)) throw new Error(`Missing drawing ${file}`);
   copyFileSync(`${drawings}/${file}`, `public/moves/${file}`);
 }
-// The key joint and its angles were added later from the 3D figures: keep them.
+// The key joint and its angles, and 13 more exercises, were added later in this repo: keep them.
 for (const old of JSON.parse(readFileSync('public/moves.json')).moves) {
   const m = moves.find((x) => x.id === old.id);
   if (m && old.joint) Object.assign(m, { joint: old.joint, angles: old.angles });
+  if (!m) moves.push(old);
 }
 writeFileSync('public/moves.json', JSON.stringify({ gear: gearNames, moves }, null, 1) + '\n');
-console.log(moves.length, 'exercises,', moves.length * 4, 'drawings');
+console.log(moves.length, 'exercises');

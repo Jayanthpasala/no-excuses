@@ -349,6 +349,47 @@
    ]
   },
   {
+   "id": "sumo_squat",
+   "name": "Sumo squat",
+   "pattern": "knee",
+   "jumps": false,
+   "group": "Legs",
+   "areas": [
+    "Quadriceps",
+    "Glutes",
+    "Hips"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [],
+   "anyGear": [
+    "dumbbells",
+    "kettlebell"
+   ],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "squat",
+   "loops": false,
+   "tips": [
+    "Feet wide, toes turned out",
+    "Push your knees out over your toes",
+    "Go straight down with your chest up"
+   ],
+   "joint": "knee",
+   "angles": [
+    139,
+    69
+   ]
+  },
+  {
    "id": "db_split_squat",
    "name": "Bulgarian split squat",
    "pattern": "knee",
@@ -676,6 +717,39 @@
    "angles": [
     115,
     165
+   ]
+  },
+  {
+   "id": "donkey_kick",
+   "name": "Donkey kick",
+   "pattern": "hip",
+   "jumps": false,
+   "group": "Glutes",
+   "areas": [
+    "Glutes",
+    "Hamstrings"
+   ],
+   "level": 1,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": true,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "On your hands and knees, back flat",
+    "Keep the knee bent and push the foot up",
+    "Do not arch your lower back"
+   ],
+   "joint": "hip",
+   "angles": [
+    93,
+    168
    ]
   },
   {
@@ -1119,6 +1193,85 @@
    ]
   },
   {
+   "id": "wide_push_up",
+   "name": "Wide push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Shoulders",
+    "Triceps"
+   ],
+   "level": 2,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists",
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "knee_push_up",
+   "loops": false,
+   "tips": [
+    "Hands wider than your shoulders",
+    "Straight line from head to heels",
+    "Lower slowly, then push the floor away"
+   ],
+   "joint": "elbow",
+   "angles": [
+    120,
+    64
+   ]
+  },
+  {
+   "id": "decline_push_up",
+   "name": "Decline push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Shoulders",
+    "Triceps"
+   ],
+   "level": 3,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [
+    "stairs",
+    "chair"
+   ],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists",
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "push_up",
+   "loops": false,
+   "tips": [
+    "Feet up on a step or chair that cannot slide",
+    "Keep your hips in line, do not let them drop",
+    "Lower your chest close to the floor"
+   ],
+   "joint": "elbow",
+   "angles": [
+    127,
+    57
+   ]
+  },
+  {
    "id": "pike_push_up",
    "name": "Pike push-up",
    "pattern": "push",
@@ -1193,6 +1346,43 @@
    ]
   },
   {
+   "id": "diamond_push_up",
+   "name": "Diamond push-up",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Triceps",
+    "Chest"
+   ],
+   "level": 3,
+   "places": [
+    "home"
+   ],
+   "gear": [],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "wrists",
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "easier": "push_up",
+   "loops": false,
+   "tips": [
+    "Hands together under your chest",
+    "Keep your elbows close to your body",
+    "Straight line from head to heels"
+   ],
+   "joint": "elbow",
+   "angles": [
+    128,
+    63
+   ]
+  },
+  {
    "id": "db_shoulder_press",
    "name": "Dumbbell shoulder press",
    "pattern": "push",
@@ -1263,6 +1453,46 @@
    "angles": [
     44,
     112
+   ]
+  },
+  {
+   "id": "db_bench_press",
+   "name": "Dumbbell bench press",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Triceps",
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "dumbbells",
+    "bench"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "harder": "bench_press",
+   "loops": false,
+   "tips": [
+    "Feet flat, shoulder blades pulled back",
+    "Lower the weights beside your chest",
+    "Press up until your arms are straight"
+   ],
+   "joint": "elbow",
+   "angles": [
+    43,
+    116
    ]
   },
   {
@@ -1343,6 +1573,39 @@
    ]
   },
   {
+   "id": "db_fly",
+   "name": "Dumbbell fly",
+   "pattern": "push",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Chest",
+    "Shoulders"
+   ],
+   "level": 2,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "dumbbells",
+    "bench"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Start with the weights above your chest",
+    "Open your arms wide with a small bend in the elbows",
+    "Stop level with your chest, then close again"
+   ]
+  },
+  {
    "id": "overhead_press",
    "name": "Overhead press",
    "pattern": "push",
@@ -1416,6 +1679,76 @@
    ]
   },
   {
+   "id": "front_raise",
+   "name": "Front raise",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Stand tall, weights in front of your legs",
+    "Lift to shoulder height, no higher",
+    "Lower slowly, do not swing"
+   ],
+   "joint": "shoulder",
+   "angles": [
+    22,
+    93
+   ]
+  },
+  {
+   "id": "reverse_fly",
+   "name": "Reverse fly",
+   "pattern": "pull",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Shoulders",
+    "Back"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lean forward with a flat back",
+    "Open your arms out to the sides",
+    "Squeeze your shoulder blades, then lower slowly"
+   ]
+  },
+  {
    "id": "triceps_pushdown",
    "name": "Triceps pushdown",
    "pattern": "accessory",
@@ -1447,6 +1780,80 @@
    "angles": [
     51,
     114
+   ]
+  },
+  {
+   "id": "overhead_triceps",
+   "name": "Overhead triceps extension",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Arms straight up beside your ears",
+    "Bend only at the elbows, lower behind your head",
+    "Keep your elbows pointing forward"
+   ],
+   "joint": "elbow",
+   "angles": [
+    169,
+    61
+   ]
+  },
+  {
+   "id": "triceps_kickback",
+   "name": "Triceps kickback",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Chest",
+   "areas": [
+    "Triceps"
+   ],
+   "level": 1,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "back"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Lean forward, back flat",
+    "Keep your upper arms still by your sides",
+    "Straighten your arms behind you, then bend slowly"
+   ],
+   "joint": "elbow",
+   "angles": [
+    115,
+    173
    ]
   },
   {
@@ -1901,6 +2308,40 @@
    "angles": [
     169,
     50
+   ]
+  },
+  {
+   "id": "barbell_curl",
+   "name": "Barbell curl",
+   "pattern": "accessory",
+   "jumps": false,
+   "group": "Back",
+   "areas": [
+    "Biceps"
+   ],
+   "level": 1,
+   "places": [
+    "gym"
+   ],
+   "gear": [
+    "barbell"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Palms up, hands shoulder-width apart",
+    "Keep your elbows by your sides",
+    "Curl up without leaning back"
+   ],
+   "joint": "elbow",
+   "angles": [
+    166,
+    56
    ]
   },
   {
@@ -2531,6 +2972,46 @@
    "angles": [
     148,
     32
+   ]
+  },
+  {
+   "id": "thruster",
+   "name": "Dumbbell thruster",
+   "pattern": "conditioning",
+   "jumps": false,
+   "group": "Cardio",
+   "areas": [
+    "Full body",
+    "Quadriceps",
+    "Shoulders"
+   ],
+   "level": 3,
+   "places": [
+    "home",
+    "gym"
+   ],
+   "gear": [
+    "dumbbells"
+   ],
+   "anyGear": [],
+   "hold": false,
+   "perSide": false,
+   "loads": [
+    "knees",
+    "shoulders"
+   ],
+   "warmUp": false,
+   "coolDown": false,
+   "loops": false,
+   "tips": [
+    "Squat with the weights at your shoulders",
+    "Stand up fast and press them overhead",
+    "Lower to your shoulders before the next squat"
+   ],
+   "joint": "knee",
+   "angles": [
+    148,
+    70
    ]
   },
   {

@@ -33,7 +33,7 @@ export const RULES = Object.fromEntries([
   ...rule('db_shoulder_press overhead_press', 'elbow', 'open', 130, 'up', 'swing', 'even'),
   ...rule('db_floor_press bench_press db_bench_press incline_db_press', 'elbow', 'open', 112, 'any', 'even'),
   ...rule('triceps_pushdown', 'elbow', 'open', 112, 'up', 'elbows', 'swing', 'even'),
-  ...rule('overhead_triceps', 'elbow', 'bend', 95, 'up', 'swing', 'even'),
+  ...rule('overhead_triceps', 'elbow', 'bend', 118, 'up', 'swing', 'even'),
   ...rule('triceps_kickback', 'elbow', 'open', 145, 'any', 'swing'),
   ...rule('biceps_curl hammer_curl barbell_curl', 'elbow', 'bend', 88, 'up', 'elbows', 'swing', 'even'),
   ...rule('db_row barbell_row band_row seated_cable_row face_pull', 'elbow', 'bend', 95, 'any', 'swing'),
