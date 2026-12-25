@@ -1,7 +1,7 @@
 // Local preview. Reads the key from .env here, or from the folder above.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { POST } from './api/talk.js';
 
@@ -16,6 +16,15 @@ createServer(async (req, res) => {
     const answer = await POST(new Request(url, { method: 'POST', headers: req.headers, body: Buffer.concat(chunks) }));
     res.writeHead(answer.status, { 'content-type': 'application/json' });
     return res.end(await answer.text());
+  }
+  // Test bench only: keeps body points (numbers, no picture) in a folder outside this repo.
+  if (url.pathname === '/save-points' && req.method === 'POST' && req.headers.origin === `http://${req.headers.host}`) {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) if ((size += chunk.length) < 4e7) chunks.push(chunk);
+    await mkdir('../recordings', { recursive: true });
+    await writeFile(`../recordings/${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}.json`, Buffer.concat(chunks));
+    return res.writeHead(204).end();
   }
   const path = normalize(url.pathname === '/' ? '/index.html' : url.pathname);
   try {

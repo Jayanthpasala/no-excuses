@@ -1,0 +1,23 @@
+/* A workbench, not the product. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #101820; color: #f2f5f7; font: 1rem/1.35 system-ui, sans-serif; }
+#bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .6rem 1rem; }
+button, .button, select { font: inherit; min-height: 2.75rem; padding: .5rem 1rem; border: 0; border-radius: .3rem; background: #f2f5f7; color: #101820; cursor: pointer; display: inline-flex; align-items: center; }
+#file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.button:focus-within, button:focus-visible, select:focus-visible { outline: 3px solid #ffb238; outline-offset: 2px; }
+#pick { display: inline-flex; gap: .5rem; align-items: center; }
+[hidden] { display: none !important; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; padding: 0 1rem 1rem; }
+#picture { display: block; width: 100%; max-height: calc(100vh - 5rem); object-fit: contain; object-position: top; background: #1c2730; }
+#video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#facts p { margin: 0; }
+#name { font-size: 1.9rem; font-weight: 700; min-height: 1.35em; }
+#count { font-size: 6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+#verdict { min-height: 3em; font-size: 1.15rem; font-weight: 600; color: #7fe0a0; }
+#verdict.fix { color: #ffd166; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; color: #b5c2cc; padding: .2rem .8rem .2rem 0; white-space: nowrap; vertical-align: top; }
+td { padding: .2rem 0; height: 1.75rem; }
+.l { color: #ffb238; } .r { color: #59c3ff; }
+#log { max-height: 12rem; overflow: auto; padding-left: 2rem; color: #b5c2cc; }
+@media (max-width: 52rem) { main { grid-template-columns: 1fr; } #count { font-size: 4rem; } }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:">
+<title>Video test: No Excuses</title>
+<link rel="stylesheet" href="/test.css">
+</head>
+<body>
+<div id="bar">
+  <label id="pick">Exercise <select id="exercise"></select></label>
+  <button type="button" id="camera">Use my camera</button>
+  <label class="button">Use a video file<input type="file" id="file" accept="video/*"></label>
+  <button type="button" id="practice">Watch the practice figure</button>
+  <button type="button" id="stop" hidden>Stop</button>
+  <span id="note" role="status">Getting the tracker ready…</span>
+</div>
+<main>
+  <div id="screen"><canvas id="picture" width="960" height="720"></canvas><video id="video" muted playsinline></video></div>
+  <div id="facts">
+    <p id="name">–</p>
+    <p id="count">0</p>
+    <p id="verdict"></p>
+    <table><tbody>
+      <tr><th>You are</th><td id="posture"></td></tr>
+      <tr><th>Camera sees</th><td id="view"></td></tr>
+      <tr><th class="l">Left hand</th><td id="hand0"></td></tr>
+      <tr><th class="r">Right hand</th><td id="hand1"></td></tr>
+      <tr><th class="l">Left arm</th><td id="arm0"></td></tr>
+      <tr><th class="r">Right arm</th><td id="arm1"></td></tr>
+      <tr><th class="l">Left leg</th><td id="leg0"></td></tr>
+      <tr><th class="r">Right leg</th><td id="leg1"></td></tr>
+      <tr><th>Depth</th><td id="depth"></td></tr>
+      <tr><th>Back leans</th><td id="lean"></td></tr>
+      <tr><th>Speed</th><td id="speed"></td></tr>
+    </tbody></table>
+    <ol id="log" reversed></ol>
+  </div>
+</main>
+<script type="module" src="/test.js"></script>
+</body>
+</html>
