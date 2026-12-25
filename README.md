@@ -20,7 +20,7 @@ The phone camera watches your squats and push-ups, counts them, and corrects you
 
 ## Run it yourself
 
-You need Node 22 or newer and a [Sarvam API key](https://indus.sarvam.ai/).
+You need Node 24 and a [Sarvam API key](https://indus.sarvam.ai/).
 
 1. Copy `.env.example` to `.env` and put your key in it.
 2. Run `npm install` once. It turns on the check that stops keys from being committed.

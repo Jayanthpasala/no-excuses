@@ -4,5 +4,5 @@
   "type": "module",
   "description": "A voice exercise coach that speaks Indian languages, built on Sarvam AI",
   "scripts": { "dev": "node dev.mjs", "prepare": "git config core.hooksPath .githooks" },
-  "engines": { "node": ">=22" }
+  "engines": { "node": "24.x" }
 }
