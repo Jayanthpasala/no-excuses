@@ -1,11 +1,12 @@
 import { showDrawing } from '/drawing.js';
 import { formLines, loadForm } from '/formlines.js';
+import { grouped, partOf, PARTS, plain } from '/groups.js';
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
 const { gear, moves } = await (await fetch('/moves.json')).json();
 const LEVELS = ['', 'Starter', 'Regular', 'Strong'];
-const ORDER = [['Legs', 'Legs'], ['Glutes', 'Glutes and hamstrings'], ['Chest', 'Chest, shoulders and triceps'], ['Back', 'Back and biceps'], ['Core', 'Core'], ['Cardio', 'Cardio'], ['Stretch', 'Stretches']];
+const TITLE = Object.fromEntries(PARTS);
 let who = 'man', place = 'home', view = 'a', open = null, player = null, turn = 0;
 
 const lower = (s) => s.replace(/^An? /, '').replace(/^\w/, (c) => c.toLowerCase());
@@ -62,17 +63,16 @@ function list() {
   seen.disconnect();
   for (const box of [...players.keys()]) stop(box);
   const words = $('search').value.trim().toLowerCase();
-  const found = moves.filter((m) => m.places.includes(place) && `${m.name} ${m.areas.join(' ')} ${m.group}`.toLowerCase().includes(words));
-  const groups = ORDER.filter(([g]) => found.some((m) => m.group === g));
-  $('list').replaceChildren(...groups.map(([g, title]) => make('section', { id: g }, make('h2', { textContent: title }), make('ul', {}, ...found.filter((m) => m.group === g).map((m) => {
+  const groups = grouped(moves.filter((m) => `${m.name} ${m.areas.join(' ')} ${m.areas.map(plain).join(' ')} ${TITLE[partOf(m)]}`.toLowerCase().includes(words)), place);
+  $('list').replaceChildren(...groups.map(({ key, title, moves: some }) => make('section', { id: key }, make('h2', { textContent: title }), make('ul', {}, ...some.map((m) => {
     const box = make('div', { className: 'stage' });
     box.dataset.id = m.id;
     box.dataset.loops = m.loops;
     const need = needs(m);
     return make('li', {}, make('button', { type: 'button', onclick: () => showCard(m) }, box, make('b', { textContent: m.name }), make('small', { textContent: need === 'Nothing' ? 'No equipment' : need })));
   })))));
-  $('jump').replaceChildren(...groups.map(([g]) => make('a', { href: `#${g}`, textContent: g })));
-  $('none').hidden = found.length > 0;
+  $('jump').replaceChildren(...groups.map(({ key, title }) => make('a', { href: `#${key}`, textContent: title })));
+  $('none').hidden = groups.length > 0;
   const other = place === 'home' ? 'the gym' : 'home';
   $('none').textContent = `Nothing here matches "${$('search').value.trim()}". Try another word, or look under ${other}.`;
   for (const box of document.querySelectorAll('#list .stage')) seen.observe(box);
@@ -105,7 +105,7 @@ function showCard(m) {
   $('name').textContent = m.name;
   $('angle').textContent = angleText(m);
   $('tips').replaceChildren(...m.tips.map((textContent) => make('li', { textContent })));
-  $('works').textContent = m.areas.join(', ');
+  $('works').textContent = m.areas.map(plain).join(', ');
   $('needs').textContent = needs(m);
   $('level').textContent = LEVELS[m.level];
   $('card').showModal();

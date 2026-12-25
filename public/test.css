@@ -5,7 +5,6 @@ body { margin: 0; background: #101820; color: #f2f5f7; font: 1rem/1.35 system-ui
 button, .button, select { font: inherit; min-height: 2.75rem; padding: .5rem 1rem; border: 0; border-radius: .3rem; background: #f2f5f7; color: #101820; cursor: pointer; display: inline-flex; align-items: center; }
 #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .button:focus-within, button:focus-visible, select:focus-visible { outline: 3px solid #ffb238; outline-offset: 2px; }
-#pick { display: inline-flex; gap: .5rem; align-items: center; }
 [hidden] { display: none !important; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; padding: 0 1rem 1rem; }
 #picture { display: block; width: 100%; max-height: calc(100vh - 5rem); object-fit: contain; object-position: top; background: #1c2730; }

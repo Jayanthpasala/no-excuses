@@ -1,6 +1,7 @@
 // The video test bench: shows everything the camera part understands. No AI service is called and nothing leaves this computer.
 import { handPlace, SIDES } from '/body.js';
 import { loadDrawing, paint } from '/drawing.js';
+import { grouped, PLACES } from '/groups.js';
 import { CHECKED, createChecker, RULES, viewFor } from '/checker.js';
 import { getTracker, look } from '/tracker.js';
 
@@ -9,12 +10,16 @@ const canvas = $('picture'), ctx = canvas.getContext('2d'), video = $('video');
 const LEFT = '#ffb238', RIGHT = '#59c3ff', MIDDLE = '#f2f5f7';
 const BONES = [[11, 13], [13, 15], [11, 23], [23, 25], [25, 27], [27, 31]];
 const { moves } = await (await fetch('/moves.json')).json();
-for (const [label, sure] of [['Works well in tests', true], ['Still makes mistakes', false]]) {
-  const group = Object.assign(document.createElement('optgroup'), { label });
-  for (const m of moves) if (RULES[m.id] && CHECKED.has(m.id) === sure) group.append(new Option(m.name, m.id));
-  $('exercise').append(group);
+for (const [value, label] of PLACES) $('place').add(new Option(label, value));
+function fill(want) {
+  $('exercise').replaceChildren(...grouped(moves.filter((m) => RULES[m.id]), $('place').value).map(({ title, moves: some }) => {
+    const group = Object.assign(document.createElement('optgroup'), { label: title });
+    group.append(...some.map((m) => new Option(CHECKED.has(m.id) ? m.name : `${m.name} (not reliable yet)`, m.id)));
+    return group;
+  }));
+  if ([...$('exercise').options].some((o) => o.value === want)) $('exercise').value = want;
 }
-$('exercise').value = 'squat';
+fill('squat');
 const START = { side: 'Turn fully sideways to the camera.', front: 'Face the camera.', any: 'Face the camera or turn sideways.' };
 const LONG = { 'on the back': 'lying on your back', 'face down': 'face down, like a push-up or plank', 'on the side': 'lying on your side', 'upper body only': 'close: I only see your upper body', 'knees bent': 'low, knees bent (squat, lunge or sitting)' };
 
@@ -42,7 +47,7 @@ async function begin(getSource, mirror) {
   took = [];
   lastTime = -1;
   $('log').replaceChildren();
-  $('name').textContent = $('exercise').selectedOptions[0].text;
+  $('name').textContent = moves.find((m) => m.id === $('exercise').value).name;
   $('verdict').textContent = $('depth').textContent = '';
   said = '';
   $('count').textContent = '0';
@@ -185,4 +190,5 @@ $('practice').onclick = () => {
   }, false);
 };
 $('stop').onclick = () => { stop(); $('note').textContent = 'Stopped.'; };
-$('exercise').onchange = () => { if (source) $('stop').click(); $('name').textContent = $('exercise').selectedOptions[0].text; $('note').textContent = START[viewFor($('exercise').value)]; };
+$('exercise').onchange = () => { if (source) $('stop').click(); $('name').textContent = moves.find((m) => m.id === $('exercise').value).name; $('note').textContent = START[viewFor($('exercise').value)]; };
+$('place').onchange = () => { fill($('exercise').value); $('exercise').onchange(); };
