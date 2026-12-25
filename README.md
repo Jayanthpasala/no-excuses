@@ -33,3 +33,5 @@ The key is only used on the server, in `api/talk.js`. It is never sent to the br
 `/library.html` shows 81 exercises, each drawn move by move, as a man or a woman, from two sides. The drawings and form tips were made earlier by the same maker for the Truth app and are reused here. The figures are based on CC0 MakeHuman models. Everything else in this repo was built during the hackathon.
 
 `tools/copy-moves.mjs` copied them in. `public/drawing.js` unpacks and plays them.
+
+Pick home or gym, open an exercise, and its form lines show the body and the angle of the joint that matters. The joints in `public/form` were read from the 3D figures behind the drawings, so they are exact; `public/formlines.js` draws them. The typeface is Anek Latin (SIL Open Font License, in `public/fonts`).

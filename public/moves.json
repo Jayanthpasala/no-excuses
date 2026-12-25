@@ -45,6 +45,11 @@
     "Feet shoulder-width, toes slightly out",
     "Hips back and down, chest up",
     "Knees follow your toes"
+   ],
+   "joint": "knee",
+   "angles": [
+    147,
+    72
    ]
   },
   {
@@ -78,6 +83,11 @@
     "Sit back until you just touch the chair",
     "Stand up through your heels",
     "Keep your chest up"
+   ],
+   "joint": "knee",
+   "angles": [
+    147,
+    88
    ]
   },
   {
@@ -110,6 +120,11 @@
     "Squat down, then jump straight up",
     "Land softly on the balls of your feet",
     "Go straight into the next one"
+   ],
+   "joint": "knee",
+   "angles": [
+    75,
+    140
    ]
   },
   {
@@ -141,6 +156,10 @@
     "Back flat on the wall",
     "Thighs level with the floor",
     "Knees over your ankles"
+   ],
+   "joint": "knee",
+   "angles": [
+    85
    ]
   },
   {
@@ -173,6 +192,11 @@
     "Step back, lower the back knee towards the floor",
     "Front knee over the ankle",
     "Push through the front heel"
+   ],
+   "joint": "knee",
+   "angles": [
+    146,
+    81
    ]
   },
   {
@@ -205,6 +229,11 @@
     "Long step forward",
     "Both knees bend to about 90°",
     "Push back up through the front heel"
+   ],
+   "joint": "knee",
+   "angles": [
+    146,
+    81
    ]
   },
   {
@@ -237,6 +266,11 @@
     "Wide step to the side",
     "Sit back on that leg, other leg straight",
     "Feet flat, chest up"
+   ],
+   "joint": "knee",
+   "angles": [
+    146,
+    72
    ]
   },
   {
@@ -268,6 +302,11 @@
     "Whole foot on the step",
     "Push through that heel to stand tall",
     "Step down slowly"
+   ],
+   "joint": "knee",
+   "angles": [
+    87,
+    146
    ]
   },
   {
@@ -302,6 +341,11 @@
     "Hold the weight at your chest",
     "Elbows inside your knees at the bottom",
     "Chest up, heels down"
+   ],
+   "joint": "knee",
+   "angles": [
+    148,
+    63
    ]
   },
   {
@@ -336,6 +380,11 @@
     "Back foot on the bench",
     "Drop straight down",
     "Front knee follows the toes"
+   ],
+   "joint": "knee",
+   "angles": [
+    141,
+    80
    ]
   },
   {
@@ -368,6 +417,11 @@
     "Dumbbells at your sides",
     "Back knee close to the floor",
     "Upright body, steady steps"
+   ],
+   "joint": "knee",
+   "angles": [
+    140,
+    62
    ]
   },
   {
@@ -399,6 +453,11 @@
     "Whole foot on the box",
     "Drive through that heel",
     "Don't push off the back foot"
+   ],
+   "joint": "knee",
+   "angles": [
+    71,
+    146
    ]
   },
   {
@@ -432,6 +491,11 @@
     "Bar on your upper back, brace your stomach",
     "Hips back, knees out, thighs to level",
     "Drive up, chest leading"
+   ],
+   "joint": "knee",
+   "angles": [
+    146,
+    72
    ]
   },
   {
@@ -465,6 +529,11 @@
     "Bar on the front of your shoulders, elbows high",
     "Sit straight down",
     "Keep the elbows up as you stand"
+   ],
+   "joint": "knee",
+   "angles": [
+    147,
+    63
    ]
   },
   {
@@ -497,6 +566,11 @@
     "Feet shoulder-width on the plate",
     "Lower until knees are at 90°",
     "Don't lock your knees at the top"
+   ],
+   "joint": "knee",
+   "angles": [
+    134,
+    89
    ]
   },
   {
@@ -528,6 +602,11 @@
     "Knees in line with the machine's pivot",
     "Straighten fully, squeeze",
     "Lower slowly"
+   ],
+   "joint": "knee",
+   "angles": [
+    96,
+    174
    ]
   },
   {
@@ -558,6 +637,11 @@
     "Feet flat, close to your hips",
     "Lift your hips in a straight line from knees to shoulders",
     "Squeeze at the top"
+   ],
+   "joint": "hip",
+   "angles": [
+    115,
+    165
    ]
   },
   {
@@ -587,6 +671,11 @@
     "One foot down, other leg straight up",
     "Hips stay level",
     "Push through the heel"
+   ],
+   "joint": "hip",
+   "angles": [
+    115,
+    165
    ]
   },
   {
@@ -615,6 +704,11 @@
     "Soft standing knee",
     "Hinge forward, back leg straight behind",
     "Back flat, hips square"
+   ],
+   "joint": "hip",
+   "angles": [
+    157,
+    69
    ]
   },
   {
@@ -645,6 +739,11 @@
     "Hands behind your head",
     "Push your hips back, back flat",
     "Stand up by squeezing your glutes"
+   ],
+   "joint": "hip",
+   "angles": [
+    156,
+    67
    ]
   },
   {
@@ -678,6 +777,11 @@
     "Weights close to your legs",
     "Hips back, slight knee bend",
     "Back flat, stop at mid-shin"
+   ],
+   "joint": "hip",
+   "angles": [
+    155,
+    67
    ]
   },
   {
@@ -712,6 +816,11 @@
     "Hinge, don't squat",
     "Snap your hips forward to swing",
     "Arms just guide the bell to chest height"
+   ],
+   "joint": "hip",
+   "angles": [
+    66,
+    153
    ]
   },
   {
@@ -745,6 +854,11 @@
     "Bar over mid-foot, shins close",
     "Flat back, brace, push the floor away",
     "Stand tall, lower with control"
+   ],
+   "joint": "hip",
+   "angles": [
+    154,
+    42
    ]
   },
   {
@@ -777,6 +891,11 @@
     "Slight knee bend, push hips back",
     "Bar slides down your thighs",
     "Back flat, feel the hamstrings"
+   ],
+   "joint": "hip",
+   "angles": [
+    155,
+    66
    ]
   },
   {
@@ -807,6 +926,11 @@
     "Upper back on the bench",
     "Drive hips up until level",
     "Chin tucked, squeeze at the top"
+   ],
+   "joint": "hip",
+   "angles": [
+    104,
+    163
    ]
   },
   {
@@ -836,6 +960,11 @@
     "Knees in line with the pivot",
     "Curl all the way",
     "Lower slowly"
+   ],
+   "joint": "knee",
+   "angles": [
+    177,
+    71
    ]
   },
   {
@@ -867,6 +996,11 @@
     "Hands on the wall at chest height",
     "Body straight, lean in until your nose nearly touches",
     "Sore wrists: make fists"
+   ],
+   "joint": "elbow",
+   "angles": [
+    125,
+    50
    ]
   },
   {
@@ -902,6 +1036,11 @@
     "Hands on the chair edge",
     "Straight line from head to heels",
     "Chest to the edge, push away"
+   ],
+   "joint": "elbow",
+   "angles": [
+    113,
+    59
    ]
   },
   {
@@ -934,6 +1073,11 @@
     "Straight line from head to knees",
     "Elbows at about 45°",
     "Chest close to the floor"
+   ],
+   "joint": "elbow",
+   "angles": [
+    104,
+    36
    ]
   },
   {
@@ -967,6 +1111,11 @@
     "Straight line from head to heels",
     "Elbows at about 45°",
     "Chest close to the floor, push away"
+   ],
+   "joint": "elbow",
+   "angles": [
+    122,
+    53
    ]
   },
   {
@@ -998,6 +1147,11 @@
     "Hips high, an upside-down V",
     "Lower your head between your hands",
     "Push straight back up"
+   ],
+   "joint": "elbow",
+   "angles": [
+    109,
+    82
    ]
   },
   {
@@ -1031,6 +1185,11 @@
     "Hands on the chair edge, fingers forward",
     "Lower until elbows are at 90°",
     "Shoulders down, away from ears"
+   ],
+   "joint": "elbow",
+   "angles": [
+    138,
+    78
    ]
   },
   {
@@ -1064,6 +1223,11 @@
     "Weights at shoulder height",
     "Press straight up, don't arch your back",
     "Lower with control"
+   ],
+   "joint": "elbow",
+   "angles": [
+    53,
+    135
    ]
   },
   {
@@ -1094,6 +1258,11 @@
     "Lie on your back, knees bent",
     "Elbows touch the floor lightly",
     "Press up over your chest"
+   ],
+   "joint": "elbow",
+   "angles": [
+    44,
+    112
    ]
   },
   {
@@ -1128,6 +1297,11 @@
     "Feet flat, shoulder blades pulled back",
     "Bar to the lower chest",
     "Press up and slightly back"
+   ],
+   "joint": "elbow",
+   "angles": [
+    113,
+    42
    ]
   },
   {
@@ -1161,6 +1335,11 @@
     "Bench at a low incline",
     "Weights at chest level, elbows at 45°",
     "Press up together"
+   ],
+   "joint": "elbow",
+   "angles": [
+    43,
+    115
    ]
   },
   {
@@ -1194,6 +1373,11 @@
     "Squeeze glutes and stomach",
     "Press the bar straight up past your face",
     "Head through at the top"
+   ],
+   "joint": "elbow",
+   "angles": [
+    26,
+    137
    ]
   },
   {
@@ -1224,6 +1408,11 @@
     "Slight bend in the elbows",
     "Raise to shoulder height",
     "Lower slowly"
+   ],
+   "joint": "shoulder",
+   "angles": [
+    21,
+    101
    ]
   },
   {
@@ -1253,6 +1442,11 @@
     "Elbows pinned to your sides",
     "Push down until straight",
     "Let it up slowly"
+   ],
+   "joint": "elbow",
+   "angles": [
+    51,
+    114
    ]
   },
   {
@@ -1344,6 +1538,11 @@
     "Hand and knee on the bench, back flat",
     "Pull the weight to your hip",
     "Lower until the arm is straight"
+   ],
+   "joint": "elbow",
+   "angles": [
+    117,
+    71
    ]
   },
   {
@@ -1374,6 +1573,11 @@
     "Band around your feet or a door anchor",
     "Pull your elbows back",
     "Squeeze your shoulder blades"
+   ],
+   "joint": "elbow",
+   "angles": [
+    103,
+    39
    ]
   },
   {
@@ -1440,6 +1644,11 @@
     "Band looped on the bar, knee or foot in it",
     "Pull your chest to the bar",
     "Lower all the way"
+   ],
+   "joint": "elbow",
+   "angles": [
+    115,
+    36
    ]
   },
   {
@@ -1475,6 +1684,11 @@
     "Hands just wider than shoulders",
     "Pull until your chin is over the bar",
     "Lower all the way, no swinging"
+   ],
+   "joint": "elbow",
+   "angles": [
+    110,
+    38
    ]
   },
   {
@@ -1505,6 +1719,11 @@
     "Hands wider than shoulders",
     "Pull the bar to your upper chest",
     "Chest up, don't lean far back"
+   ],
+   "joint": "elbow",
+   "angles": [
+    115,
+    47
    ]
   },
   {
@@ -1536,6 +1755,11 @@
     "Sit tall, slight knee bend",
     "Pull the handle to your stomach",
     "Shoulder blades back, then forward slowly"
+   ],
+   "joint": "elbow",
+   "angles": [
+    91,
+    74
    ]
   },
   {
@@ -1568,6 +1792,11 @@
     "Hinge forward, back flat",
     "Pull the bar to your lower ribs",
     "Lower with control"
+   ],
+   "joint": "elbow",
+   "angles": [
+    105,
+    28
    ]
   },
   {
@@ -1598,6 +1827,11 @@
     "Rope at face height",
     "Pull to your face, hands apart",
     "Elbows high"
+   ],
+   "joint": "elbow",
+   "angles": [
+    124,
+    36
    ]
   },
   {
@@ -1628,6 +1862,11 @@
     "Elbows at your sides",
     "Curl up without swinging",
     "Lower slowly"
+   ],
+   "joint": "elbow",
+   "angles": [
+    169,
+    50
    ]
   },
   {
@@ -1657,6 +1896,11 @@
     "Palms facing each other",
     "Elbows still",
     "Lower slowly"
+   ],
+   "joint": "elbow",
+   "angles": [
+    169,
+    50
    ]
   },
   {
@@ -1687,6 +1931,10 @@
     "Elbows under shoulders",
     "Straight line from head to heels",
     "Squeeze stomach and glutes"
+   ],
+   "joint": "hip",
+   "angles": [
+    157
    ]
   },
   {
@@ -1718,6 +1966,10 @@
     "Elbow under shoulder",
     "Hips lifted, body in a line",
     "Don't let the hips drop"
+   ],
+   "joint": "hip",
+   "angles": [
+    174
    ]
   },
   {
@@ -1746,6 +1998,11 @@
     "Lower back pressed to the floor",
     "Lower opposite arm and leg slowly",
     "Breathe out as you reach"
+   ],
+   "joint": "hip",
+   "angles": [
+    86,
+    164
    ]
   },
   {
@@ -1775,6 +2032,11 @@
     "Hands under shoulders, knees under hips",
     "Reach opposite arm and leg out long",
     "Keep your hips level"
+   ],
+   "joint": "hip",
+   "angles": [
+    91,
+    169
    ]
   },
   {
@@ -1802,6 +2064,11 @@
     "Knees bent, hands by your ears",
     "Curl your shoulders off the floor",
     "Don't pull on your neck"
+   ],
+   "joint": "hip",
+   "angles": [
+    115,
+    88
    ]
   },
   {
@@ -1829,6 +2096,11 @@
     "Elbow towards the opposite knee",
     "Other leg long and low",
     "Slow and controlled"
+   ],
+   "joint": "hip",
+   "angles": [
+    38,
+    144
    ]
   },
   {
@@ -1858,6 +2130,11 @@
     "Lower back pressed to the floor",
     "Legs straight, lower slowly",
     "Stop before your back lifts"
+   ],
+   "joint": "hip",
+   "angles": [
+    89,
+    159
    ]
   },
   {
@@ -1916,6 +2193,11 @@
     "Kneel, rope by your head",
     "Curl your ribs towards your hips",
     "Hips stay still"
+   ],
+   "joint": "hip",
+   "angles": [
+    152,
+    56
    ]
   },
   {
@@ -1948,6 +2230,11 @@
     "Hang still, no swinging",
     "Bring your knees up to your chest",
     "Lower slowly"
+   ],
+   "joint": "hip",
+   "angles": [
+    170,
+    72
    ]
   },
   {
@@ -2006,6 +2293,11 @@
     "Rise high onto your toes",
     "Pause at the top",
     "Lower all the way"
+   ],
+   "joint": "ankle",
+   "angles": [
+    100,
+    145
    ]
   },
   {
@@ -2033,6 +2325,11 @@
     "Knees up to hip height",
     "Swing your arms",
     "Stay tall"
+   ],
+   "joint": "hip",
+   "angles": [
+    153,
+    79
    ]
   },
   {
@@ -2060,6 +2357,11 @@
     "Jump feet out, arms up",
     "Land softly",
     "Steady rhythm"
+   ],
+   "joint": "shoulder",
+   "angles": [
+    22,
+    167
    ]
   },
   {
@@ -2087,6 +2389,11 @@
     "Run on the spot",
     "Knees to hip height",
     "Quick, light feet"
+   ],
+   "joint": "hip",
+   "angles": [
+    153,
+    82
    ]
   },
   {
@@ -2114,6 +2421,11 @@
     "Run on the spot",
     "Heels up towards your glutes",
     "Arms moving"
+   ],
+   "joint": "knee",
+   "angles": [
+    142,
+    55
    ]
   },
   {
@@ -2144,6 +2456,11 @@
     "Hands under shoulders, body straight",
     "Drive your knees in one at a time",
     "Hips stay low"
+   ],
+   "joint": "hip",
+   "angles": [
+    148,
+    33
    ]
   },
   {
@@ -2174,6 +2491,11 @@
     "Hop side to side",
     "Land softly on one leg",
     "Swing your arms across"
+   ],
+   "joint": "knee",
+   "angles": [
+    99,
+    69
    ]
   },
   {
@@ -2204,6 +2526,11 @@
     "Squat, hands down, jump the feet back",
     "Jump the feet in, then jump up",
     "Land softly"
+   ],
+   "joint": "knee",
+   "angles": [
+    148,
+    32
    ]
   },
   {
@@ -2261,6 +2588,11 @@
     "Hold a wall or chair",
     "Swing one leg forward and back",
     "Relaxed, bigger each time"
+   ],
+   "joint": "hip",
+   "angles": [
+    155,
+    123
    ]
   },
   {
@@ -2293,6 +2625,11 @@
     "Bend forward, hands to the floor",
     "Walk your hands out to a plank",
     "Walk them back and stand"
+   ],
+   "joint": "hip",
+   "angles": [
+    156,
+    8
    ]
   },
   {
@@ -2349,6 +2686,11 @@
     "One leg straight in front, heel down",
     "Hinge forward with a flat back",
     "Gentle stretch, no bouncing"
+   ],
+   "joint": "hip",
+   "angles": [
+    100,
+    72
    ]
   },
   {
@@ -2377,6 +2719,10 @@
     "Hold a wall for balance",
     "Heel towards your glutes",
     "Knees together"
+   ],
+   "joint": "knee",
+   "angles": [
+    20
    ]
   },
   {
@@ -2407,6 +2753,10 @@
     "Kneel on one knee, other foot forward",
     "Tuck your hips under, lean forward a little",
     "Tall chest"
+   ],
+   "joint": "hip",
+   "angles": [
+    164
    ]
   },
   {
@@ -2435,6 +2785,11 @@
     "Hands on a wall, one leg back",
     "Back heel down, leg straight",
     "Lean in gently"
+   ],
+   "joint": "ankle",
+   "angles": [
+    112,
+    95
    ]
   },
   {
@@ -2464,6 +2819,10 @@
     "Knees wide, sit back on your heels",
     "Arms long in front",
     "Breathe slowly"
+   ],
+   "joint": "hip",
+   "angles": [
+    23
    ]
   },
   {
@@ -2493,6 +2852,10 @@
     "Forearm on a wall or door frame",
     "Turn your body away gently",
     "Shoulder down"
+   ],
+   "joint": "shoulder",
+   "angles": [
+    89
    ]
   }
  ]

@@ -3,31 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Exercise library: No Excuses</title>
-<meta name="description" content="81 exercises, each shown move by move.">
-<meta name="theme-color" content="#12372a">
-<link rel="stylesheet" href="/style.css">
+<title>Exercises: No Excuses</title>
+<meta name="description" content="81 exercises for home and the gym, each shown moving, with form lines.">
+<meta name="theme-color" content="#dbe4ea">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/library.css">
 </head>
 <body>
-<main class="wide">
-  <h1>Exercise library</h1>
-  <p class="lead" id="count" role="status">Loading…</p>
-  <div class="tools">
-    <input id="search" type="search" placeholder="Search an exercise" aria-label="Search an exercise" autocomplete="off">
-    <div class="chips" id="who" role="group" aria-label="Who shows it"><button type="button" data-who="man" aria-pressed="true">Man</button><button type="button" data-who="woman" aria-pressed="false">Woman</button></div>
-    <div class="chips" id="groups" role="group" aria-label="Kind of exercise"></div>
-  </div>
-  <ul id="grid"></ul>
-  <footer><p>Drawings from Truth, by the same maker. <a href="/">Back to the coach</a></p></footer>
-</main>
+<header>
+  <h1>Exercises</h1>
+  <div class="pair" id="who" role="group" aria-label="Who shows the exercise"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="woman" aria-pressed="false">Woman</button></div>
+</header>
+<div class="places" id="place" role="group" aria-label="Where you train"><button type="button" data-v="home" aria-pressed="true">At home <span></span></button><button type="button" data-v="gym" aria-pressed="false">At the gym <span></span></button></div>
+<nav aria-label="Body part"><input id="search" type="search" placeholder="Search" aria-label="Search exercises" autocomplete="off"><div id="jump"></div></nav>
+<main id="list"></main>
+<p id="none" role="status" hidden></p>
+
 <dialog id="card" aria-labelledby="name">
-  <button type="button" class="close" id="close" aria-label="Close">×</button>
-  <div class="stage" id="stage"></div>
-  <div class="chips" id="side" role="group" aria-label="View"><button type="button" data-side="a" aria-pressed="true">Side</button><button type="button" data-side="b" aria-pressed="false">Back</button></div>
-  <h2 id="name"></h2>
-  <p id="facts"></p>
-  <ol id="tips"></ol>
+  <div class="figure">
+    <div class="stage" id="stage"></div>
+    <div class="controls">
+      <button type="button" id="lines" aria-pressed="true">Form lines</button>
+      <button type="button" id="slow" aria-pressed="false">Slow</button>
+      <button type="button" id="side" aria-pressed="false">Other side</button>
+    </div>
+  </div>
+  <div class="about">
+    <h2 id="name"></h2>
+    <p id="angle"></p>
+    <ul id="tips"></ul>
+    <dl><dt>Works</dt><dd id="works"></dd><dt>Needs</dt><dd id="needs"></dd><dt>Level</dt><dd id="level"></dd></dl>
+  </div>
+  <button type="button" id="close">Close</button>
 </dialog>
 <script type="module" src="/library.js"></script>
 </body>

@@ -62,11 +62,18 @@ export function unpack(bytes) {
   return JSON.parse(json + latin.decode(text.subarray(from)));
 }
 
+// A drawing that is on screen somewhere is shared, not read again.
+const ready = new Map();
+
 export async function loadDrawing(name) {
+  const have = ready.get(name)?.deref();
+  if (have) return have;
   const answer = await fetch(`/moves/${name}.mv`);
   if (!answer.ok) throw new Error(`No drawing ${name}`);
   const open = answer.body.pipeThrough(new DecompressionStream('gzip'));
-  return unpack(new Uint8Array(await new Response(open).arrayBuffer()));
+  const data = unpack(new Uint8Array(await new Response(open).arrayBuffer()));
+  ready.set(name, new WeakRef(data));
+  return data;
 }
 
 // Where t falls between two keyframes: [before, after, how far].
@@ -118,6 +125,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const playing = new Set();
 let last = 0;
 
+function show(p, t) {
+  paint(p.ctx, p.data, t);
+  p.over?.(p.ctx, t);
+}
+
 function tick(now) {
   if (!playing.size) return;
   requestAnimationFrame(tick);
@@ -125,24 +137,29 @@ function tick(now) {
   last = now;
   for (const p of playing) {
     const frames = Math.floor(p.data.op);
-    let t = (((now - p.from) / 1000) * p.data.fr) % (p.loops ? frames : frames * 2);
-    if (t > frames) t = frames * 2 - t;
-    paint(p.ctx, p.data, t);
+    p.at += (Math.min(now - p.seen, 100) / 1000) * p.data.fr * p.speed; // a hidden page does not jump ahead
+    p.seen = now;
+    const t = p.at % (p.loops ? frames : frames * 2);
+    show(p, t > frames ? frames * 2 - t : t);
   }
 }
 
 // Shows a drawing in a box. A looping one is a whole round; the others are the way down, played backwards for the way up.
-export async function showDrawing(box, name, loops, wanted = () => true) {
+export async function showDrawing(box, name, loops, wanted = () => true, over) {
   const data = await loadDrawing(name);
   if (!wanted()) return null;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = Math.round(box.clientWidth * Math.min(devicePixelRatio, 2));
   box.replaceChildren(canvas);
-  const p = { ctx: canvas.getContext('2d'), data, loops, from: performance.now() };
-  paint(p.ctx, data, 0);
+  const p = { ctx: canvas.getContext('2d'), data, loops, over, at: 0, seen: performance.now(), speed: 1 };
+  show(p, 0);
   if (!calm.matches) {
     playing.add(p);
     if (playing.size === 1) requestAnimationFrame(tick);
   }
-  return { destroy() { playing.delete(p); canvas.remove(); } };
+  return {
+    slow(on) { p.speed = on ? 0.35 : 1; },
+    redraw() { if (!playing.has(p)) show(p, 0); },
+    destroy() { playing.delete(p); canvas.remove(); },
+  };
 }
