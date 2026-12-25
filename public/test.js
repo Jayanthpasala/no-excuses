@@ -23,7 +23,7 @@ fill('squat');
 const START = { side: 'Turn fully sideways to the camera.', front: 'Face the camera.', any: 'Face the camera or turn sideways.' };
 const LONG = { 'on the back': 'lying on your back', 'face down': 'face down, like a push-up or plank', 'on the side': 'lying on your side', 'upper body only': 'close: I only see your upper body', 'knees bent': 'low, knees bent (squat, lunge or sitting)' };
 
-let run = 0, tracker, checker, doing, source, mirrored, tape = [], said = '', took = [], lastTime = -1;
+let run = 0, tracker, checker, doing, source, mirrored, tape = [], shape = 1, said = '', took = [], lastTime = -1;
 getTracker().then((t) => { tracker = t; if (!run) $('note').textContent = 'Ready. Pick an exercise, then start.'; }, (e) => { $('note').textContent = 'The tracker did not load. Reload the page.'; console.error(e); });
 
 async function begin(getSource, mirror) {
@@ -65,7 +65,8 @@ function step() {
   if (took.length > 30) took.shift();
   const w = picture.videoWidth ?? picture.width, h = picture.videoHeight ?? picture.height;
   const out = checker.feed(seen.world, seen.image, now, w / h);
-  if (seen.image && tape.length < 20000) tape.push([Math.round(now), ...seen.image.flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, seen.world[i].x, seen.world[i].y, seen.world[i].z].map((v) => +v.toFixed(3)))]);
+  shape = w / h;
+  if (tape.length < 20000) tape.push([Math.round(now), ...(seen.image ?? []).flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, seen.world[i].x, seen.world[i].y, seen.world[i].z].map((v) => +v.toFixed(3)))]);
   show(picture, seen.image, out, now);
 }
 
@@ -180,7 +181,7 @@ function stop() {
   sign = '';
   $('stop').hidden = true;
   // Only on this computer: the points (no picture), so a wrong count can be replayed and fixed.
-  if (tape.length > 30) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: doing, at: new Date().toISOString(), said: [...$('log').children].map((li) => li.textContent).reverse(), tape }) }).catch(() => {});
+  if (tape.length > 30) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: doing, at: new Date().toISOString(), shape, said: [...$('log').children].map((li) => li.textContent).reverse(), tape }) }).catch(() => {});
   tape = [];
 }
 

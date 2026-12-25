@@ -52,6 +52,15 @@ test('squats count facing the camera too, and half squats still do not', async (
   assert.ok(half.total.short >= 3);
 });
 
+test('bent knees while walking about are not squats', async () => {
+  let x = 0;
+  const { reps, total } = await play('squat', 'check_squat', (world, picture) => {
+    x += 0.004;
+    for (const p of picture) p.x += Math.sin(x * 12) * 0.3;
+  });
+  assert.equal(total.good + total.short, 0, JSON.stringify(reps));
+});
+
 test('sagging hips are caught in a push-up', async () => {
   const { reps } = await play('push_up', 'check_push_up', (world, picture) => {
     for (const i of [23, 24]) { world[i].y += 0.19; picture[i].y += 0.1; }

@@ -48,6 +48,10 @@ export const RULES = Object.fromEntries([
 // From the front, a bent knee or hip can look almost straight, so most are watched from the side. Squats read well from both (checked on a real person, 25 Dec).
 // The tracker reads bent limbs a little straighter than they are, so a rep this close to the goal counts.
 const SLACK = 8;
+// Both feet stay where they are in these. Walking or turning also bends the knees, so a rep where both feet moved is not one.
+const PLANTED = new Set(('squat back_squat goblet_squat front_squat sumo_squat chair_squat thruster deadlift romanian_deadlift db_rdl good_morning kb_swing '
+  + 'biceps_curl hammer_curl barbell_curl db_shoulder_press overhead_press overhead_triceps triceps_pushdown lateral_raise front_raise').split(' '));
+const MOVED = 0.35; // of the leg's length. Measured on a real person: squats up to 0.19, walking about from 0.9.
 const FRONT = new Set(['lateral_raise', 'jumping_jack']);
 const EITHER = new Set(['squat', 'jump_squat', 'back_squat', 'front_squat', 'goblet_squat', 'sumo_squat', 'chair_squat', 'thruster', 'biceps_curl', 'hammer_curl', 'barbell_curl', 'overhead_triceps', 'db_shoulder_press', 'overhead_press', 'pull_up', 'band_assisted_pull_up', 'lat_pulldown', 'march', 'high_knees']);
 export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) ? 'any' : 'side');
@@ -85,6 +89,12 @@ export const CHECKED = new Set('squat push_up knee_push_up reverse_lunge glute_b
 
 const leanBetween = (a, b) => (Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 180) / Math.PI;
 const span = (list) => Math.max(...list) - Math.min(...list);
+
+function feetMoved(part) {
+  const moves = [0, 1].map((s) => part.map((f) => f.feet[s]).filter((p) => p.seen)).filter((list) => list.length >= 4)
+    .map((list) => Math.max(span(list.map((p) => p.x)), span(list.map((p) => p.y))) / Math.max(...list.map((p) => p.leg)));
+  return moves.length > 0 && Math.min(...moves) > MOVED;
+}
 
 // What is wrong right now. deep: 0 to 1, how far into the rep.
 function faultsNow(checks, b, deep, from) {
@@ -153,6 +163,10 @@ export function createChecker(id) {
     flat = flat ? flat.map((p, i) => ({ x: p.x + (picture[i].x - p.x) * k, y: p.y + (picture[i].y - p.y) * k, visibility: picture[i].visibility })) : picture.map(({ x, y, visibility }) => ({ x, y, visibility }));
     const body = readBody(smooth, flat, shape);
     body.t = now;
+    body.feet = [0, 1].map((s) => {
+      const hip = flat[23 + s], foot = flat[27 + s];
+      return { x: foot.x * shape, y: foot.y, seen: (foot.visibility ?? 1) >= 0.5, leg: Math.hypot((foot.x - hip.x) * shape, foot.y - hip.y) || 1e-6 };
+    });
     const out = (status, more) => ({ status, body, total, ...more });
 
     const sides = [0, 1].filter((s) => body.seen[r.joint + s] >= 0.5);
@@ -218,7 +232,7 @@ export function createChecker(id) {
     }
     lastRep = rep;
     const part = frames.filter((f) => f.t >= rep.from);
-    if (part.length < 4) return null;
+    if (part.length < 4 || (PLANTED.has(id) && feetMoved(part))) return null;
     const far = Math.round(rep.far), full = (rep.far - goal) * dir >= -SLACK, notes = [];
     const begin = part[0];
     const seen = {};
