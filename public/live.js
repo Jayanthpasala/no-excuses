@@ -28,7 +28,7 @@ const setFor = (id) => { const set = setOf(by[id]); return few[id] && set.goal ?
 const queue = asked.length ? asked : idsFor(plan, weekdayOf(today), moves).length ? idsFor(plan, weekdayOf(today), moves) : ['squat'];
 const watched = queue.filter((id) => CHECKED.has(id));
 const PLACE = { side: 'Put the phone at your <b>side</b>', front: 'Put the phone in <b>front</b> of you', any: 'Put the phone in front of you or at your side' };
-$('title').textContent = queue.length > 1 ? `${DAYS[kind].name} day` : by[queue[0]].name;
+$('title').textContent = queue.length > 1 ? (kind === 'rest' ? `${queue.length} exercises` : `${DAYS[kind].name} day`) : by[queue[0]].name;
 $('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
 drawStills();
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';

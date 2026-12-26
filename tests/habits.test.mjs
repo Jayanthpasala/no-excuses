@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, addHabit, amountText, change, dayKey, editHabit, emptyBook, goalOf, habitsOn, load, nextUp, READY, removeHabit, setDone, stateOn, streak, stroke, strokeOf, strokes, weekday } from '../public/habits.js';
+import { addDays, addHabit, amountText, change, dayKey, editHabit, emptyBook, goalOf, habitsOn, load, nextUp, READY, removeHabit, setDone, setHabitTime, stateOn, streak, stroke, strokeOf, strokes, timeText, weekday } from '../public/habits.js';
 
 const D = '2026-12-25'; // a Friday
 const box = (start = {}) => { const m = { ...start }; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, m }; };
@@ -96,4 +96,17 @@ test('a camera set adds one set of exercise, up to the goal', () => {
   change((b) => addHabit(b, READY[0][1][0], D), s);
   for (let i = 1; i <= 3; i++) { assert.equal(setDone(s, D), 'Exercise'); assert.equal(strokes(load(s), load(s).habits[0], D), i); }
   assert.equal(setDone(s, D), undefined);
+});
+test('no ready habit comes with a time; the person sets their own, and it orders the day', () => {
+  for (const [, list] of READY) for (const h of list) { assert.equal(h.slot, 'any', h.name); assert.equal(h.time, undefined); }
+  const b = emptyBook(), add = (name) => addHabit(b, { name, amount: 1, unit: 'time', slot: 'any' }, D), late = add('late'), soon = add('soon'), free = add('free');
+  setHabitTime(b, late, '21:30'); setHabitTime(b, soon, '06:15');
+  assert.deepEqual(habitsOn(b, D).map((h) => h.name), ['soon', 'free', 'late']); assert.equal(b.habits[0].slot, 'night');
+  setHabitTime(b, late, ''); assert.deepEqual([b.habits[0].slot, b.habits[0].time], ['any', undefined]); assert.ok(free);
+  assert.deepEqual(['00:05', '06:15', '12:00', '18:30'].map(timeText), ['12:05 AM', '6:15 AM', '12:00 PM', '6:30 PM']);
+});
+test('times we gave to old habits are taken back once; times the person chose stay', () => {
+  const old = { v: 1, log: {}, habits: [{ id: 'h1', name: 'Walk', amount: 30, unit: 'minute', slot: 'evening', plan: [], from: D }, { id: 'h2', name: 'Walk', amount: 30, unit: 'minute', slot: 'morning', plan: [], from: D }] };
+  assert.deepEqual(load(box({ habits: JSON.stringify(old) })).habits.map((h) => h.slot), ['any', 'morning']);
+  assert.equal(load(box({ habits: JSON.stringify({ ...old, ownTimes: true }) })).habits[0].slot, 'evening');
 });

@@ -1,17 +1,21 @@
 // The one thing to do now, and how the week went. Plain rules, no screen, no AI.
-import { addDays, amountText, goalOf, habitsOn, nextUp, slotAt, stateOn, strokeOf, strokes, words } from './habits.js';
+import { addDays, amountText, goalOf, habitsOn, minutesOf, nextUp, slotAt, stateOn, strokeOf, strokes, timeText, words } from './habits.js';
 import { eaten, helpWith, missing, whyIn } from './keep.js';
 import { DAYS, idsFor, stateOf, weekdayOf } from './plan.js';
 
 // Everything the pages know: { today, hour, book, plan, moves, food, need, excuses }
-export function nextThing({ today, hour, book, plan, moves, food, need }) {
+export function nextThing({ today, hour, minute = 0, book, plan, moves, food, need }) {
   const d = weekdayOf(today), kind = plan.days[d], ids = idsFor(plan, d, moves), did = plan.done[today] ?? {}, left = ids.filter((id) => !did[id]);
   const names = left.map((id) => moves.find((m) => m.id === id)?.name.toLowerCase());
   const habit = nextUp(book, today, hour), late = hour >= 22 || hour < 4;
-  if (left.length && !late) return { type: 'exercise', ids: left, title: left.length < ids.length ? `${left.length} more and ${DAYS[kind].name.toLowerCase()} day is done.` : `${DAYS[kind].name} day. ${left.length} ${left.length === 1 ? 'exercise' : 'exercises'}.`, say: `Start with ${names[0]}. The whole thing takes about ${Math.max(5, left.length * 2)} minutes.` };
+  // The person's own time decides what comes first: well before it, the open habits; then the exercise.
+  const time = plan.times[d], wait = time ? minutesOf(time) - hour * 60 - minute : 0, first = `Start with ${names[0]}. The whole thing takes about ${Math.max(5, left.length * 2)} minutes.`;
+  if (!plan.set && !late) return { type: 'plan', title: 'Pick your own days.', say: 'Say when you can exercise, and at what time. The coach follows your week.' };
+  if (left.length && !late && !(wait > 60 && habit && left.length === ids.length)) return { type: 'exercise', ids: left, title: left.length < ids.length ? `${left.length} more and ${DAYS[kind].name.toLowerCase()} day is done.` : wait > 0 ? `${DAYS[kind].name} day at ${timeText(time)}.` : `${DAYS[kind].name} day. ${left.length} ${left.length === 1 ? 'exercise' : 'exercises'}.`, say: wait < -60 && left.length === ids.length ? `Your time was ${timeText(time)}. It still counts now. ${first}` : first };
+  const later = left.length && wait > 60 ? ` ${DAYS[kind].name} day is at ${timeText(time)}.` : '';
   if (habit) {
     const n = strokes(book, habit, today), each = strokeOf(habit.amount);
-    return { type: 'habit', habit, title: `${habit.name}.`, say: n ? `${n * each} of ${words(habit.amount, habit.unit)} done. Keep going.` : habit.amount === 1 && habit.unit === 'time' ? 'A small one. Do it now and mark it.' : `${amountText(habit)} today.` };
+    return { type: 'habit', habit, title: `${habit.name}.`, say: (n ? `${n * each} of ${words(habit.amount, habit.unit)} done. Keep going.` : habit.amount === 1 && habit.unit === 'time' ? 'A small one. Do it now and mark it.' : `${amountText(habit)} today.`) + later };
   }
   const plate = eaten(food, today), low = missing(plate, need);
   if (hour >= 12 && !late && low.length) return { type: 'food', title: plate.any ? 'Finish your plate.' : 'What did you eat today?', say: plate.any ? `Have ${helpWith(low)}.` : 'Say it out loud. It takes five seconds.' };
@@ -22,7 +26,7 @@ export function nextThing({ today, hour, book, plan, moves, food, need }) {
 export function nowText(all) {
   const { today, book, plan, moves, food, need } = all, d = weekdayOf(today), ids = idsFor(plan, d, moves), did = plan.done[today] ?? {}, left = ids.filter((id) => !did[id]).map((id) => moves.find((m) => m.id === id).name), plate = eaten(food, today);
   const open = habitsOn(book, today).filter((h) => stateOn(book, h, today, today) !== 'full').map((h) => h.name);
-  return [`It is ${slotAt(all.hour)}.`, plan.days[d] === 'rest' ? 'Today is a rest day.' : left.length ? `${DAYS[plan.days[d]].name} day, still to do: ${left.join(', ')}.` : 'Today\'s exercise is done.', open.length ? `Habits still open: ${open.slice(0, 6).join(', ')}.` : '', plate.any ? `Protein ${plate.protein} of ${need} g.` : 'No food noted yet.'].filter(Boolean).join(' ');
+  return [`It is ${slotAt(all.hour)}.`, !plan.set ? 'They have not set their exercise days yet.' : plan.days[d] === 'rest' ? 'Today is a rest day.' : left.length ? `${DAYS[plan.days[d]].name} day${plan.times[d] ? ` at ${timeText(plan.times[d])}` : ''}, still to do: ${left.join(', ')}.` : 'Today\'s exercise is done.', open.length ? `Habits still open: ${open.slice(0, 6).join(', ')}.` : '', plate.any ? `Protein ${plate.protein} of ${need} g.` : 'No food noted yet.'].filter(Boolean).join(' ');
 }
 
 const doneOn = (plan, key) => Object.keys(plan.done[key] ?? {}).length > 0;

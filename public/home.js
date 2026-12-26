@@ -2,7 +2,7 @@
 import { by, everything, keepFresh } from '/all.js';
 import { esc, LANGS, thali, tick } from '/bits.js';
 import { showDrawing } from '/drawing.js';
-import { addDays, change, dayKey, goalOf, habitsOn, stateOn, stroke, strokeOf, strokes, words } from '/habits.js';
+import { addDays, change, dayKey, goalOf, habitsOn, stateOn, stroke, strokeOf, strokes, timeText, words } from '/habits.js';
 import { eaten, helpWith, missing, onDay } from '/keep.js';
 import { nextThing, weekOf } from '/next.js';
 import { weekdayOf } from '/plan.js';
@@ -23,13 +23,15 @@ function start() {
   };
 }
 
+const me = () => { try { return JSON.parse(localStorage.getItem('account')); } catch { return null; } };
+
 const LYING = /push_up|plank|bridge|superman|prone|crunch|bird_dog|dead_bug|leg_raise|childs|climber|floor_press|bench_press|twist|donkey|cat_cow|hip_thrust/;
 const TILT = [[14, 4, 10, 96], [11, 3, 14, 97], [15, 5, 11, 95], [12, 3, 13, 97], [16, 4, 10, 96]];
 function five(all) {
   const { book, today } = all, list = habitsOn(book, today).sort((a, b) => (stateOn(book, a, today, today) === 'full') - (stateOn(book, b, today, today) === 'full')).slice(0, 5);
   return list.map((h, i) => {
     const [a, b, c, d] = TILT[i], n = strokes(book, h, today), goal = goalOf(h), each = strokeOf(h.amount), full = stateOn(book, h, today, today) === 'full', on = full ? 1 : n / goal;
-    const small = full ? 'Done' : goal === 1 ? 'Tap when done' : `${n * each} of ${words(h.amount, h.unit)}`;
+    const small = full ? 'Done' : goal === 1 ? (h.time ? timeText(h.time) : 'Tap when done') : `${n * each} of ${words(h.amount, h.unit)}`;
     return `<button type="button" data-id="${h.id}" ${full ? 'disabled' : ''} aria-label="${esc(h.name)}, ${small}"><svg viewBox="0 0 25 100" aria-hidden="true"><path class="pen todo" d="M${a} ${b}Q${a - 4} 50 ${c} ${d}"/><path class="pen ${fresh === h.id ? 'fresh' : ''}" pathLength="1" style="stroke-dasharray:${on ? `${on} 2` : '0 2'}" ${on ? '' : 'hidden'} d="M${a} ${b}Q${a - 4} 50 ${c} ${d}"/></svg>${esc(h.name)}<small>${small}</small></button>`;
   }).join('');
 }
@@ -47,11 +49,11 @@ async function draw() {
   if (!localStorage.getItem('lang')) return start();
   const all = everything(), { today, book } = all, next = nextThing(all), on = habitsOn(book, today), kept = on.filter((h) => stateOn(book, h, today, today) === 'full').length;
   const plate = eaten(all.food, today), low = missing(plate, all.need), off = (all.health.report?.sample ? [] : all.health.report?.tests ?? []).filter((t) => t.flag === 'low' || t.flag === 'high');
-  const go = { exercise: () => `<a class="btn" href="/live.html#${next.ids.join(',')}">Start</a><a class="link" href="/talk.html#excuse">I have an excuse</a>`, habit: () => `<button type="button" class="btn" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today.html">All habits</a>`, food: () => '<a class="btn" href="/talk.html">Say what you ate</a>', rest: () => '<a class="link" href="/week.html">See my week</a>' }[next.type]();
+  const go = { plan: () => '<a class="btn" href="/myweek.html">Set my week</a><a class="link" href="/live.html#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live.html#${next.ids.join(',')}">Start</a><a class="link" href="/talk.html#excuse">I have an excuse</a>`, habit: () => `<button type="button" class="btn" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today.html">All habits</a>`, food: () => '<a class="btn" href="/talk.html">Say what you ate</a>', rest: () => '<a class="link" href="/week.html">See my week</a>' }[next.type]();
   main.className = 'home';
   main.onclick = tap;
   main.innerHTML = `
-    <section class="now"><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div><div class="fig" aria-hidden="true"></div></div></section>
+    <section class="now"><a class="me" href="/account.html">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div><div class="fig" aria-hidden="true"></div></div></section>
     <section class="pad"><div class="head"><h2>Today</h2><a class="link" href="/today.html">${on.length ? `${kept} of ${on.length} done` : 'Habits'}</a></div>${on.length ? `<div class="five">${five(all)}</div>` : '<p class="lead">Water, a walk, ten pages. Pick two or three small things and mark them here every day.</p><a class="btn gap" href="/today.html">Choose habits</a>'}</section>
     <section class="pad week"><div class="head"><h2>Last seven days</h2><a class="link" href="/week.html">My report</a></div>${register(all)}</section>
     <section class="pad eat"><a class="plate" href="/food.html">${thali(plate.bowls, false)}<div><h2>${!plate.any ? 'Your plate is empty' : low.length ? `Add ${helpWith(low)}` : 'A good plate today'}</h2><p class="quiet gap">${plate.any ? `${plate.protein} of about ${all.need} g protein so far.` : 'Say what you ate, or take a photo.'}</p></div></a></section>
@@ -59,7 +61,7 @@ async function draw() {
     <p class="pad install" id="install" ${tip ? '' : 'hidden'}>${tip}</p>`;
   if (asking) installButton();
   fresh = '';
-  const mine = ++turn, id = next.type === 'exercise' ? next.ids[0] : { habit: 'march', food: 'squat', rest: 'childs_pose' }[next.type];
+  const mine = ++turn, id = next.type === 'exercise' ? next.ids[0] : { plan: 'march', habit: 'march', food: 'squat', rest: 'childs_pose' }[next.type];
   player?.destroy(); player = null;
   main.querySelector('.now .fig').classList.toggle('lying', LYING.test(id) && !/wall|hanging/.test(id));
   const p = await showDrawing(main.querySelector('.now .fig'), `man_${by[id] ? id : 'squat'}_a`, by[id]?.loops, () => mine === turn).catch(() => null);

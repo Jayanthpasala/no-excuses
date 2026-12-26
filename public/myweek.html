@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="/gate.js"></script>
 <title>My week: No Excuses</title>
 <meta name="theme-color" content="#edf1f2">
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,9 +15,10 @@
 </head>
 <body>
 <nav class="nav" aria-label="App"></nav>
-<main class="mine2"><header class="lead2"><h1>My week</h1><a class="link" href="/train.html">Today</a></header>
+<main id="setup" class="setup" hidden></main>
+<main class="mine2" id="mine" hidden><header class="lead2"><h1>My week</h1><a class="link" href="/train.html">Today</a></header>
 <section class="sets" id="sets"></section>
-<p class="tip" id="tip">Hold a day and drag it to another day. Tap a day to change it.</p>
+<p class="tip" id="tip">Hold a day and drag it to another day. Tap a day to change it or its time.</p>
 <div id="bands"></div><p id="said" class="hide" role="status"></p></main>
 <dialog id="swap" class="sheet" aria-labelledby="swapname"><header><h2 id="swapname"></h2><button type="button" class="link" id="shut">Close</button></header><div id="options"></div></dialog>
 <script type="module" src="/shell.js"></script>

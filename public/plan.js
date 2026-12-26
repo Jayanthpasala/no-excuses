@@ -13,13 +13,8 @@ export const DAYS = {
   stretch: { name: 'Stretch', say: 'Loosen up', paint: ['hams', 'hipflex', 'calves', 'lowback', 'chest'] },
   rest: { name: 'Rest', say: 'Muscles grow today', paint: [] },
 };
-// Ready weeks, Monday first. Every day can be changed.
-export const WEEKS = {
-  ppl: ['Push, pull, legs', ['push', 'pull', 'legs', 'rest', 'push', 'pull', 'legs']],
-  upperlower: ['Upper and lower', ['upper', 'legs', 'rest', 'upper', 'legs', 'stretch', 'rest']],
-  three: ['Three whole-body days', ['whole', 'rest', 'whole', 'rest', 'whole', 'stretch', 'rest']],
-  easy: ['An easy start', ['whole', 'stretch', 'rest', 'whole', 'stretch', 'rest', 'rest']],
-};
+// What the coach suggests when the person picks the days but leaves the training to the coach: by the number of days.
+const SPLIT = [[], ['whole'], ['whole', 'whole'], ['whole', 'whole', 'whole'], ['upper', 'legs', 'upper', 'legs'], ['push', 'pull', 'legs', 'upper', 'legs'], ['push', 'pull', 'legs', 'push', 'pull', 'legs'], ['push', 'pull', 'legs', 'stretch', 'push', 'pull', 'legs']];
 
 const PUSH = ['chest', 'shoulders', 'triceps'], LEGS = ['quads', 'hams', 'glutes', 'calves', 'inner'];
 export function dayOf(m) {
@@ -70,16 +65,20 @@ export const setOf = (m) => {
 export const amountOf = (m) => { const { seconds, goal } = setOf(m); return seconds ? `${seconds} seconds` : m.perSide ? '10 each side' : `${goal} times`; };
 
 // ---- The person's own week, kept on this device. Day 0 is Monday. ----
+// It starts empty. Days and times are never filled in for the person; "set" says they chose them.
 const KEY = 'plan';
 export const weekdayOf = (key) => (new Date(`${key}T00:00Z`).getUTCDay() + 6) % 7;
-export const freshPlan = (today) => ({ v: 1, from: today, days: [...WEEKS.ppl[1]], place: 'home', gear: [], level: 1, own: {}, done: {} });
+export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', gear: [], level: 0, own: {}, done: {} });
 
 export function loadPlan(today, store = localStorage) {
   const text = store.getItem(KEY);
   if (!text) return null;
   try {
     const p = JSON.parse(text);
-    if (p?.v === 1 && p.days?.length === 7 && p.days.every((k) => DAYS[k])) return { ...freshPlan(today), ...p };
+    if (p?.v === 1 && p.days?.length === 7 && p.days.every((k) => DAYS[k])) {
+      // A week from before people set their own times: what was done is kept, the week itself is asked again.
+      return p.set ? { ...freshPlan(today), ...p } : { ...freshPlan(today), gear: p.gear ?? [], done: p.done ?? {} };
+    }
   } catch { /* kept below */ }
   store.setItem(`${KEY}.broken`, text); // never throw away what we cannot read
   return null;
@@ -96,15 +95,23 @@ export function changePlan(fn, today, store = localStorage) {
 export function idsFor(p, day, moves) {
   if (p.days[day] === 'rest') return [];
   if (p.own[day]) return p.own[day].filter((id) => WORKS[id]);
-  return exercisesFor(p.days[day], moves, { ...p, turn: p.days.slice(0, day).filter((k) => k === p.days[day]).length });
+  return exercisesFor(p.days[day], moves, { ...p, place: p.place || 'home', level: p.level || 1, turn: p.days.slice(0, day).filter((k) => k === p.days[day]).length });
 }
 
-export function setKind(p, day, kind) { p.days[day] = kind; delete p.own[day]; }
-export function useWeek(p, key) { p.days = [...WEEKS[key][1]]; p.own = {}; }
-export function setIds(p, day, ids) { p.own[day] = [...new Set(ids)]; }
-// Drag one day onto another: the two change places.
+// The first set-up. days: for each weekday null (rest), or { time: '18:30', kind: 'push' } with kind '' for "let the coach choose".
+export function startWeek(p, days, { place, level, gear = [] }, today) {
+  const free = SPLIT[days.filter((d) => d && !d.kind).length];
+  let i = 0;
+  const kinds = days.map((d) => (d ? d.kind || free[i++] : 'rest'));
+  p.own = Object.fromEntries(Object.entries(p.own).filter(([d]) => kinds[d] === p.days[d] && p.place === place && p.level === level)); // the same day keeps its exercises
+  Object.assign(p, { days: kinds, times: days.map((d) => d?.time ?? ''), place, level, gear, set: true, from: p.set ? p.from : today });
+}
+export function setTime(p, day, time) { p.times[day] = time; }
+export function setKind(p, day, kind) { p.days[day] = kind; p.set = true; delete p.own[day]; if (kind === 'rest') p.times[day] = ''; }
+export function setIds(p, day, ids) { p.own[day] = [...new Set(ids)]; p.set = true; }
+// Drag one day onto another: the two change places, with their times.
 export function swapDays(p, a, b) {
-  [p.days[a], p.days[b]] = [p.days[b], p.days[a]];
+  for (const list of [p.days, p.times]) [list[a], list[b]] = [list[b], list[a]];
   const x = p.own[a], y = p.own[b];
   delete p.own[a]; delete p.own[b];
   if (y) p.own[a] = y;

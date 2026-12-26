@@ -9,7 +9,8 @@ import { freshPlan, idsFor, markDone, weekdayOf } from '../public/plan.js';
 const { moves } = JSON.parse(fs.readFileSync(new URL('../public/moves.json', import.meta.url)));
 const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const FRI = '2026-12-25';
-const all = (x = {}) => ({ today: FRI, hour: 18, book: emptyBook(), plan: freshPlan(FRI), moves, food: { v: 1, days: {} }, need: 60, excuses: { v: 1, list: [] }, ...x });
+const chosen = (from) => ({ ...freshPlan(from), set: true, place: 'home', level: 1, days: ['push', 'pull', 'legs', 'rest', 'push', 'pull', 'legs'] });
+const all = (x = {}) => ({ today: FRI, hour: 18, book: emptyBook(), plan: chosen(FRI), moves, food: { v: 1, days: {} }, need: 60, excuses: { v: 1, list: [] }, ...x });
 
 test('a meal fills the plate, and taking it back empties it', () => {
   const s = store(), id = food.change((b) => addMeal(b, FRI, [{ name: 'dal', grams: 125, protein: 7, kcal: 130, group: 'protein' }, { name: 'rice', grams: 900, protein: 20, kcal: 900, group: 'grain' }], 9), s);
@@ -38,7 +39,7 @@ test('health numbers are checked; one per day', () => {
 test('exercise first, then habits, then food, then rest', () => {
   assert.equal(nextThing(all()).type, 'exercise');
   assert.equal(nextThing(all({ hour: 23 })).type, 'rest');
-  const plan = freshPlan(FRI), ids = idsFor(plan, weekdayOf(FRI), moves);
+  const plan = chosen(FRI), ids = idsFor(plan, weekdayOf(FRI), moves);
   markDone(plan, FRI, ids[0], 10);
   assert.match(nextThing(all({ plan })).title, new RegExp(`^${ids.length - 1} more`));
   for (const id of ids) markDone(plan, FRI, id, 10);
@@ -51,7 +52,7 @@ test('exercise first, then habits, then food, then rest', () => {
   assert.ok(nowText(all({ plan, book })).length < 500);
 });
 test('the week is counted, and the hardest day finds a rest day', () => {
-  const plan = { ...freshPlan('2026-12-01'), days: ['push', 'pull', 'legs', 'rest', 'push', 'pull', 'rest'] };
+  const plan = { ...chosen('2026-12-01'), days: ['push', 'pull', 'legs', 'rest', 'push', 'pull', 'rest'] };
   for (let d = 1; d <= 25; d++) { const k = `2026-12-${String(d).padStart(2, '0')}`; if (![1, 8, 15, 22].includes(d)) for (const id of idsFor(plan, weekdayOf(k), moves)) markDone(plan, k, id, 10); }
   const ex = excuses.load(store()); addExcuse(ex, '2026-12-22', 'tired', 'a'); addExcuse(ex, '2026-12-22', 'tired', 'b'); addExcuse(ex, '2026-12-23', 'tired', 'c'); addExcuse(ex, '2026-12-23', 'guests', 'd');
   const w = weekOf(all({ plan, excuses: ex }), '2026-12-21');
@@ -61,4 +62,14 @@ test('the week is counted, and the hardest day finds a rest day', () => {
   assert.equal(b.hard, 1);
   assert.ok([3, 6].includes(b.rest));
   assert.equal(betterDay(all()), null);
+});
+test('until the person sets a week, home asks for it; then their own time decides', () => {
+  assert.equal(nextThing(all({ plan: freshPlan(FRI) })).type, 'plan'); assert.match(nowText(all({ plan: freshPlan(FRI) })), /not set their exercise days/);
+  const plan = chosen(FRI); plan.times[4] = '18:30';
+  const book = emptyBook(); addHabit(book, { name: 'Read', amount: 1, unit: 'time', slot: 'any' }, FRI);
+  const at = (hour, minute = 0, x = {}) => nextThing(all({ plan, book, hour, minute, ...x }));
+  assert.equal(at(9).type, 'habit'); assert.match(at(9).say, /Push day is at 6:30 PM/); // hours before: the small habit first
+  assert.equal(at(17, 29).type, 'habit'); assert.equal(at(17, 30).type, 'exercise'); assert.equal(at(17, 30).title, 'Push day at 6:30 PM.');
+  assert.match(at(18, 30).title, /^Push day\. 4/); assert.match(at(20).say, /^Your time was 6:30 PM\. It still counts/);
+  assert.equal(at(9, 0, { book: emptyBook() }).title, 'Push day at 6:30 PM.');
 });

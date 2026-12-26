@@ -1,35 +1,82 @@
-// My week: seven bands. Hold and drag one to swap days, tap one to change it.
-import { dayKey } from '/habits.js';
+// My week. First the person says which days, at what time, where, and how strong: nothing is chosen for them.
+// Then seven bands: hold and drag one to swap days, tap one to change it.
+import { esc } from '/bits.js';
+import { dayKey, timeText } from '/habits.js';
 import { bestSide, bodySvg, inWords, WORKS } from '/muscles.js';
-import { addTo, canDo, changePlan, dayOf, DAYS, freshPlan, idsFor, loadPlan, setIds, setKind, swapDays, swapsFor, useWeek, weekdayOf, WEEKS } from '/plan.js';
+import { addTo, canDo, changePlan, dayOf, DAYS, freshPlan, idsFor, loadPlan, setIds, setKind, setTime, startWeek, swapDays, swapsFor, weekdayOf } from '/plan.js';
 import { drawStills, stillHtml } from '/still.js';
 import { offer } from '/swap.js';
 
 const $ = (id) => document.getElementById(id), NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const { moves } = await (await fetch('/moves.json')).json(), by = Object.fromEntries(moves.map((m) => [m.id, m]));
 const today = dayKey(), HAVE = { dumbbells: 'Dumbbells', band: 'Band', pullUpBar: 'Pull-up bar', kettlebell: 'Kettlebell', bench: 'Bench', barbell: 'Barbell' };
-let open = -1;
+let open = -1, again = false, draft = null;
 const plan = () => loadPlan(today) ?? freshPlan(today);
 const change = (fn) => { changePlan(fn, today); show(); };
 
 function show() {
-  const p = plan(), week = Object.keys(WEEKS).find((k) => String(WEEKS[k][1]) === String(p.days)) ?? 'own';
-  const choice = (id, options, now) => `<select id="${id}" aria-label="${{ week: 'Kind of week', place: 'Where', level: 'Level' }[id]}">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-  $('sets').innerHTML = `<p>${choice('week', [...Object.entries(WEEKS).map(([k, [name]]) => [k, name]), ...(week === 'own' ? [['own', 'My own plan']] : [])], week)} at ${choice('place', [['home', 'home'], ['gym', 'the gym']], p.place)}, ${choice('level', [[1, 'starter'], [2, 'regular'], [3, 'strong']], p.level)} level.</p>${p.place === 'home' ? `<div class="have" role="group" aria-label="What I have at home">${Object.entries(HAVE).map(([k, t]) => `<button type="button" data-have="${k}" aria-pressed="${p.gear.includes(k)}">${t}</button>`).join('')}</div>` : ''}`;
+  const p = plan();
+  $('setup').hidden = p.set && !again; $('mine').hidden = !$('setup').hidden;
+  if (!$('setup').hidden) return ask(p);
+  const choice = (id, options, now) => `<select id="${id}" aria-label="${{ place: 'Where', level: 'Level' }[id]}">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  $('sets').innerHTML = `<p>At ${choice('place', [['home', 'home'], ['gym', 'the gym']], p.place)}, ${choice('level', [[1, 'starter'], [2, 'regular'], [3, 'strong']], p.level)} level.</p><button type="button" class="link" id="redo">Set all my days and times again</button>${p.place === 'home' ? `<div class="have" role="group" aria-label="What I have at home">${Object.entries(HAVE).map(([k, t]) => `<button type="button" data-have="${k}" aria-pressed="${p.gear.includes(k)}">${t}</button>`).join('')}</div>` : ''}`;
   $('bands').innerHTML = p.days.map((k, i) => {
     const paint = DAYS[k].paint, ids = open === i ? idsFor(p, i, moves) : [];
-    return `<section class="band ${k} ${i === weekdayOf(today) ? 'is' : ''}" data-i="${i}"><button type="button" aria-expanded="${open === i}" aria-label="${LONG[i]}, ${DAYS[k].name}"><span class="d">${NAMES[i]}</span><span class="big">${DAYS[k].name}</span>${paint.length ? `<span class="bd">${bodySvg({ main: paint }, bestSide({ main: paint }))}</span>` : ''}</button>${open === i ? `<div class="inside"><div class="kinds" role="group" aria-label="Kind of day">${Object.entries(DAYS).map(([key, d]) => `<button type="button" data-kind="${key}" aria-pressed="${key === k}">${d.name}</button>`).join('')}</div>${ids.length ? `<div class="pickd">${ids.map((id, j) => `<div class="ex">${stillHtml(id, j)}<div><b>${by[id].name}</b><span class="quiet">${inWords(WORKS[id].main)}</span></div><div><button type="button" class="link" data-change="${id}">Change</button><button type="button" class="link" data-drop="${id}">Remove</button></div></div>`).join('')}</div>` : ''}${k === 'rest' ? '' : '<button type="button" class="btn sun" data-add>Add an exercise</button>'}</div>` : ''}</section>`;
+    return `<section class="band ${k} ${i === weekdayOf(today) ? 'is' : ''}" data-i="${i}"><button type="button" aria-expanded="${open === i}" aria-label="${LONG[i]}, ${DAYS[k].name}${p.times[i] ? `, ${timeText(p.times[i])}` : ''}"><span class="d">${NAMES[i]}${k === 'rest' ? '' : `<small>${p.times[i] ? timeText(p.times[i]) : 'Set time'}</small>`}</span><span class="big">${DAYS[k].name}</span>${paint.length ? `<span class="bd">${bodySvg({ main: paint }, bestSide({ main: paint }))}</span>` : ''}</button>${open === i ? `<div class="inside">${k === 'rest' ? '' : `<label class="at">My time <input type="time" data-time value="${esc(p.times[i])}"></label>`}<div class="kinds" role="group" aria-label="Kind of day">${Object.entries(DAYS).map(([key, d]) => `<button type="button" data-kind="${key}" aria-pressed="${key === k}">${d.name}</button>`).join('')}</div>${ids.length ? `<div class="pickd">${ids.map((id, j) => `<div class="ex">${stillHtml(id, j)}<div><b>${by[id].name}</b><span class="quiet">${inWords(WORKS[id].main)}</span></div><div><button type="button" class="link" data-change="${id}">Change</button><button type="button" class="link" data-drop="${id}">Remove</button></div></div>`).join('')}</div>` : ''}${k === 'rest' ? '' : '<button type="button" class="btn sun" data-add>Add an exercise</button>'}</div>` : ''}</section>`;
   }).join('');
   drawStills($('bands'));
 }
 
 $('sets').onchange = ({ target: t }) => change((p) => {
-  if (t.id === 'week' && t.value !== 'own') useWeek(p, t.value);
   if (t.id === 'place' || t.id === 'level') { p[t.id] = t.id === 'level' ? +t.value : t.value; fits(p); }
 });
-$('sets').onclick = (e) => { const k = e.target.dataset.have; if (k) change((p) => { p.gear = p.gear.includes(k) ? p.gear.filter((g) => g !== k) : [...p.gear, k]; fits(p); }); };
+$('sets').onclick = (e) => { const k = e.target.dataset.have; if (e.target.id === 'redo') { again = true; show(); scrollTo(0, 0); } if (k) change((p) => { p.gear = p.gear.includes(k) ? p.gear.filter((g) => g !== k) : [...p.gear, k]; fits(p); }); };
 // A day keeps the person's own list, minus what can no longer be done there.
 function fits(p) { for (const d in p.own) { p.own[d] = p.own[d].filter((id) => canDo(by[id], p)); if (!p.own[d].length) delete p.own[d]; } }
+
+$('bands').onchange = (e) => { if ('time' in e.target.dataset) { const i = +e.target.closest('.band').dataset.i, time = e.target.value; changePlan((p) => setTime(p, i, time), today); $('bands').children[i].querySelector('.d small').textContent = time ? timeText(time) : 'Set time'; } };
+
+// ---- The first set-up. Everything starts empty and is asked. ----
+function ask(p = plan()) {
+  draft ??= { days: p.days.map((k, i) => (k === 'rest' ? null : { time: p.times[i], kind: k })), place: p.place, level: p.level, gear: [...p.gear] };
+  const { days, place, level, gear } = draft, one = days.find((d) => d?.time)?.time, bare = days.some((d) => d && !d.time);
+  const pickOne = (name, list, now) => `<div class="picks" role="group" aria-labelledby="ask-${name}">${list.map(([v, t, say]) => `<button type="button" data-${name}="${v}" aria-pressed="${String(v) === String(now)}"><b>${t}</b>${say ? `<small>${say}</small>` : ''}</button>`).join('')}</div>`;
+  $('setup').innerHTML = `<header><h1>When can you exercise?</h1><p>Tap the days that suit you. Then set your own time for each one.</p></header>
+  <div class="when">${days.map((d, i) => `<div class="row ${d ? 'on' : ''}" data-i="${i}"><button type="button" data-day aria-pressed="${!!d}">${LONG[i]}</button>${d ? `<input type="time" data-at aria-label="Time on ${LONG[i]}" value="${esc(d.time)}"><select data-kind aria-label="What to train on ${LONG[i]}"><option value="">Coach chooses the training</option>${Object.entries(DAYS).filter(([k]) => k !== 'rest').map(([k, t]) => `<option value="${k}" ${k === d.kind ? 'selected' : ''}>${t.name}</option>`).join('')}</select>` : '<span>Free</span>'}</div>`).join('')}</div>
+  <button type="button" class="link" id="same" ${one && bare ? '' : 'hidden'}>${one ? `Use ${timeText(one)} for the other days too` : ''}</button>
+  <h2 id="ask-place">Where?</h2>${pickOne('place', [['home', 'At home'], ['gym', 'In a gym']], place)}
+  ${place === 'home' ? `<p>Tap what you have. Nothing is fine too.</p><div class="have" role="group" aria-label="What I have at home">${Object.entries(HAVE).map(([k, t]) => `<button type="button" data-have="${k}" aria-pressed="${gear.includes(k)}">${t}</button>`).join('')}</div>` : ''}
+  <h2 id="ask-level">How fit are you now?</h2>${pickOne('level', [[1, 'Starting', 'New, or after a long break'], [2, 'Regular', 'Most weeks'], [3, 'Strong', 'Push-ups are easy']], level)}
+  <p id="lacks" role="alert"></p><button type="button" class="btn sun" id="make">Make my week</button>${again ? '<button type="button" class="link" id="keepold">Keep my week as it was</button>' : ''}`;
+}
+$('setup').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const i = +b.closest('.row')?.dataset.i, { place, level, have } = b.dataset;
+  if (b.id === 'keepold') { again = false; draft = null; return show(); }
+  if (b.id === 'make') return make();
+  if ('day' in b.dataset) draft.days[i] = draft.days[i] ? null : { time: '', kind: '' };
+  if (b.id === 'same') { const t = draft.days.find((d) => d?.time).time; for (const d of draft.days) if (d && !d.time) d.time = t; }
+  if (place) draft.place = place;
+  if (level) draft.level = +level;
+  if (have) draft.gear = draft.gear.includes(have) ? draft.gear.filter((g) => g !== have) : [...draft.gear, have];
+  const back = 'day' in b.dataset ? `.row[data-i="${i}"] [data-day]` : place ? `[data-place="${place}"]` : level ? `[data-level="${level}"]` : have ? `[data-have="${have}"]` : '#make';
+  ask(); $('setup').querySelector(back).focus({ preventScroll: true });
+};
+$('setup').onchange = (e) => {
+  const d = draft.days[+e.target.closest('.row')?.dataset.i];
+  if (!d) return;
+  if ('kind' in e.target.dataset) d.kind = e.target.value;
+  else { d.time = e.target.value; const one = d.time || draft.days.find((x) => x?.time)?.time; $('same').hidden = !(one && draft.days.some((x) => x && !x.time)); $('same').textContent = one ? `Use ${timeText(one)} for the other days too` : ''; }
+};
+function make() {
+  const { days, place, level, gear } = draft, late = days.findIndex((d) => d && !d.time);
+  const [lacks, at] = !days.some(Boolean) ? ['Choose at least one day.', '[data-day]'] : late >= 0 ? [`Set your time for ${LONG[late]}.`, `.row[data-i="${late}"] [data-at]`] : !place ? ['Say where you exercise.', '[data-place]'] : !level ? ['Say how fit you are now.', '[data-level]'] : [];
+  if (lacks) { $('lacks').textContent = lacks; const el = $('setup').querySelector(at); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); return; }
+  again = false; draft = null; open = -1;
+  change((p) => startWeek(p, days, { place, level, gear }, today));
+  scrollTo(0, 0);
+}
 
 let dragged = false;
 $('bands').onclick = (e) => {
@@ -89,3 +136,5 @@ $('bands').onkeydown = (e) => {
   e.preventDefault(); open = -1; change((p) => swapDays(p, i, to)); $('bands').children[to].firstElementChild.focus();
 };
 show();
+// Another page or phone changed the week.
+addEventListener('storage', () => { if (hold || $('swap').open || again) return; if (plan().set) draft = null; show(); });

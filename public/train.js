@@ -1,5 +1,5 @@
 // Exercise: the week on top, the chosen day open below.
-import { addDays, dayKey } from '/habits.js';
+import { addDays, dayKey, timeText } from '/habits.js';
 import { bodySvg } from '/muscles.js';
 import { amountOf, changePlan, DAYS, freshPlan, idsFor, loadPlan, setIds, stateOf, swapsFor, weekdayOf } from '/plan.js';
 import { drawStills, stillHtml } from '/still.js';
@@ -11,17 +11,23 @@ let today = dayKey(), open = today;
 const TICK = '<svg viewBox="0 0 36 36" aria-label="Done"><path class="pen" d="M4 21 13 31 32 5"/></svg>';
 
 function show() {
-  const mine = loadPlan(today), p = mine ?? freshPlan(today), monday = addDays(today, -weekdayOf(today)), d = weekdayOf(open), kind = p.days[d], ids = idsFor(p, d, moves), did = p.done[open] ?? {};
-  $('strip').innerHTML = NAMES.map((n, i) => { const key = addDays(monday, i), k = p.days[i], s = stateOf(p, key, today, moves); return `<button type="button" class="${k} ${key === today ? 'is' : ''}" data-key="${key}" aria-pressed="${key === open}"><span>${n}</span><b>${+key.slice(8)}</b><small>${s === 'done' ? TICK : s === 'missed' ? '<span class="miss">Missed</span>' : DAYS[k].name.split(' ')[0]}</small></button>`; }).join('');
+  const p = loadPlan(today) ?? freshPlan(today), monday = addDays(today, -weekdayOf(today)), d = weekdayOf(open), kind = p.days[d], ids = idsFor(p, d, moves), did = p.done[open] ?? {};
+  $('strip').innerHTML = NAMES.map((n, i) => { const key = addDays(monday, i), k = p.days[i], s = stateOf(p, key, today, moves); return `<button type="button" class="${k} ${key === today ? 'is' : ''}" data-key="${key}" aria-pressed="${key === open}"><span>${n}</span><b>${+key.slice(8)}</b><small>${s === 'done' ? TICK : s === 'missed' ? '<span class="miss">Missed</span>' : p.set ? DAYS[k].name.split(' ')[0] : ''}</small></button>`; }).join('');
+  if (!p.set) {
+    $('day').className = 'day push';
+    $('day').innerHTML = '<div><h2>When can you exercise?</h2><p>Choose your own days and times. The exercises follow from that.</p></div>';
+    $('todo').innerHTML = `<a class="btn sun" href="/myweek.html">Set my week</a><div class="links"><a class="link" href="/live.html#squat">Try one exercise first</a><a class="link" href="/library.html">All ${moves.length} exercises</a></div>`;
+    return;
+  }
   const name = kind === 'rest' ? 'Rest day' : `${DAYS[kind].name} day`;
   $('day').className = `day ${kind}`;
-  $('day').innerHTML = `<div><h2>${name}</h2><p>${DAYS[kind].say}</p></div>${bodySvg({ main: DAYS[kind].paint })}`;
+  $('day').innerHTML = `<div><h2>${name}</h2><p>${p.times[d] ? `<b>${timeText(p.times[d])}</b> ` : ''}${DAYS[kind].say}</p></div>${bodySvg({ main: DAYS[kind].paint })}`;
   const left = ids.filter((id) => !did[id]);
   $('todo').innerHTML = ids.map((id, i) => `<div class="ex"><a href="/library.html#${id}">${stillHtml(id, i)}<span><b>${by[id].name}</b><span class="${did[id] ? 'did' : 'quiet'}">${did[id] ? 'Done' : amountOf(by[id])}</span></span></a>${did[id] ? TICK.replace('<svg', '<svg style="height:2rem"') : `<button type="button" class="link" data-id="${id}">Change</button>`}</div>`).join('')
     + (left.length && open === today ? `<a class="btn" href="/live.html#${left.join(',')}">${left.length < ids.length ? 'Carry on' : `Start ${name.toLowerCase()}`}</a>` : '')
     + (ids.length && !left.length ? '<p style="font-size:1.3rem;padding:1rem 0">All done. Well played.</p>' : '')
     + (!ids.length ? '<p style="font-size:1.3rem;padding:1.2rem 0 .3rem">Nothing to do. A walk or a stretch is a good idea.</p>' : '')
-    + `<div class="links"><a class="link" href="/myweek.html">${mine ? 'Change my week' : 'Make my own week'}</a><a class="link" href="/library.html">All ${moves.length} exercises</a></div>`;
+    + `<div class="links"><a class="link" href="/myweek.html">Change my week</a><a class="link" href="/library.html">All ${moves.length} exercises</a></div>`;
   drawStills();
 }
 
@@ -32,5 +38,6 @@ $('todo').onclick = (e) => {
   const p = loadPlan(today) ?? freshPlan(today), d = weekdayOf(open), ids = idsFor(p, d, moves);
   offer(`Instead of ${by[id].name.toLowerCase()}`, swapsFor(id, p, moves, ids), by, (other) => { changePlan((q) => setIds(q, d, ids.map((x) => (x === id ? other : x))), today); show(); });
 };
+addEventListener('storage', show);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (today !== dayKey()) open = today = dayKey(); show(); } });
 show();

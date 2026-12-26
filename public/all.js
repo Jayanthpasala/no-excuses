@@ -6,7 +6,7 @@ export const { moves } = await (await fetch('/moves.json')).json();
 export const by = Object.fromEntries(moves.map((m) => [m.id, m]));
 export function everything() {
   const today = dayKey(), body = health.load();
-  return { today, hour: new Date().getHours(), book: load(), plan: loadPlan(today) ?? freshPlan(today), planned: !!loadPlan(today), moves, food: food.load(), health: body, need: proteinNeed(latest(body, 'weight')?.value), excuses: excuses.load() };
+  return { today, hour: new Date().getHours(), minute: new Date().getMinutes(), book: load(), plan: loadPlan(today) ?? freshPlan(today), moves, food: food.load(), health: body, need: proteinNeed(latest(body, 'weight')?.value), excuses: excuses.load() };
 }
 // Draws again when the day changes, or when another page changed something.
 export function keepFresh(draw) {

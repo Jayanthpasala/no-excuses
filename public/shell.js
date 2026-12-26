@@ -3,4 +3,5 @@ const ICON = { home: 'M3 11 12 4l9 7M5.500 9.500V20h13V9.500', habits: 'M5 5 4 1
 const PAGES = [['/', 'home', 'Home'], ['/today.html', 'habits', 'Habits'], ['/talk.html', 'mic', 'Speak'], ['/train.html', 'train', 'Exercise', '/myweek.html'], ['/food.html', 'food', 'Food'], ['/library.html', '', 'Library'], ['/health.html', '', 'Health'], ['/week.html', '', 'My report']];
 const here = location.pathname === '/index.html' ? '/' : location.pathname;
 document.querySelector('.nav').innerHTML = `<a class="brand" href="/">No Excuses</a>${PAGES.map(([href, icon, name, also]) => { const svg = icon && `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[icon]}"/></svg>`; return `<a href="${href}" class="${icon === 'mic' ? 'speak' : icon ? '' : 'far'}" ${[href, also].includes(here) ? 'aria-current="page"' : ''}>${icon === 'mic' ? `<i>${svg}</i>` : svg}${name}</a>`; }).join('')}`;
+import '/follow.js';
 navigator.serviceWorker?.register('/worker.js').catch(console.error);

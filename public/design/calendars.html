@@ -20,9 +20,9 @@ body{background:#cfd8dd;padding:2rem}.all{display:flex;flex-wrap:wrap;gap:2.5rem
 .keyrow{display:flex;gap:1rem;margin:.9rem 0 0;font-weight:600}.keyrow span::before{content:"";display:inline-block;width:.85em;height:.85em;background:var(--c);margin-right:.35em}
 </style></head><body><main class="all" id="all"></main>
 <script type="module">
-import{loadDrawing,paint}from'/drawing.js';import{bodySvg}from'/muscles.js';import{amountOf,DAYS,exercisesFor,WEEKS}from'/plan.js';
+import{loadDrawing,paint}from'/drawing.js';import{bodySvg}from'/muscles.js';import{amountOf,DAYS,exercisesFor}from'/plan.js';
 const{moves}=await(await fetch('/moves.json')).json(),by=Object.fromEntries(moves.map(m=>[m.id,m]));
-const N=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],T=4,week=WEEKS.ppl[1],seen={};
+const N=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],T=4,week=['push','pull','legs','rest','push','pull','legs'],seen={};
 const plan=week.map(k=>exercisesFor(k,moves,{place:'gym',level:1,count:4,turn:(seen[k]=(seen[k]??-1)+1)}));
 const still=(id,i=0)=>`<canvas class="still" width="240" height="240" data-d="${i%2?'woman':'man'}_${id}_a"></canvas>`,body=(k,s)=>bodySvg({main:DAYS[k].paint},s??(k==='pull'?'back':'front'));
 const short=s=>{s=s.replace('Dumbbell ','').replace('Overhead triceps extension','Overhead triceps').replace('Incline dumbbell press','Incline press').replace('One-arm dumbbell row','One-arm row');return s[0].toUpperCase()+s.slice(1)};

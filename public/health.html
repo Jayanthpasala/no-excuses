@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' https://www.gstatic.com/firebasejs/12.7.0/; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com">
+<script src="/gate.js"></script>
 <title>Health: No Excuses</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,7 +18,7 @@
 <nav class="nav" aria-label="App"></nav>
 <main class="health" id="main">
   <section class="pad" id="report"></section>
-  <section class="pad"><div class="head"><h2>Your numbers</h2></div><div class="nums" id="nums"></div><p class="quiet small">These stay on this device only.</p></section>
+  <section class="pad"><div class="head"><h2>Your numbers</h2></div><div class="nums" id="nums"></div><p class="quiet small">Other users cannot see these.</p></section>
 </main>
 <input type="file" id="file" accept="image/jpeg,image/png,application/pdf" hidden>
 <dialog id="sheet" class="sheet" aria-labelledby="sheetname"><header><h2 id="sheetname"></h2><button type="button" class="link" id="cancel">Cancel</button></header><div id="inside" class="inbox"></div></dialog>

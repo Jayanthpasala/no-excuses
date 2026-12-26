@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self' https://www.gstatic.com/firebasejs/12.7.0/; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com">
+<script src="/gate.js"></script>
 <title>Habits: No Excuses</title>
 <meta name="description" content="Your habits for today, and a register of the days you kept them.">
 <meta name="theme-color" content="#ffffff">
@@ -16,20 +17,21 @@
 </head>
 <body>
 <nav class="nav" aria-label="App"></nav>
-<main class="habits2">
-  <section class="pad streak" id="best"><div><h1>Habits</h1><p id="bestText"></p></div><p class="big count" id="bestDays"></p></section>
-  <section class="pad" id="page">
-    <div class="head"><h2 id="day"></h2><a class="link" href="/talk.html">Say what you did</a></div>
-    <p id="date" class="quiet"></p>
+<main class="daywall" id="main">
+  <section class="day" id="page">
+    <header><div><h1 id="day"></h1><p id="date"></p></div><p class="big" id="tallyup" aria-live="polite"></p></header>
     <p id="said" role="status"></p>
-    <ul id="list" class="rows"></ul>
+    <ul id="list"></ul>
     <div id="first" hidden><p>Pick two or three to begin. You can change them any time.</p><button type="button" class="btn sun" id="begin" hidden>Start with these</button></div>
-    <p id="more"><button type="button" class="btn" id="change">Add or change habits</button></p>
+    <p id="more"><a class="btn sun" href="/talk.html#habits">Say it</a><button type="button" class="btn" id="change">Add or change</button><button type="button" class="btn open" id="setTimes">Set times</button></p>
   </section>
-  <section class="pad" id="register" aria-labelledby="regTitle">
-    <div class="turn"><h2 id="regTitle">Register</h2><button type="button" id="back">Earlier</button><button type="button" id="on">Later</button></div>
-    <table id="table"></table>
-    <p class="key">A red A is a missed day. One missed day keeps your streak; two in a row end it. Doing a little counts as a half day and saves it.</p>
+  <section class="past" id="past">
+    <div class="turn"><h2 id="month"></h2><button type="button" id="back">Earlier</button><button type="button" id="on">Later</button></div>
+    <div id="grid"></div>
+    <p class="key">The bluer the day, the more you did. Tap a day to change it.</p>
+    <h2>Your chains</h2>
+    <ul id="chains"></ul>
+    <p class="key">One missed day keeps the chain; two in a row break it. Doing a little counts and saves it.</p>
   </section>
 </main>
 
@@ -41,12 +43,19 @@
   <div id="ready"></div>
 </dialog>
 
+<dialog id="times" aria-labelledby="timesTitle">
+  <h2 id="timesTitle">At what time?</h2>
+  <p>Set your own time for each. Leave it empty if any time is fine.</p>
+  <ul id="clock"></ul>
+  <button type="button" class="btn sun" id="timesDone">Done</button>
+</dialog>
+
 <dialog id="edit" aria-labelledby="editTitle">
   <form id="form">
     <h2 id="editTitle"></h2>
     <label for="name">Habit</label><input id="name" required maxlength="40" autocomplete="off">
     <div class="two"><div><label for="amount">How much</label><input id="amount" type="number" inputmode="numeric" min="1" max="1000" step="1" required></div><div><label for="unit">Counted in</label><select id="unit"></select></div></div>
-    <label for="slot">When</label><select id="slot"></select>
+    <div class="two"><div><label for="slot">When</label><select id="slot"></select></div><div id="atbox"><label for="at">My time</label><input id="at" type="time"></div></div>
     <fieldset id="days"><legend>Days</legend></fieldset>
     <p id="wrong" role="alert"></p>
     <div class="ends"><button type="submit" class="btn">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="remove">Remove habit</button></div>

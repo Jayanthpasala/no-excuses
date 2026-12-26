@@ -24,7 +24,7 @@
 .tip { padding: .5rem var(--edge) .8rem; color: var(--quiet); }
 .band { position: relative; background: var(--c, var(--paper)); color: var(--on, var(--quiet)); overflow: hidden; border-top: 1px solid rgb(255 255 255 / .25); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .band.rest { border-top-color: var(--rule); }
-.band > button { display: grid; grid-template-columns: 4rem 1fr 5rem; align-items: center; width: 100%; height: 4.7rem; padding: 0 var(--edge); text-align: left; overflow: hidden; touch-action: pan-y; }
+.band > button { display: grid; grid-template-columns: 4.6rem 1fr 5rem; align-items: center; width: 100%; height: 4.7rem; padding: 0 var(--edge); text-align: left; overflow: hidden; touch-action: pan-y; }
 .band.rest > button { height: 3.6rem; } .band .d { font-weight: 600; } .band .big { font-size: 2.1rem; } .band.rest .big { font-size: 1.7rem; }
 .band .bd { align-self: start; margin: -.9rem 0 -9rem; } .band.legs .bd { margin-top: -5.3rem; }
 .band.is .d { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 4px; text-underline-offset: .3em; }
@@ -33,6 +33,21 @@
 .kinds { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; } .kinds button { min-height: 2.75rem; padding: 0 .75rem; font-weight: 600; box-shadow: inset 0 0 0 1.5px currentColor; } .kinds [aria-pressed="true"] { background: var(--on, var(--ink)); color: var(--c, #fff); }
 .pickd { background: var(--paper); color: var(--ink); padding: .2rem .8rem; } .pickd .ex { min-height: 4.9rem; grid-template-columns: 3.9rem 1fr auto; gap: .6rem; } .pickd .ex div:last-child { display: grid; justify-items: end; } .pickd .link { min-height: 2.4rem; }
 .inside > .btn { width: 100%; margin-top: .8rem; }
+/* ---- the first set-up: the person's own days and times ---- */
+[hidden] { display: none !important; }
+.setup { padding: 1.3rem var(--edge) 2rem; max-width: 44rem; } .setup h1 { font-size: 3.3rem; } .setup header p { margin: .7rem 0 1.1rem; font-size: 1.2rem; line-height: 1.3; } .setup h2 { margin: 2.2rem 0 .8rem; } .setup h2 + p, .setup .picks + p { margin-top: 1rem; }
+.when { margin: 0 calc(-1 * var(--edge)); border-bottom: 1px solid var(--rule); }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; border-top: 1px solid var(--rule); padding: 0 var(--edge); color: var(--quiet); }
+.row [data-day] { min-height: 3.5rem; text-align: left; font-size: 1.7rem; font-weight: 700; font-stretch: 80%; letter-spacing: -.01em; }
+.row.on { background: var(--pen); color: #fff; border-top-color: rgb(255 255 255 / .3); }
+.row input, .row select, .at input { min-height: 2.9rem; padding: 0 .6rem; border: 0; border-radius: .25rem; background: #fff; color: var(--ink); font: inherit; font-weight: 650; }
+.row input, .at input { min-width: 8.4rem; }
+.row select { grid-column: 1 / -1; margin-bottom: .8rem; width: 100%; appearance: auto; }
+.row :focus-visible, .band :focus-visible { outline-color: var(--sun); }
+.picks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; } .picks button { min-height: 3.6rem; padding: .6rem .7rem; text-align: left; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); align-self: stretch; } .picks b { color: inherit; display: block; font-size: 1.2rem; font-weight: 700; line-height: 1.1; } .picks small { display: block; margin-top: .25rem; font-size: .9375rem; line-height: 1.2; color: var(--quiet); }
+.picks [aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; } .picks [aria-pressed="true"] small { color: #d5dfe6; }
+#lacks { min-height: 1.6rem; margin: 1.4rem 0 .4rem; color: var(--red); font-weight: 650; } #make { width: 100%; }
+.band .d small { display: block; font-size: .8125rem; font-weight: 700; white-space: nowrap; } .at { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .2rem 0 1rem; font-size: 1.2rem; font-weight: 650; }
 /* ---- choosing another exercise ---- */
 .sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 38rem; max-height: 86dvh; background: var(--paper); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; } .sheet::backdrop { background: rgb(21 32 43 / .6); }
 .sheet header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem .8rem; background: var(--paper); border-bottom: 1px solid var(--rule); }
