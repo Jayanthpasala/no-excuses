@@ -149,8 +149,9 @@ export function createChecker(id) {
   if (!r) throw new Error(`No form rules for ${id}`);
   const dir = r.open ? 1 : -1, goal = r.open ?? r.bend;
   const total = { good: 0, short: 0, faults: {} };
-  let frames = [], limbs, smooth, flat, last = 0, lost = 0, wrongSince = 0, blindSince = 0, turnSince = 0, since = {}, start = null, lastRep = null, held = 0, top = 0, ground = 0, turnAvg = null, headOn = false;
-  const reset = () => { limbs = [swing(dir), swing(dir)]; top = ground = 0; turnAvg = null; frames = []; smooth = flat = null; start = null; since = {}; };
+  let frames = [], limbs, smooth, flat, last = 0, lost = 0, wrongSince = 0, blindSince = 0, turnSince = 0, since = {}, start = null, lastRep = null, held = 0, top = 0, ground = 0, heights = [], looseSince = 0, settledAt = 0, turnAvg = null, headOn = false;
+  const letGo = () => { top = ground = looseSince = settledAt = 0; heights = []; };
+  const reset = () => { limbs = [swing(dir), swing(dir)]; letGo(); turnAvg = null; frames = []; smooth = flat = null; start = null; since = {}; };
   reset();
 
   // world, picture: the tracker's two lists. shape: picture width / height. status: ok, nobody, hidden, turn or place.
@@ -175,7 +176,7 @@ export function createChecker(id) {
     });
     const out = (status, more) => ({ status, body, total, ...more });
 
-    if (HEAD_ON.has(id)) readHeadOn(body, dt);
+    if (HEAD_ON.has(id)) readHeadOn(body, dt, now);
     const between = headOn && !body.headOn; // getting up or down: the elbows say nothing here
 
     const sides = [0, 1].filter((s) => body.seen[r.joint + s] >= 0.5);
@@ -192,7 +193,7 @@ export function createChecker(id) {
         limbs = [swing(dir), swing(dir)];
         frames = [];
         start = null;
-        top = ground = 0;
+        letGo();
         // leaning far forward in a standing exercise is a fault, not a wrong start
         const key = r.place === 'up' && r.checks.includes('chest') && body.legsSeen && Math.min(body.angles.knee0, body.angles.knee1) < 140 ? 'chest' : r.place;
         return out('place', { key, tell: FIX[key] });
@@ -229,13 +230,13 @@ export function createChecker(id) {
     return out('ok', { angle, goal, deep, enough: (angle - goal) * dir >= -SLACK, event, key: bad ?? '', tell: FIX[bad] ?? '', good: !bad });
   }
 
-  // Head towards the camera: the height of the shoulders over the hands, against the highest they have been, as the elbow angle that gives it. The first few centimetres are only settling (1.07).
-  function readHeadOn(body, dt) {
+  // Head towards the camera: the height of the shoulders over the hands, against the highest of the last 7 seconds, as the elbow angle that gives it. The first few centimetres are only settling (1.07).
+  function readHeadOn(body, dt, now) {
     if (body.tilt < 35 || body.front[1] < 0.5) return;
     turnAvg = turnAvg === null ? body.turn : turnAvg + (body.turn - turnAvg) * (1 - Math.exp(-dt / 500));
     const was = headOn;
     headOn = turnAvg < (was ? 60 : 52);
-    if (was !== headOn) { limbs = [swing(dir), swing(dir)]; top = ground = 0; }
+    if (was !== headOn) { limbs = [swing(dir), swing(dir)]; letGo(); }
     if (!headOn) return;
     const hands = [0, 1].filter((s) => (flat[15 + s].visibility ?? 1) >= 0.5).map((s) => flat[15 + s].y);
     if (hands.length) {
@@ -244,9 +245,19 @@ export function createChecker(id) {
     }
     if (!ground) return;
     const high = Math.max(0.02, ground - (flat[11].y + flat[12].y) / 2);
-    top = Math.max(high, top * Math.exp(-dt / 200000)); // slowly forgotten, in case the person moves back
+    // Both hands on the floor. Only then is the height learned: on the way down to the floor the shoulders are much higher.
+    body.planted = [15, 16].every((i) => (flat[i].visibility ?? 1) >= 0.4 && flat[i].y < 1.02 && Math.abs(flat[i].y - ground) < (top || high) * 0.2);
+    if (body.planted) {
+      looseSince = 0;
+      heights.push([now, high]);
+      settledAt ||= now;
+      while (now - heights[0][0] > 7000) heights.shift();
+      const highest = Math.max(...heights.map((h) => h[1]));
+      top = limbs[0].moving ? Math.max(top, highest) : highest; // never lowered in the middle of a push-up
+    } else if (now - (looseSince ||= now) > 1500) letGo();
+    if (!top || now - settledAt < 1000) return; // still getting into place
     body.headOn = true;
-    body.planted = [15, 16].every((i) => (flat[i].visibility ?? 1) >= 0.4 && flat[i].y < 1.02 && Math.abs(flat[i].y - ground) < top * 0.2); // both hands on the floor
+    Object.assign(body, { high, top });
     body.angles.elbow0 = body.angles.elbow1 = (2 * Math.asin(Math.min(0.966, (high / top) * 1.07)) * 180) / Math.PI;
     body.seen.elbow0 = body.seen.elbow1 = 1;
   }
@@ -267,6 +278,7 @@ export function createChecker(id) {
     const part = frames.filter((f) => f.t >= rep.from);
     if (part.length < 4 || (PLANTED.has(id) && feetMoved(part))) return null;
     if (headOn && part.filter((f) => f.planted).length < part.length * 0.5) return null; // the hands were moving, not the body
+    if (headOn && part.at(-1).high - Math.min(...part.map((f) => f.high ?? 9)) < 0.1 * Math.max(...part.map((f) => f.top ?? 0))) return null; // stayed low, and never came up
     const far = Math.round(rep.far), full = (rep.far - goal) * dir >= -SLACK, notes = [], keys = []; // keys: the same faults, for the voice
     const begin = part[0];
     const seen = {};
