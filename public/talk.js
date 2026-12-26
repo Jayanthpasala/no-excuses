@@ -1,57 +1,70 @@
-// Speak: say it, the coach understands, answers out loud, and writes it down for you.
-import { by, everything } from '/all.js';
-import { esc, lang, LANGS, langName, MIC, post, tick } from '/bits.js';
+// Speak: one coach for everything. Say it, and it is written down, changed or opened for you.
+import { aboutText, act, dayLines, keepRows, takeOffer, todays, undo } from '/agent.js';
+import { by, everything, keepFresh, moves } from '/all.js';
+import { esc, lang, LANGS, langName, MIC, post, tally, tick } from '/bits.js';
 import { showDrawing } from '/drawing.js';
-import { addHabit, amountText, change, dayKey, goalOf, habitsOn, SLOTS, strokeOf, strokes, words } from '/habits.js';
-import { addExcuse, addMeal, dropMeal, excuses, food } from '/keep.js';
-import { nowText } from '/next.js';
+import { timeText } from '/habits.js';
 import { dropListening, hush, listen, play, stopListening, wake } from '/sound.js';
 
-const $ = (id) => document.getElementById(id), arguing = location.hash === '#excuse';
-const SAY = arguing ? ['I am too tired today.', 'I have no time.', 'Guests are at home.'] : ['I drank four glasses of water and walked for half an hour.', 'I ate two idlis with sambar.', 'I am too tired today.', 'What should I do now?'];
-let undoing, kept, offer = '', turns = [], busy = false, open = false, player, turn = 0;
+const $ = (id) => document.getElementById(id), skipping = location.hash === '#excuse', about = { '#food': ['What did you eat?', 'Say it like you would tell a friend: two idlis, a bowl of sambar.', 'squat'], '#habits': ['What did you do?', 'Four glasses of water, a walk, ten pages. Say it all in one go.', 'march'] }[location.hash];
+const ASK = ['What should I do now?', 'What should I eat next?', 'How was my week?'], EXCUSES = ['I am too tired today.', 'I have no time.', 'Guests are at home.'];
+let turns = [], push = { offered: [], round: 0, count: 0 }, busy = false, open = false, player, turn = 0, fresh = -1;
 
 for (const [k, l] of LANGS) $('lang').add(new Option(l, k));
 $('lang').value = lang();
-$('lang').onchange = () => { localStorage.setItem('lang', $('lang').value); if (!turns.length) hello(); };
+$('lang').onchange = () => { localStorage.setItem('lang', $('lang').value); hint(); };
 
-const say = (html) => { $('you').innerHTML = html; };
+// ---- The voice band: pen strokes that move with the voice ----
+const MARKS = 13, bands = [...document.querySelectorAll('.marks')];
+for (const b of bands) b.innerHTML = Array.from({ length: MARKS }, (_, i) => `<i style="--i:${i};--t:${[-5, 3, -2, 6, -4, 2, 5][i % 7]}deg"></i>`).join('');
+let heights = Array(MARKS).fill(0);
+function level(n) {
+  heights = [n, ...heights.slice(0, -1)];
+  bands.forEach((b, side) => [...b.children].forEach((m, i) => m.style.setProperty('--h', heights[side ? i : MARKS - 1 - i].toFixed(2))));
+}
+function mood(name) { $('mouth').dataset.mood = name; if (name !== 'hear') { heights.fill(0); level(0); } }
+function mic(label) { $('mic').innerHTML = MIC; $('mic').setAttribute('aria-label', label); $('mic').disabled = busy; }
+const hint = (words) => { $('hint').textContent = words ?? (lang() === 'en-IN' ? 'Tap and talk' : `Tap and talk in ${langName()} or English`); };
+function idle(words) { mood('rest'); mic('Tap and talk'); hint(words); }
+
+// ---- What the coach says ----
+const LOST = { did: 'what you did', food: 'the food', numbers: 'the sleep or health number', moves: 'the exercise', habits: 'the change to your habits', week: 'the change to your week', open: 'the page you want' };
 async function figure(id) {
-  const mine = ++turn;
+  const mine = ++turn, box = $('says').querySelector('.fig');
   player?.destroy(); player = null;
-  const box = $('back').querySelector('.fig');
   if (!box) return;
   const p = await showDrawing(box, `woman_${id}_a`, by[id]?.loops, () => mine === turn).catch(() => null);
   if (mine === turn) player = p; else p?.destroy();
 }
-function mic(text = 'Tap and talk', loud = true) { $('mic').innerHTML = `${MIC}<span>${text}</span>`; $('mic').classList.toggle('quietly', !loud); $('mic').disabled = busy; }
-
+function says({ heard, heardEnglish, words, english, code = 'en', extra = '', acts = '', move, look = '' }) {
+  $('says').className = `says ${look} ${words.length > 110 ? 'long' : ''}`;
+  if (heardEnglish === heard) heardEnglish = '';
+  $('says').innerHTML = `${heard ? `<p class="heard" lang="${code}">${esc(heard)}${heardEnglish ? `<small lang="en">${esc(heardEnglish)}</small>` : ''}</p>` : ''}<p class="big" lang="${code}">${esc(words)}</p>${english ? `<p class="en">${esc(english)}</p>` : ''}${extra}${acts ? `<div class="acts">${acts}</div>` : ''}${move ? '<div class="fig" aria-hidden="true"></div>' : ''}`;
+  figure(move);
+}
 function hello() {
-  say(`<p class="big">${arguing ? 'Go on. What is it this time?' : 'Tell me about your day.'}</p><p>${lang() === 'en-IN' ? 'Speak normally' : `Speak ${esc(langName())}, or mix in English`}. For example:</p><ul>${SAY.map((s) => `<li><button type="button" data-try>${s}</button></li>`).join('')}</ul>`);
-  $('back').innerHTML = `<p class="big">${arguing ? 'I have heard them all.' : 'What you did, what you ate, or why you cannot exercise.'}</p><div class="fig" aria-hidden="true"></div>`;
-  $('do').innerHTML = '';
-  figure(arguing ? 'squat' : 'march');
-  mic();
+  if (skipping) says({ words: 'Go on. What is it this time?', acts: EXCUSES.map((s) => `<button type="button" class="btn open" data-say="${s}">${s}</button>`).join(''), move: 'squat', look: 'first' });
+  else { const [words, more, move] = about ?? ['Tell me. I do the rest.', 'Food, habits, sleep, exercise, changes to your week. Say it all in one go.', 'march']; says({ words, extra: `<p class="en">${more}</p>`, move, look: 'first' }); }
+  idle();
 }
 
 // ---- One turn ----
-async function record() {
+async function record(words) {
   if (busy) return;
   if (open) return stopListening();
+  wake();
   try {
     open = true;
-    const heard = listen({ level: (n) => $('mic').style.setProperty('--loud', n) });
-    mic('Listening. Tap when done');
-    say('<p class="big wait">Listening…</p>');
+    const heard = listen({ level });
+    mood('hear');
+    mic('Stop and send');
+    hint(words ? `Say it your way: ${words}` : 'Listening. Tap when you are done');
     const wav = await heard;
     open = false;
-    $('mic').style.setProperty('--loud', 0);
-    if (wav) await send({ audio: wav });
+    if (wav) await send({ audio: wav }); else idle();
   } catch (error) {
     open = false;
-    $('mic').style.setProperty('--loud', 0);
-    mic();
-    say(`<p class="big">${error.name === 'NotAllowedError' ? 'I need your microphone. Allow it in the browser, or type below.' : error.name === 'NotFoundError' ? 'No microphone found. Type below instead.' : !navigator.mediaDevices ? 'This link cannot use the microphone. Type below instead.' : 'I could not hear that. Try again, or type below.'}</p>`);
+    idle(error.name === 'NotAllowedError' ? 'I need your microphone. Allow it in the browser, or type instead.' : error.name === 'NotFoundError' ? 'No microphone found. Type instead.' : !navigator.mediaDevices ? 'This link cannot use the microphone. Type instead.' : 'I could not hear that. Try again, or type instead.');
     console.error(error);
   }
 }
@@ -59,85 +72,69 @@ async function record() {
 async function send({ audio, text }) {
   busy = true;
   hush();
-  const all = everything(), today = all.today, form = new FormData();
-  say(text ? `<p class="big">${esc(text)}</p>` : '<p class="big wait">One moment…</p>');
-  mic('Thinking…');
+  const all = everything(), form = new FormData();
+  mood('think');
+  mic('One moment');
+  hint('One moment…');
   form.append('lang', lang());
   if (text) form.append('text', text); else form.append('audio', audio, 'speech.wav');
-  form.append('about', JSON.stringify({ habits: habitsOn(all.book, today).map((h) => ({ id: h.id, name: h.name, unit: h.unit, goal: h.amount })), excuses: all.excuses.list.slice(-5).map(({ day, said }) => ({ day, said })), turns: turns.slice(-4), now: nowText(all) }));
+  form.append('about', JSON.stringify(aboutText(all, turns.slice(-6), push)));
   try {
     const a = await post('/api/talk', form);
     busy = false;
-    show(a, today);
-    play(a.audio).catch(console.error);
+    show(a, all);
   } catch (error) {
     busy = false;
-    mic('Try again');
-    say(`<p class="big">${esc(error.message)}</p>`);
-    $('back').innerHTML = '<p class="big">Nothing was written down.</p>';
-    $('do').innerHTML = '';
-    if (text) $('typed').value = text;
+    idle(error.message);
+    if (text) { typing(true); $('typed').value = text; }
   }
 }
 
-function show(a, today) {
-  const code = lang().slice(0, 2), english = (t) => (t ? `<p class="en">${esc(t)}</p>` : '');
-  say(`<p class="big" lang="${code}">${esc(a.heard)}</p>${english(a.heardEnglish)}`);
-  const list = [], act = [];
-  let undo;
-  if (a.kind === 'did') {
-    const rows = change((b) => a.done.map(({ id, amount }) => {
-      const h = b.habits.find((x) => x.id === id);
-      if (!h) return null;
-      const each = strokeOf(h.amount), was = strokes(b, h, today), now = Math.min(goalOf(h), was + Math.max(1, Math.round(amount / each)));
-      (b.log[today] ??= {})[id] = [now, goalOf(h)];
-      return { h, was, now, each };
-    }).filter(Boolean));
-    for (const { h, now, each } of rows) list.push(`<li><span>${esc(h.name)} <small>${goalOf(h) === 1 && h.unit === 'time' ? '' : `${now * each} of ${words(h.amount, h.unit)}`}</small></span>${tick('Written down')}</li>`);
-    if (rows.length) undo = () => change((b) => { for (const { h, was } of rows) if (was) b.log[today][h.id] = [was, goalOf(h)]; else delete b.log[today][h.id]; });
-  }
-  if (a.kind === 'food' && a.items.length) {
-    const id = food.change((b) => addMeal(b, today, a.items, new Date().getHours()));
-    for (const f of a.items) list.push(`<li><span>${esc(f.name)} <small>${+f.count.toFixed(1)} ${esc(f.unit)}</small></span><small>${f.protein} g protein</small></li>`);
-    undo = () => food.change((b) => dropMeal(b, today, id));
-    act.push('<a class="btn" href="/food.html">See my plate</a>');
-  }
-  if (a.kind === 'new') {
-    const { name, amount, unit, slot, days } = a.habit;
-    list.push(`<li><span>${esc(name)} <small>${amountText({ amount, unit })}${slot === 'any' ? '' : `, ${SLOTS.find(([k]) => k === slot)[1].toLowerCase()}`}</small></span></li>`);
-    act.push('<button type="button" class="btn sun" data-act="keep">Yes, add it</button><button type="button" class="btn open" data-act="no">No</button>');
-    kept = { name, amount, unit, slot, days: days.length ? days : undefined };
-  }
-  if (a.kind === 'excuse') {
-    excuses.change((b) => addExcuse(b, today, a.reason, a.heard.slice(0, 120)));
-    offer = `<a class="btn sun" href="/live.html#${a.move}:${a.count}">Fine, ${a.count} ${esc(a.moveName)}</a>`;
-  } else if (a.kind !== 'other') offer = '';
-  if (offer) act.push(offer);
-  if (a.kind === 'danger') act.push('<a class="btn sun" href="tel:112">Call 112</a>');
-  if (undo) act.push('<button type="button" class="btn open" data-act="undo">That is wrong, undo</button>');
-  undoing = undo;
-  $('back').innerHTML = `<p class="big ${code === 'en' ? '' : 'in'}" lang="${code}">${esc(a.reply)}</p>${english(a.replyEnglish)}${list.length ? `<ul class="got">${list.join('')}</ul>` : ''}${a.kind === 'excuse' ? '<div class="fig" aria-hidden="true"></div>' : ''}`;
-  $('do').innerHTML = act.join('');
-  figure(a.move);
-  mic(a.kind === 'excuse' ? 'Argue' : 'Say more', !act.some((x) => x.includes('btn sun')));
-  // an argument goes on; anything else starts fresh
-  turns = a.kind === 'excuse' || a.kind === 'other' ? [...turns, { who: 'person', said: a.heard }, { who: 'coach', said: a.reply }].slice(-4) : [];
+function show(a, all) {
+  const found = a.found ?? {}, { today } = all, code = lang().slice(0, 2), now = new Date(), e = found.excuse, acts = [];
+  const wrong = found.undo ? undo(today).filter((w) => found.did || found.food ? !w.startsWith('There is nothing') : true) : [];
+  const { rows, failed } = act(found, { today, hour: now.getHours(), moves, heard: a.heard });
+  keepRows(rows, { today, at: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, heard: a.heardEnglish || a.heard });
+  fresh = rows.length ? todays(today).length - 1 : -1;
+  if (e) push = { offered: [...push.offered, e.move], round: push.round + 1, count: e.count };
+  else if (Object.keys(found).length || a.kind !== 'fine') push = { ...push, round: 0 };
+  if (e) acts.push(`<a class="btn" href="/live.html#${e.move}:${e.count}">Fine, ${e.count} ${esc(e.moveName)}</a><button type="button" class="btn open" data-say="Not that one. Give me something else.">Something else</button>`);
+  if (found.open) acts.push(`<a class="btn" href="${esc(found.open.href)}">${esc(found.open.name)}</a>`);
+  if (a.kind === 'danger') acts.push('<a class="btn" href="tel:112">Call 112</a>');
+  const no = [...wrong, ...failed, ...(found.lost ?? []).map((k) => `${LOST[k]}. Say that part once more.`)];
+  says({ heard: a.heard, heardEnglish: a.heardEnglish, words: a.reply, english: a.replyEnglish, code, acts: acts.join(''), move: e?.move, look: e ? 'push' : '',
+    extra: `${e && push.round > 1 ? `<p class="score">${tally(push.round, push.round, true)}<span>${push.round} excuses in a row</span></p>` : ''}${no.length ? `<p class="no">Not written: ${esc(no.join(' '))}</p>` : ''}` });
+  turns = [...turns, { who: 'person', said: a.heard }, { who: 'coach', said: a.reply }].slice(-6);
+  desk();
+  scrollTo({ top: 0 });
+  idle(e ? 'Tap and talk back' : undefined);
+  if (a.audio) { mood('say'); play(a.audio, () => { if ($('mouth').dataset.mood === 'say') mood('rest'); }).catch(() => mood('rest')); }
 }
-$('do').onclick = (e) => {
-  const act = e.target.closest('[data-act]')?.dataset.act;
-  if (!act) return;
-  if (act === 'undo') { undoing?.(); undoing = null; $('back').querySelector('.got')?.remove(); }
-  if (act === 'keep') change((b) => addHabit(b, kept, dayKey()));
-  hush();
-  $('do').innerHTML = act === 'keep' ? '<a class="btn" href="/today.html">See my habits</a>' : '';
-  $('back').querySelector('.en')?.remove();
-  Object.assign($('back').querySelector('.big'), { textContent: { undo: 'Taken back. Say it again, a little differently.', keep: 'Added. It starts today.', no: 'Fine. Say it again, a little differently.' }[act], className: 'big', lang: 'en' });
-  mic(act === 'keep' ? 'Say more' : 'Say it again');
-};
 
-$('mic').onclick = () => { wake(); record(); };
-$('you').onclick = (e) => { const b = e.target.closest('[data-try]'); if (b && !busy) { wake(); send({ text: b.textContent }); } };
+// ---- The desk: today's list, the day so far, and things to ask ----
+function desk() {
+  const all = everything(), list = todays(all.today), many = list.flatMap((e) => e.rows).filter((r) => !r.gone && r.back).length;
+  $('many').textContent = many ? `${many} ${many === 1 ? 'thing' : 'things'}` : '';
+  $('diary').innerHTML = list.length ? `<ol>${list.map((e, i) => `<li class="${i === fresh ? 'fresh2' : ''}"><p class="said"><time>${timeText(e.at)}</time><q>${esc(e.heard)}</q></p><ul>${e.rows.map((r, j) => `<li class="${r.gone ? 'gone' : ''} ${esc(r.area)}">${r.offer ? '<i></i>' : r.area === 'excuse' ? tally(1, 1, true) : tick(r.gone ? 'Taken back' : 'Written down')}<span><b>${r.href && !r.gone ? `<a href="${esc(r.href)}">${esc(r.text)}</a>` : esc(r.text)}</b>${r.note ? `<small>${esc(r.gone ? 'taken back' : r.note)}</small>` : ''}</span>${r.gone ? '' : r.offer ? `<button type="button" class="link" data-offer="${i} ${j}">Make it a habit</button>` : `<button type="button" class="link" data-undo="${i} ${j}" aria-label="Undo ${esc(r.text)}">Undo</button>`}</li>`).join('')}</ul></li>`).reverse().join('')}</ol>` : '<p class="blank">Still a blank page. Say one thing, and it is written here with an undo next to it.</p>';
+  $('lines').innerHTML = dayLines(all).map((l) => `<li class="${l.done ? 'done' : ''}"><a href="${l.href}"><b>${l.area}</b>${l.value ? `<span>${esc(l.value)}</span>` : ''}</a>${l.done && l.area !== 'My week' ? tick('Noted') : `<button type="button" data-hint="${esc(l.say)}"><q>${esc(l.say)}</q>${MIC}</button>`}</li>`).join('');
+  $('ask').innerHTML = [...ASK, EXCUSES[new Date().getDate() % 3]].map((s) => `<li><button type="button" data-say="${s}">${s}</button></li>`).join('');
+}
+
+function typing(on) { $('form').hidden = !on; $('type').setAttribute('aria-expanded', String(on)); $('type').textContent = on ? 'Close the keyboard' : 'Type instead'; if (on) $('typed').focus(); }
+$('mic').onclick = () => record();
+$('type').onclick = () => typing($('form').hidden);
 $('form').onsubmit = (e) => { e.preventDefault(); const text = $('typed').value.trim(); if (!text || busy) return; wake(); if (open) dropListening(); $('typed').value = ''; $('typed').blur(); send({ text }); };
-$('shut').onclick = (e) => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); dropListening(); if (open) hello(); } });
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.nav .speak')) { e.preventDefault(); scrollTo({ top: 0 }); return record(); }
+  const b = e.target.closest('[data-say], [data-hint], [data-undo], [data-offer]');
+  if (!b || busy) return;
+  const { say, hint: words, undo: row, offer } = b.dataset, today = everything().today;
+  if (say) { wake(); if (open) dropListening(); send({ text: say }); }
+  if (words) { scrollTo({ top: 0 }); if (!open) record(words); } // the person says their own amount; nothing is written from the example
+  if (row) { const wrong = undo(today, ...row.split(' ').map(Number)); fresh = -1; desk(); if (wrong.length) hint(wrong[0]); }
+  if (offer) { takeOffer(today, ...offer.split(' ').map(Number)); desk(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); dropListening(); mood('rest'); } });
 hello();
+desk();
+keepFresh(desk);

@@ -3,26 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<script src="/gate.js"></script>
 <title>Speak: No Excuses</title>
-<meta name="theme-color" content="#edf1f2">
+<meta name="theme-color" content="#ffb300">
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/app.webmanifest">
 <link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
 <link rel="stylesheet" href="/app.css">
-<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/talk.css">
 </head>
-<body class="full">
-<main class="talk" id="main">
-  <div class="top"><a class="link" href="/" id="shut">Close</a><label class="pickl"><span class="hide">Language</span><select id="lang"></select></label></div>
-  <section class="you" aria-live="polite" id="you"></section>
-  <section class="back" aria-live="polite" id="back"></section>
-  <section class="answers" id="answers">
-    <div id="do"></div>
-    <button type="button" class="btn sun mic" id="mic"></button>
-    <form id="form"><input id="typed" maxlength="300" autocomplete="off" aria-label="Type what you did" placeholder="Or type it here"><button class="btn open">Send</button></form>
-  </section>
+<body>
+<nav class="nav" aria-label="App"></nav>
+<main class="speak" id="main">
+  <div class="live">
+    <section class="says" id="says" aria-live="polite"></section>
+    <section class="mouth" id="mouth">
+      <div class="voice"><span class="marks" aria-hidden="true"></span><button type="button" id="mic"></button><span class="marks" aria-hidden="true"></span></div>
+      <p id="hint" role="status"></p>
+      <div class="under"><button type="button" class="link" id="type" aria-expanded="false" aria-controls="form">Type instead</button><label><span class="hide">I speak</span><select id="lang"></select></label></div>
+      <form id="form" hidden><input id="typed" maxlength="300" autocomplete="off" aria-label="Type it here" placeholder="Two idlis and a glass of milk"><button class="btn sun">Send</button></form>
+    </section>
+  </div>
+  <div class="desk">
+    <section class="wrote"><div class="head"><h2>Written down today</h2><span id="many"></span></div><div id="diary"></div></section>
+    <section class="sofar"><h2>Your day so far</h2><ul id="lines"></ul></section>
+    <section class="more"><h2>Or ask</h2><ul id="ask"></ul></section>
+  </div>
 </main>
+<script type="module" src="/shell.js"></script>
 <script type="module" src="/talk.js"></script>
 </body>
 </html>

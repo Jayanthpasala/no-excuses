@@ -5,15 +5,19 @@ export const LANGUAGES = {
   'gu-IN': 'Gujarati', 'bn-IN': 'Bengali', 'pa-IN': 'Punjabi', 'od-IN': 'Odia', 'en-IN': 'English',
 };
 const PER_VISITOR = 40;          // calls in each window, so a public link cannot drain the credits
+const FOR_ALL = 600;             // calls in each window for all visitors of one server together
 const WINDOW_MS = 10 * 60_000;
 const visits = new Map();
+let everyone = [];
 
 function overLimit(ip, cost) {
   const now = Date.now(), recent = (visits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length + cost > PER_VISITOR) return true;
-  for (let i = 0; i < cost; i++) recent.push(now);
-  if (visits.size > 5000) visits.clear();
+  everyone = everyone.filter((t) => now - t < WINDOW_MS);
+  if (recent.length + cost > PER_VISITOR || everyone.length + cost > FOR_ALL) return true;
+  for (let i = 0; i < cost; i++) { recent.push(now); everyone.push(now); }
+  visits.delete(ip);
   visits.set(ip, recent);
+  if (visits.size > 5000) visits.delete(visits.keys().next().value); // only the visitor seen longest ago is forgotten
   return false;
 }
 
@@ -30,7 +34,7 @@ export function guard(request, maxBytes, cost = 1) {
   if (overLimit(ip, cost)) return fail(429, 'That is a lot for now. Take a break and try again in 10 minutes.');
 }
 
-export async function sarvam(path, body, { wait = 15_000 } = {}) {
+export async function sarvam(path, body, { wait = 15_000 } = {}, again = 3) {
   const isForm = body instanceof FormData;
   const res = await fetch(API + path, {
     method: body ? 'POST' : 'GET',
@@ -38,8 +42,12 @@ export async function sarvam(path, body, { wait = 15_000 } = {}) {
     headers: { 'api-subscription-key': process.env.SARVAM_API_KEY, ...(body && !isForm ? { 'content-type': 'application/json' } : {}) },
     body: !body || isForm ? body : JSON.stringify(body),
   });
+  if (res.status === 429 && again) { // Sarvam is busy: a breath, longer each time
+    await new Promise((done) => setTimeout(done, 600 * 2 ** (3 - again) + Math.random() * 600));
+    return sarvam(path, body, { wait }, again - 1);
+  }
   if (!res.ok) {
-    console.error('sarvam', path, res.status, (await res.text()).slice(0, 300));
+    console.error('sarvam', path.replace(/job\/[^/]+/, 'job'), res.status, /"code"\s*:\s*"([\w-]{1,60})"/.exec(await res.text())?.[1] ?? ''); // never what the person said or sent
     throw new Error('sarvam failed');
   }
   return res.json();
@@ -49,7 +57,7 @@ export async function sarvam(path, body, { wait = 15_000 } = {}) {
 export const text = { type: 'string' }, number = { type: 'number' };
 export const pick = (list) => ({ type: 'string', enum: list });
 export const shape = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
-export const many = (items) => ({ type: 'array', items });
+export const many = (items, most = 12) => ({ type: 'array', items, maxItems: most });
 export const clamp = (n, low, high) => Math.min(high, Math.max(low, Number(n) || 0));
 
 // Now and then the model says everything and then runs on with blank lines instead of closing the answer. Only the end is added; an answer with a part missing is not used.
@@ -63,7 +71,7 @@ export function closed(answer, schema) {
   }
   throw new SyntaxError('unfinished answer');
 }
-export async function ask(system, content, schema, { model = 'sarvam-105b-conversations', temperature = 0.1, tokens = 900, wait } = {}) {
+export async function ask(system, content, schema, { model = 'sarvam-105b-conversations', temperature = 0.1, tokens = 900, wait, list } = {}) {
   const once = async (heat) => {
     const chat = await sarvam('/v2/chat/completions', {
       model, max_tokens: tokens, temperature: heat,
@@ -75,7 +83,11 @@ export async function ask(system, content, schema, { model = 'sarvam-105b-conver
   };
   // An unfinished answer is asked again, a little differently each time, because the same question tends to break in the same place.
   for (let go = 0; ; go++) {
-    try { return await once(temperature + go * 0.2); } catch (error) { if (go === 3 || !(error instanceof SyntaxError)) throw error; }
+    try {
+      const found = await once(temperature + go * 0.2);
+      if (list && !found[list]?.length && go < 2) continue; // it was surely said, so an empty list is worth asking again
+      return found;
+    } catch (error) { if (go === 3 || !(error instanceof SyntaxError)) throw error; }
   }
 }
 
