@@ -20,7 +20,7 @@ async function savePoints(req, res) {
   let size = 0;
   for await (const chunk of req) { if ((size += chunk.length) > 4e7) return res.writeHead(413).end(); chunks.push(chunk); }
   await mkdir('../recordings', { recursive: true });
-  await writeFile(`../recordings/${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}${PHONE ? '-phone' : ''}.json`, Buffer.concat(chunks));
+  await writeFile(`../recordings/${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}${PHONE ? '-phone' : ''}.json`, Buffer.concat(chunks));
   res.writeHead(204).end();
 }
 const small = {}; // big text files go over the Wi-Fi packed
@@ -33,6 +33,8 @@ async function sendFile(url, res, packed = false) {
     res.end(pack ? small[path].body : file);
   } catch { res.writeHead(404).end('Not found'); }
 }
+// A phone that closes the page in the middle of sending must not stop the app for everyone.
+const safely = (serve) => (req, res) => serve(req, res).catch((error) => { console.log('request stopped:', error.message); if (!res.headersSent) res.writeHead(500); res.end(); });
 const own = (req, scheme) => req.method === 'POST' && req.headers.origin === `${scheme}://${req.headers.host}`;
 
 for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
@@ -47,12 +49,12 @@ async function serve(url, req, res) {
 }
 
 if (!PHONE) {
-  createServer(async (req, res) => {
+  createServer(safely(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (req.method === 'POST' && SERVICES[url.pathname]) return serve(url, req, res);
     if (url.pathname === '/save-points' && own(req, 'http')) return savePoints(req, res);
     return sendFile(url, res);
-  }).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}${process.env.SARVAM_API_KEY ? '' : '\nNo Sarvam key found, so Speak, food photos, lab reports and the spoken week will not work. Put it in .env.'}`));
+  })).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}${process.env.SARVAM_API_KEY ? '' : '\nNo Sarvam key found, so Speak, food photos, lab reports and the spoken week will not work. Put it in .env.'}`));
 } else {
   // Phones open the camera only over https, so this makes its own certificate, kept outside this repo.
   const home = process.env.PHONE_HOST ?? Object.entries(networkInterfaces()).flatMap(([name, list]) => (/virtual|vethernet|wsl|vpn|tailscale|loopback/i.test(name) ? [] : list)).find((a) => a.family === 'IPv4' && !a.internal && /^(192\.168|10|172)\./.test(a.address))?.address;
@@ -66,7 +68,7 @@ if (!PHONE) {
   }
   // PHONE_CODE keeps the same link after a restart. The cookie is Lax, because a link tapped in another app does not send a Strict one.
   const code = /^[0-9a-f]{16}$/.test(process.env.PHONE_CODE ?? '') ? process.env.PHONE_CODE : randomBytes(8).toString('hex'), same = (a) => typeof a === 'string' && a.length === code.length && timingSafeEqual(Buffer.from(a), Buffer.from(code));
-  createSafeServer({ key: readFileSync(key), cert: readFileSync(cert) }, async (req, res) => {
+  createSafeServer({ key: readFileSync(key), cert: readFileSync(cert) }, safely(async (req, res) => {
     const url = new URL(req.url, `https://${home}`);
     if (same(url.searchParams.get('code') ?? '')) return res.writeHead(302, { location: url.pathname, 'set-cookie': `code=${code}; HttpOnly; Secure; SameSite=Lax; Path=/` }).end();
     if (!same(/(?:^|; )code=([0-9a-f]+)/.exec(req.headers.cookie ?? '')?.[1])) return res.writeHead(403).end('Open the full link again.');
@@ -74,5 +76,5 @@ if (!PHONE) {
     if (url.pathname === '/note' && own(req, 'https')) { let said = ''; for await (const part of req) if (said.length < 500) said += part; console.log(new Date().toLocaleTimeString('en-IN'), said.slice(0, 500).replace(/[^\x20-\x7e]/g, ' ')); return res.writeHead(204).end(); }
     if (own(req, 'https') && SERVICES[url.pathname]) return serve(url, req, res);
     return req.method === 'GET' ? sendFile(url, res, /gzip/.test(req.headers['accept-encoding'] ?? '')) : res.writeHead(404).end();
-  }).listen(3443, home, () => console.log(`https://${home}:3443/?code=${code}`));
+  })).listen(3443, home, () => console.log(`https://${home}:3443/?code=${code}`));
 }

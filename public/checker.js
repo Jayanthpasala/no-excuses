@@ -54,8 +54,12 @@ const PLANTED = new Set(('squat back_squat goblet_squat front_squat sumo_squat c
 const MOVED = 0.35; // of the leg's length. Measured on a real person: squats up to 0.19, walking about from 0.9.
 const FRONT = new Set(['lateral_raise', 'jumping_jack']);
 const EITHER = new Set(['squat', 'jump_squat', 'back_squat', 'front_squat', 'goblet_squat', 'sumo_squat', 'chair_squat', 'thruster', 'biceps_curl', 'hammer_curl', 'barbell_curl', 'overhead_triceps', 'db_shoulder_press', 'overhead_press', 'pull_up', 'band_assisted_pull_up', 'lat_pulldown', 'march', 'high_knees']);
+// Push-ups on the floor also work with the head towards the camera. Then the elbows hardly look bent (167° to 149° on a real person, 25 Dec),
+// but the shoulders clearly sink towards the hands, so that is measured. The line of the back cannot be seen from there.
+const HEAD_ON = new Set(['push_up', 'wide_push_up', 'decline_push_up', 'diamond_push_up', 'knee_push_up']);
+export const backNeedsSide = (id) => HEAD_ON.has(id);
 export const sayFix = (key) => FIX[key];
-export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) ? 'any' : 'side');
+export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) || HEAD_ON.has(id) ? 'any' : 'side');
 
 const FIX = {
   turn_side: 'Turn sideways to the camera.',
@@ -79,7 +83,7 @@ const FIX = {
 const PLACES = {
   any: () => true,
   up: (b) => b.tilt < 62,
-  down: (b) => b.tilt > 52 && b.front[1] > 0.3,
+  down: (b) => b.headOn || (b.tilt > 52 && b.front[1] > 0.3),
   back: (b) => b.tilt > 52 && b.front[1] < -0.3,
   side: (b) => b.tilt > 48,
 };
@@ -104,7 +108,7 @@ function faultsNow(checks, b, deep, from) {
     if (c === 'tall' && b.tilt > 48) out.push('tall');
     if (c === 'upright' && b.tilt > 38) out.push('upright');
     if (c === 'knees' && deep > 0.6 && b.facing && b.kneeGap < 0.7) out.push('knees');
-    if (c === 'line' && b.seen.hip0 + b.seen.hip1 > 0.6 && hip < 140) out.push(b.sag > 0 ? 'sag' : 'pike');
+    if (c === 'line' && !b.headOn && b.seen.hip0 + b.seen.hip1 > 0.6 && hip < 140) out.push(b.sag > 0 ? 'sag' : 'pike');
     if (c === 'hinge' && deep > 0.6 && Math.min(b.angles.knee0, b.angles.knee1) < 85) out.push('hinge');
     if (c === 'legs' && Math.min(b.angles.knee0, b.angles.knee1) < 120) out.push('legs');
     if (c === 'high' && Math.min(b.angles.shoulder0, b.angles.shoulder1) > 125) out.push('high');
@@ -145,8 +149,8 @@ export function createChecker(id) {
   if (!r) throw new Error(`No form rules for ${id}`);
   const dir = r.open ? 1 : -1, goal = r.open ?? r.bend;
   const total = { good: 0, short: 0, faults: {} };
-  let frames = [], limbs, smooth, flat, last = 0, lost = 0, wrongSince = 0, blindSince = 0, turnSince = 0, since = {}, start = null, lastRep = null, held = 0;
-  const reset = () => { limbs = [swing(dir), swing(dir)]; frames = []; smooth = flat = null; start = null; since = {}; };
+  let frames = [], limbs, smooth, flat, last = 0, lost = 0, wrongSince = 0, blindSince = 0, turnSince = 0, since = {}, start = null, lastRep = null, held = 0, top = 0, ground = 0, turnAvg = null, headOn = false;
+  const reset = () => { limbs = [swing(dir), swing(dir)]; top = ground = 0; turnAvg = null; frames = []; smooth = flat = null; start = null; since = {}; };
   reset();
 
   // world, picture: the tracker's two lists. shape: picture width / height. status: ok, nobody, hidden, turn or place.
@@ -154,9 +158,11 @@ export function createChecker(id) {
     const dt = last ? Math.min(now - last, 400) : 33;
     last = now;
     if (!world) {
-      if ((lost += dt) > 800) reset();
+      // low in a push-up the head hides the body for a moment: wait for the way up
+      if ((lost += dt) > (headOn && limbs[0].moving ? 3000 : 800)) reset();
       return { status: 'nobody', tell: 'I cannot see you.', total };
     }
+    if (lost > 300) smooth = flat = null; // start from what is seen now, not from before
     lost = 0;
     const k = 1 - Math.exp(-dt / 70);
     smooth = smooth ? smooth.map((p, i) => ({ x: p.x + (world[i].x - p.x) * k, y: p.y + (world[i].y - p.y) * k, z: p.z + (world[i].z - p.z) * k })) : world.map(({ x, y, z }) => ({ x, y, z }));
@@ -168,6 +174,9 @@ export function createChecker(id) {
       return { x: foot.x * shape, y: foot.y, seen: (foot.visibility ?? 1) >= 0.5, leg: Math.hypot((foot.x - hip.x) * shape, foot.y - hip.y) || 1e-6 };
     });
     const out = (status, more) => ({ status, body, total, ...more });
+
+    if (HEAD_ON.has(id)) readHeadOn(body, dt);
+    const between = headOn && !body.headOn; // getting up or down: the elbows say nothing here
 
     const sides = [0, 1].filter((s) => body.seen[r.joint + s] >= 0.5);
     if (!sides.length) {
@@ -183,11 +192,13 @@ export function createChecker(id) {
         limbs = [swing(dir), swing(dir)];
         frames = [];
         start = null;
+        top = ground = 0;
         // leaning far forward in a standing exercise is a fault, not a wrong start
         const key = r.place === 'up' && r.checks.includes('chest') && body.legsSeen && Math.min(body.angles.knee0, body.angles.knee1) < 140 ? 'chest' : r.place;
         return out('place', { key, tell: FIX[key] });
       }
     } else wrongSince = 0;
+    if (between) return out('ok', { deep: 0, key: '', tell: '', good: true });
     const want = viewFor(id), turned = want === 'any' || (want === 'side' ? body.turn > 52 : body.turn < 60);
     if (!turned && !limbs.some((l) => l.moving)) {
       turnSince ||= now;
@@ -218,6 +229,28 @@ export function createChecker(id) {
     return out('ok', { angle, goal, deep, enough: (angle - goal) * dir >= -SLACK, event, key: bad ?? '', tell: FIX[bad] ?? '', good: !bad });
   }
 
+  // Head towards the camera: the height of the shoulders over the hands, against the highest they have been, as the elbow angle that gives it. The first few centimetres are only settling (1.07).
+  function readHeadOn(body, dt) {
+    if (body.tilt < 35 || body.front[1] < 0.5) return;
+    turnAvg = turnAvg === null ? body.turn : turnAvg + (body.turn - turnAvg) * (1 - Math.exp(-dt / 500));
+    const was = headOn;
+    headOn = turnAvg < (was ? 60 : 52);
+    if (was !== headOn) { limbs = [swing(dir), swing(dir)]; top = ground = 0; }
+    if (!headOn) return;
+    const hands = [0, 1].filter((s) => (flat[15 + s].visibility ?? 1) >= 0.5).map((s) => flat[15 + s].y);
+    if (hands.length) {
+      const low = Math.max(...hands);
+      ground = ground ? ground + (low - ground) * (1 - Math.exp(-dt / (low > ground ? 300 : 4000))) : low; // a hand that is misread for a moment does not move the floor
+    }
+    if (!ground) return;
+    const high = Math.max(0.02, ground - (flat[11].y + flat[12].y) / 2);
+    top = Math.max(high, top * Math.exp(-dt / 200000)); // slowly forgotten, in case the person moves back
+    body.headOn = true;
+    body.planted = [15, 16].every((i) => (flat[i].visibility ?? 1) >= 0.4 && flat[i].y < 1.02 && Math.abs(flat[i].y - ground) < top * 0.2); // both hands on the floor
+    body.angles.elbow0 = body.angles.elbow1 = (2 * Math.asin(Math.min(0.966, (high / top) * 1.07)) * 180) / Math.PI;
+    body.seen.elbow0 = body.seen.elbow1 = 1;
+  }
+
   // A fault must stay for a moment, so one shaky look says nothing.
   function lasting(list, now) {
     for (const key in since) if (!list.includes(key)) delete since[key];
@@ -233,6 +266,7 @@ export function createChecker(id) {
     lastRep = rep;
     const part = frames.filter((f) => f.t >= rep.from);
     if (part.length < 4 || (PLANTED.has(id) && feetMoved(part))) return null;
+    if (headOn && part.filter((f) => f.planted).length < part.length * 0.5) return null; // the hands were moving, not the body
     const far = Math.round(rep.far), full = (rep.far - goal) * dir >= -SLACK, notes = [], keys = []; // keys: the same faults, for the voice
     const begin = part[0];
     const seen = {};

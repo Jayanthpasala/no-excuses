@@ -1,6 +1,6 @@
 // The live coach: camera -> body points (on this device) -> checker.js -> coach.js -> recorded voice.
 // Runs every exercise of the day one after the other, so nobody has to walk back to the phone.
-import { CHECKED, createChecker, sayFix, viewFor } from '/checker.js';
+import { backNeedsSide, CHECKED, createChecker, sayFix, viewFor } from '/checker.js';
 import { createTalker } from '/coach.js';
 import { showDrawing } from '/drawing.js';
 import { dayKey, setDone } from '/habits.js';
@@ -31,7 +31,7 @@ const PLACE = { side: 'Put the phone at your <b>side</b>', front: 'Put the phone
 $('title').textContent = queue.length > 1 ? `${DAYS[kind].name} day` : by[queue[0]].name;
 $('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
 drawStills();
-$('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.` : 'No camera needed. Keep the phone where you can see it.';
+$('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
 $('lang').value = localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
 if (!$('lang').value) $('lang').value = 'en-IN'; // the exercise voice is recorded in three languages
@@ -133,6 +133,7 @@ function startSet() {
   hear = createTalker(id, set);
   results[at] = { id, done: 0, want: set.goal ?? set.seconds, unit: set.goal ? '' : ' seconds', watched: CHECKED.has(id) };
   tape = [];
+  piece = 0;
   showModel(id);
   if (CHECKED.has(id)) {
     look_('watch');
@@ -147,14 +148,20 @@ function startSet() {
   }
 }
 
+// Sent in small pieces, so closing the page loses only the last few seconds.
+let piece = 0;
+function keepTape() {
+  if (KEEPS && (piece || tape.length > 30)) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: results[at].id, set: Math.round(performance.timeOrigin + since), piece: piece++, at: new Date().toISOString(), shape: video.videoWidth / video.videoHeight, said: [], tape }) }).catch(() => {});
+  tape = [];
+}
+
 function endSet() {
   const r = results[at];
   if (checker) {
     const { faults, short } = checker.total;
     r.short = short;
     r.fault = Object.entries(faults).sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (KEEPS && tape.length > 30) fetch('/save-points', { method: 'POST', body: JSON.stringify({ exercise: r.id, at: new Date().toISOString(), shape: video.videoWidth / video.videoHeight, said: [], tape }) }).catch(() => {});
-    tape = [];
+    keepTape();
   }
   if (r.done >= r.want) { if (!few[r.id]) changePlan((p) => markDone(p, today, r.id, r.done), today); setDone(); }
 }
@@ -188,7 +195,8 @@ function tick() {
   took.push(performance.now() - now);
   if (took.length === 25) note(`one look takes ${Math.round(took.slice(5).sort((a, b) => a - b)[10])} ms, person seen: ${!!points.image}`);
   if (took.length === 25) quicken();
-  if (KEEPS && tape.length < 20000) tape.push([Math.round(now), ...(points.image ?? []).flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, points.world[i].x, points.world[i].y, points.world[i].z].map((v) => +v.toFixed(3)))]);
+  if (tape.length >= 150) keepTape();
+  if (KEEPS) tape.push([Math.round(now), ...(points.image ?? []).flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, points.world[i].x, points.world[i].y, points.world[i].z].map((v) => +v.toFixed(3)))]);
   const seen = checker.feed(points.world, points.image, now, video.videoWidth / video.videoHeight);
   draw(points.image, seen);
   react(seen, now);

@@ -27,7 +27,7 @@ export const LINE = { hidden: 'step_back', nobody: 'step_back', turn_side: 'turn
 export function createTalker(id, { goal = 10, seconds } = {}) {
   const at = {}; // when each line was last said
   let lastFix = -1e9, lastWord = -1e9, begun = false, okSince = 0, wrong = '', wrongAt = 0, noneSince = 0, lastRepAt = 0, second = 0, over = false;
-  let looks = 0, dipAt = 0, deepest = 0, grewAt = 0, clean = 0, enough = false, rising = false;
+  let nagged = 0, looks = 0, dipAt = 0, deepest = 0, grewAt = 0, clean = 0, enough = false, rising = false;
 
   // A correction is not repeated at once, and two never come on top of each other.
   function fix(key, now, wait = 4500) {
@@ -44,9 +44,9 @@ export function createTalker(id, { goal = 10, seconds } = {}) {
     if (seen.status !== 'ok') {
       okSince = 0;
       const key = LINE[seen.status === 'nobody' ? (now - noneSince > 1500 ? 'nobody' : '') : seen.key];
-      if (!key || (key === wrong && now - wrongAt < 7000)) return [];
+      if (!key || (key === wrong && now - wrongAt < 7000 * 2 ** nagged)) return []; // the same request comes less and less often
       const line = fix(key, now, 0);
-      if (line) { wrong = key; wrongAt = now; }
+      if (line) { nagged = key === wrong ? Math.min(nagged + 1, 3) : 0; wrong = key; wrongAt = now; }
       return line ? [line] : [];
     }
     wrong = '';

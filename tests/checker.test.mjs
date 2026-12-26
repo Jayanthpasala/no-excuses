@@ -68,6 +68,49 @@ test('sagging hips are caught in a push-up', async () => {
   assert.ok(reps.length && reps.every((r) => r.notes.some((n) => n.includes('sagging'))));
 });
 
+// The same push-ups with the head towards the camera. part: how much of the way down is done. The hands stay where they are.
+const headOn = (part = 1, change = () => {}) => {
+  let first, n = 0;
+  return (world, picture) => {
+    const hands = (world[15].y + world[16].y) / 2;
+    const now = world.map((p) => ({ x: p.z, y: p.y - hands, z: -p.x }));
+    first ??= now;
+    world.forEach((p, i) => {
+      for (const c of ['x', 'y', 'z']) p[c] = first[i][c] + (now[i][c] - first[i][c]) * part;
+      Object.assign(picture[i], { x: 0.5 + p.x * 0.6, y: 0.8 + p.y * 0.9, visibility: 0.95 });
+    });
+    change(world, picture, n++);
+  };
+};
+
+test('push-ups count with the head towards the camera too, and shallow ones do not', async () => {
+  const side = await play('push_up', 'check_push_up'), full = await play('push_up', 'check_push_up', headOn()), half = await play('push_up', 'check_push_up', headOn(0.4));
+  assert.equal(full.total.good, side.total.good);
+  assert.ok(full.reps.every((r) => r.clean), JSON.stringify(full.reps));
+  assert.equal(half.total.good, 0);
+});
+
+test('a push-up counts when the head hides the body for a moment at the bottom, after it was seen low', async () => {
+  const checker = createChecker('push_up'), turn = headOn();
+  const tape = JSON.parse(await readFile(new URL('points/check_push_up.json', import.meta.url), 'utf8')), full = await play('push_up', 'check_push_up', headOn());
+  let hidden = 0;
+  for (const [now, ...n] of tape) {
+    const at = (i, k) => n[i * 6 + k], picture = [], world = [];
+    for (let i = 0; i < 33; i++) { picture.push({ x: at(i, 0), y: at(i, 1), visibility: at(i, 2) }); world.push({ x: at(i, 3), y: at(i, 4), z: at(i, 5) }); }
+    turn(world, picture);
+    const low = picture[15].y - picture[11].y < 0.255;
+    if (low) hidden++;
+    checker.feed(low ? undefined : world, low ? undefined : picture, now, 4 / 3);
+  }
+  assert.ok(hidden > 5, `hidden ${hidden}`);
+  assert.equal(checker.total.good, full.total.good);
+});
+
+test('moving the hands while facing the camera is not a push-up', async () => {
+  const { reps } = await play('push_up', 'check_push_up', headOn(0, (world, picture, n) => { for (const i of [15, 16]) picture[i].y -= 0.15 * (1 - Math.cos(n / 4)); }));
+  assert.equal(reps.length, 0, JSON.stringify(reps));
+});
+
 test('every rule can start, and nobody in view says so', () => {
   for (const id in RULES) assert.equal(createChecker(id).feed(undefined, undefined, 1000).status, 'nobody');
 });
