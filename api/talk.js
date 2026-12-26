@@ -68,7 +68,7 @@ export async function POST(request) {
         found.excuse = excuseOf(answer, count);
       }
       if (areas.includes('undo') && (about.last || !areas.some((k) => found[k]))) found.undo = true;
-      delete found.same;
+      delete found.same; delete found.gone;
       reply = clean(answer.say);
       replyEnglish = clean(answer.say_english) || null;
       if (!reply) throw new Error('empty reply');

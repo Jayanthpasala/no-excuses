@@ -39,6 +39,10 @@ const AROUND = ['wall', 'chair', 'stairs']; // what every home has
 const bare = (m) => !m.gear.length && !m.anyGear.length;
 export const canDo = (m, { place, gear = [] }) => (place === 'gym' ? m.places.includes('gym') || bare(m) : m.places.includes('home')) && (place === 'gym' || (m.gear.every((g) => AROUND.includes(g) || gear.includes(g)) && (!m.anyGear.length || m.anyGear.some((g) => AROUND.includes(g) || gear.includes(g)))));
 
+// Where a day happens. In a mixed week each day has its own place, and it is at home until the person says gym.
+export const placeOn = (p, day) => (p.place === 'mix' ? p.where[day] || 'home' : p.place || 'home');
+export const thatDay = (p, day) => ({ ...p, place: placeOn(p, day) });
+
 // turn: changes the pick, so two push days in a week are not the same.
 export function exercisesFor(kind, moves, { place = 'home', gear = [], level = 1, count = 4, turn = 0 } = {}) {
   if (kind === 'rest') return [];
@@ -65,10 +69,11 @@ export const setOf = (m) => {
 export const amountOf = (m) => { const { seconds, goal } = setOf(m); return seconds ? `${seconds} seconds` : m.perSide ? '10 each side' : `${goal} times`; };
 
 // ---- The person's own week, kept on this device. Day 0 is Monday. ----
-// It starts empty. Days and times are never filled in for the person; "set" says they chose them.
+// It starts empty. Days are never filled in for the person; "set" says they chose them. A time is optional.
+// place: home, gym or mix; where: for a mix, home or gym for each day.
 const KEY = 'plan';
 export const weekdayOf = (key) => (new Date(`${key}T00:00Z`).getUTCDay() + 6) % 7;
-export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', gear: [], level: 0, own: {}, done: {} });
+export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', where: Array(7).fill(''), gear: [], level: 0, own: {}, done: {} });
 
 export function loadPlan(today, store = localStorage) {
   const text = store.getItem(KEY);
@@ -95,23 +100,26 @@ export function changePlan(fn, today, store = localStorage) {
 export function idsFor(p, day, moves) {
   if (p.days[day] === 'rest') return [];
   if (p.own[day]) return p.own[day].filter((id) => WORKS[id]);
-  return exercisesFor(p.days[day], moves, { ...p, place: p.place || 'home', level: p.level || 1, turn: p.days.slice(0, day).filter((k) => k === p.days[day]).length });
+  return exercisesFor(p.days[day], moves, { ...thatDay(p, day), level: p.level || 1, turn: p.days.slice(0, day).filter((k) => k === p.days[day]).length });
 }
 
-// The first set-up. days: for each weekday null (rest), or { time: '18:30', kind: 'push' } with kind '' for "let the coach choose".
+const thatPlaces = (p) => Array.from({ length: 7 }, (_, d) => placeOn(p, d));
+// The first set-up. days: for each weekday null (rest), or { time: '18:30' or '', kind: 'push', where: 'gym' } with kind '' for "let the coach choose".
 export function startWeek(p, days, { place, level, gear = [] }, today) {
   const free = SPLIT[days.filter((d) => d && !d.kind).length];
   let i = 0;
   const kinds = days.map((d) => (d ? d.kind || free[i++] : 'rest'));
-  p.own = Object.fromEntries(Object.entries(p.own).filter(([d]) => kinds[d] === p.days[d] && p.place === place && p.level === level)); // the same day keeps its exercises
-  Object.assign(p, { days: kinds, times: days.map((d) => d?.time ?? ''), place, level, gear, set: true, from: p.set ? p.from : today });
+  const was = thatPlaces(p), where = days.map((d) => (d && place === 'mix' ? d.where || 'home' : '')), now = thatPlaces({ place, where });
+  p.own = Object.fromEntries(Object.entries(p.own).filter(([d]) => kinds[d] === p.days[d] && was[d] === now[d] && p.level === level)); // the same day keeps its exercises
+  Object.assign(p, { where, days: kinds, times: days.map((d) => d?.time ?? ''), place, level, gear, set: true, from: p.set ? p.from : today });
 }
 export function setTime(p, day, time) { p.times[day] = time; }
+export function setWhere(p, day, where) { p.where[day] = where; }
 export function setKind(p, day, kind) { p.days[day] = kind; p.set = true; delete p.own[day]; if (kind === 'rest') p.times[day] = ''; }
 export function setIds(p, day, ids) { p.own[day] = [...new Set(ids)]; p.set = true; }
 // Drag one day onto another: the two change places, with their times.
 export function swapDays(p, a, b) {
-  for (const list of [p.days, p.times]) [list[a], list[b]] = [list[b], list[a]];
+  for (const list of [p.days, p.times, p.where]) [list[a], list[b]] = [list[b], list[a]];
   const x = p.own[a], y = p.own[b];
   delete p.own[a]; delete p.own[b];
   if (y) p.own[a] = y;

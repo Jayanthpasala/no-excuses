@@ -82,7 +82,7 @@ test('the coach is told only what was really written down', () => {
 });
 test('every part has a small question of its own, and every answer is in the chosen language', () => {
   const a = about(), all = Object.keys(AREAS);
-  assert.deepEqual(jobs(all, a).length, 7);
+  assert.deepEqual(jobs(all, a).length, 8);
   for (const k of [...all, 'agree']) { const t = answerTask([k], 'Telugu', a, {}); assert.ok(t.system.includes('Telugu') && t.schema.required.includes('say') && t.schema.required.includes('say_english'), k); }
 });
 test('an answer that was never closed is closed, and one with a part missing is refused', async () => {
@@ -105,4 +105,16 @@ test('a sentence keeps its other parts when one is cut off, and the lists have a
   assert.ok(!('numbers' in work[0].schema.properties) && work[0].schema.properties.sleep_hours);
   for (const w of work.slice(1)) assert.ok(w.schema.properties[w.area].maxItems > 0);
   assert.match(answerTask(['did', 'numbers'], 'English', about(), { did: [{ id: 'h1', name: 'Walk', amount: 30, unit: 'minute' }], lost: ['numbers'] }).system, /did not catch the sleep or health number/);
+});
+test('food goes to the meal they named, and noted food can be moved', () => {
+  const idli = { name: 'Idli', count: 2, unit: 'piece', grams: 90, group: 'grain' }, noted = { meals: [{ meal: 'Lunch', time: '13:20', foods: ['Idli', 'Rice'] }] };
+  assert.deepEqual(tidy({ food: [{ ...idli, meal: 'Breakfast', time: '9:30' }] }, about()).food.map((f) => [f.meal, f.time]), [['Breakfast', '09:30']]);
+  assert.ok(!('meal' in tidy({ food: [{ ...idli, meal: 'not said', time: 'morning' }] }, about()).food[0]));
+  const move = (x, more = noted) => tidy({ meal: { from: 'Lunch', to: 'Breakfast', food: '', time: '', ...x } }, about(more));
+  assert.deepEqual(move({}).meal, { from: 'Lunch', to: 'Breakfast', food: '', time: '' });
+  assert.equal(move({ food: 'idli' }).meal.food, 'idli'); assert.equal(move({ food: 'pizza' }).meal.food, '');
+  assert.deepEqual(move({ from: 'Lunch', to: 'as it is', time: '9:30' }).meal, { from: 'Lunch', to: '', food: '', time: '09:30' });
+  assert.deepEqual([move({ from: 'Dinner' }).meal, move({ from: 'Dinner' }).gone], [undefined, 'dinner is empty today']);
+  assert.equal(move({}, {}).meal, undefined);
+  assert.deepEqual(areasOf({ ...sure('meal', 'undo', 'week'), food: { noul: 0.6 } }, { last: 'x' }), ['meal']);
 });

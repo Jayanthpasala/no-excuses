@@ -66,7 +66,6 @@ p { margin: 0; }
 .reg td.miss { color: var(--red); font-size: 1.25rem; }
 .reg .wide { display: none; }
 .plate { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.1rem; align-items: center; }
-.note { margin: 1.75rem var(--edge) 0; padding: 1rem 0; border-top: 3px solid var(--red); border-bottom: 1px solid var(--rule); }
 
 /* ---- Habits ---- */
 .rows { list-style: none; margin: 0; padding: 0; }
@@ -167,10 +166,8 @@ p { margin: 0; }
   .now h1 { font-size: 7rem; line-height: .88; max-width: 7ch; }
   .now .low { margin-top: auto; grid-template-columns: 15rem 1fr; }
   .now .fig { width: 36rem; margin: -19rem -9rem -2rem auto; position: absolute; right: -1.5rem; bottom: 0; }
-  .home .pad { padding-top: 0; } .home .week { padding-top: 2.25rem; }
+  .home .pad { padding-top: 0; }
   .plate { grid-template-columns: 13rem 1fr; }
-  .home .eat { padding-top: 3rem; }
-  .note { margin: 3rem 0 0; align-self: start; }
 
   .reg .wide { display: table-cell; } .count { font-size: 11rem; }
   .ask { padding: 2.5rem 2.75rem; } .ask p { font-size: 4.6rem; max-width: 18ch; }

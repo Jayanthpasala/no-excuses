@@ -1,5 +1,5 @@
 // Small notebooks kept on this device only: food, health numbers and excuses.
-import { addDays } from './habits.js';
+import { addDays, minutesOf } from './habits.js';
 
 export function notebook(KEY, empty, good) {
   const load = (store = localStorage) => {
@@ -17,13 +17,35 @@ export function notebook(KEY, empty, good) {
 // ---- Food ----
 export const food = notebook('food', () => ({ v: 1, days: {} }), (b) => b.days && typeof b.days === 'object');
 export const BOWLS = { grain: ['Rice, idli, roti', 500], protein: ['Dal', 250], vegetable: ['Veg', 300], dairy: ['Curd', 300], fruit: ['Fruit', 100] }; // grams of cooked food for a full bowl, a rough guide for one adult and one day
-export const addMeal = (book, day, items, at) => { const id = `m${Math.max(0, ...Object.values(book.days).flat().map((m) => +m.id.slice(1))) + 1}`; (book.days[day] ??= []).push({ id, at, items }); return id; };
+// time is when they said they ate; meal is kept only when the person chose it, else the time decides.
+export const addMeal = (book, day, items, at, { time, meal } = {}) => { const id = `m${Math.max(0, ...Object.values(book.days).flat().map((m) => +m.id.slice(1))) + 1}`; (book.days[day] ??= []).push({ id, at: time ? +time.slice(0, 2) : at, items, ...(time && { time }), ...(meal && { meal }) }); inOrder(book, day); return id; };
+export const eatenAt = (m) => m.time ?? `${String(m.at).padStart(2, '0')}:00`;
+const inOrder = (book, day) => book.days[day].sort((a, b) => minutesOf(eatenAt(a)) - minutesOf(eatenAt(b)) || a.id.slice(1) - b.id.slice(1));
 export const dropMeal = (book, day, id) => { book.days[day] = (book.days[day] ?? []).filter((m) => m.id !== id); if (!book.days[day].length) delete book.days[day]; };
 export function eaten(book, day) {
   const items = (book.days[day] ?? []).flatMap((m) => m.items), sum = (k, of = items) => of.reduce((n, f) => n + (f[k] || 0), 0);
   return { protein: sum('protein'), kcal: sum('kcal'), any: items.length > 0, bowls: Object.fromEntries(Object.entries(BOWLS).map(([g, [, full]]) => [g, Math.min(1, sum('grams', items.filter((f) => f.group === g)) / full)])) };
 }
 export const mealName = (hour) => (hour < 4 ? 'Late night' : hour < 11 ? 'Breakfast' : hour < 16 ? 'Lunch' : hour < 19 ? 'Snack' : 'Dinner');
+export const MEALS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+export const mealOf = (m) => m.meal ?? mealName(m.at);
+// Puts a noted meal, or only some of its foods, into another meal or at another time. Returns what is needed to put it back.
+export function moveMeal(book, day, id, { meal, time }, only) {
+  const list = book.days[day] ?? [], m = list.find((x) => x.id === id);
+  if (!m) return null;
+  const before = structuredClone(m), some = only && only.length < m.items.length && only.length > 0;
+  let to = m;
+  if (some) {
+    to = { ...structuredClone(m), id: addMeal(book, day, [], m.at), items: m.items.filter((_, i) => only.includes(i)) };
+    m.items = m.items.filter((_, i) => !only.includes(i));
+    book.days[day] = book.days[day].map((x) => (x.id === to.id ? to : x));
+  }
+  if (time) Object.assign(to, { time, at: +time.slice(0, 2) });
+  if (meal) to.meal = meal;
+  inOrder(book, day);
+  return { day, before, made: some ? to.id : null, after: structuredClone(some ? [m, to] : [m]) };
+}
+export function moveBack(book, { day, before, made }) { book.days[day] = [...(book.days[day] ?? []).filter((m) => m.id !== before.id && m.id !== made), structuredClone(before)]; inOrder(book, day); }
 // 0.83 g for each kg is the daily amount India's nutrition institute (ICMR-NIN) gives for a healthy adult; 60 g until a weight is known.
 export const proteinNeed = (kg) => (kg >= 30 && kg <= 200 ? Math.round(kg * 0.83) : 60);
 const HELP = { protein: ['a bowl of dal or two eggs', 'Dal'], dairy: ['a bowl of curd', 'Eat curd'], vegetable: ['a bowl of vegetables', 'Eat vegetables'], fruit: ['a banana or any fruit', 'Eat a fruit'] };

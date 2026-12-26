@@ -28,7 +28,7 @@ const hint = (words) => { $('hint').textContent = words ?? (lang() === 'en-IN' ?
 function idle(words) { mood('rest'); mic('Tap and talk'); hint(words); }
 
 // ---- What the coach says ----
-const LOST = { did: 'what you did', food: 'the food', numbers: 'the sleep or health number', moves: 'the exercise', habits: 'the change to your habits', week: 'the change to your week', open: 'the page you want' };
+const LOST = { did: 'what you did', food: 'the food', numbers: 'the sleep or health number', moves: 'the exercise', meal: 'the meal to move', habits: 'the change to your habits', week: 'the change to your week', open: 'the page you want' };
 async function figure(id) {
   const mine = ++turn, box = $('says').querySelector('.fig');
   player?.destroy(); player = null;
@@ -93,8 +93,8 @@ async function send({ audio, text }) {
 function show(a, all) {
   const found = a.found ?? {}, { today } = all, code = lang().slice(0, 2), now = new Date(), e = found.excuse, acts = [];
   const wrong = found.undo ? undo(today).filter((w) => found.did || found.food ? !w.startsWith('There is nothing') : true) : [];
-  const { rows, failed } = act(found, { today, hour: now.getHours(), moves, heard: a.heard });
-  keepRows(rows, { today, at: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, heard: a.heardEnglish || a.heard });
+  const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, { rows, failed } = act(found, { today, hour: now.getHours(), time: at, moves, heard: a.heard });
+  keepRows(rows, { today, at, heard: a.heardEnglish || a.heard });
   fresh = rows.length ? todays(today).length - 1 : -1;
   if (e) push = { offered: [...push.offered, e.move], round: push.round + 1, count: e.count };
   else if (Object.keys(found).length || a.kind !== 'fine') push = { ...push, round: 0 };

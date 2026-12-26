@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { act, dayLines, keepRows, takeOffer, todays, undo } from '../public/agent.js';
 import { addHabit, change, load, stroke, strokes } from '../public/habits.js';
-import { excuses, food, health, onDay } from '../public/keep.js';
+import { excuses, food, health, mealOf, moveBack, onDay } from '../public/keep.js';
 import { changePlan, freshPlan, loadPlan, startWeek } from '../public/plan.js';
 const { moves } = JSON.parse(fs.readFileSync('public/moves.json')), today = '2026-12-26', yesterday = '2026-12-25';
 const phone = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), all: () => Object.fromEntries([...m].filter(([k]) => k !== 'coach').map(([k, v]) => [k, JSON.parse(v)])) }; };
@@ -73,4 +73,28 @@ test('the list starts new each day, and the day lines work for a new person too'
   assert.equal(todays('2026-12-27', s).length, 0);
   const lines = dayLines({ today, hour: 9, book: load(phone()), plan: freshPlan(today), moves, food: food.load(phone()), health: health.load(phone()), need: 60 });
   assert.ok(lines.length >= 4 && lines.every((l) => l.say && !l.done));
+});
+test('a late breakfast: the named meal, the real time, moving it, and undo', () => {
+  const s = person(), rice = { ...meal[0], name: 'Rice' }, day = () => food.load(s).days[today].map((m) => [m.items.map((f) => f.name).join(), m.meal, m.time]);
+  const tell = (found) => { const out = act(found, { today, hour: 13, time: '13:20', moves, heard: 'x' }, s); keepRows(out.rows, { today, at: '13:20', heard: 'x' }, s); return out; };
+  const { rows } = tell({ food: [{ ...meal[0], meal: 'Breakfast' }, rice] });
+  assert.deepEqual(rows.map((r) => r.note), ['Breakfast at 1:20 PM, 4 g protein', 'Lunch at 1:20 PM, 4 g protein']);
+  assert.deepEqual(day(), [['Idli', 'Breakfast', '13:20'], ['Rice', undefined, '13:20']]);
+  const before = food.load(s);
+  tell({ meal: { from: 'Breakfast', to: '', food: '', time: '09:30' } });
+  tell({ meal: { from: 'Lunch', to: 'Snack', food: '', time: '' } });
+  assert.deepEqual(day(), [['Idli', 'Breakfast', '09:30'], ['Rice', 'Snack', '13:20']]);
+  assert.deepEqual([undo(today, undefined, undefined, s), undo(today, undefined, undefined, s)], [[], []]);
+  assert.deepEqual(food.load(s), before);
+  assert.equal(tell({ meal: { from: 'Dinner', to: 'Lunch', food: '', time: '' } }).failed.length, 1);
+});
+test('only one food of a meal can be moved, and an older note without minutes still works', () => {
+  const s = person();
+  food.change((b) => { b.days[today] = [{ id: 'm1', at: 13, items: [meal[0], { ...meal[0], name: 'Rice' }] }]; }, s);
+  const before = food.load(s);
+  act({ meal: { from: 'Lunch', to: 'Breakfast', food: 'idli', time: '' } }, { today, hour: 14, time: '14:00', moves }, s);
+  assert.deepEqual(food.load(s).days[today].map((m) => [m.items.map((f) => f.name).join(), mealOf(m)]), [['Rice', 'Lunch'], ['Idli', 'Breakfast']]);
+  const b = food.load(s), split = b.days[today];
+  moveBack(b, { day: today, before: before.days[today][0], made: split[1].id });
+  assert.deepEqual(b, before);
 });

@@ -1,5 +1,5 @@
 // Lets the app open without internet: always asks the network first, and uses the last good copy when that fails.
-const STORE = 'pages-4';
+const STORE = 'pages-5';
 const FIRST = ['/', '/gate.js', '/cloud.js', '/follow.js', '/merge.js', '/home.js', '/today.html', '/today.js', '/today.css', '/talk.html', '/talk.js', '/talk.css', '/agent.js', '/food.html', '/food.js', '/food.css', '/sound.js', '/app.css', '/pages.css', '/shell.js', '/all.js', '/bits.js', '/keep.js', '/next.js', '/habits.js', '/plan.js', '/checked.js', '/muscles.js', '/drawing.js', '/moves.json', '/fonts/anek-latin.woff2', '/app.webmanifest', '/icons/192.png'];
 
 addEventListener('install', (e) => { skipWaiting(); e.waitUntil(caches.open(STORE).then((c) => c.addAll(FIRST))); });

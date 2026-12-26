@@ -1,6 +1,6 @@
 // The coach's hands: writes down what was said, keeps today's list, and can take each thing back. Plain rules, no screen, so they can be tested.
 import { addDays, addHabit, amountText, change, daysOf, editHabit, goalOf, habitsOn, isOn, load, removeHabit, setDone, SLOTS, slotAt, stateOn, strokeOf, strokes, timeText, weekday, words } from './habits.js';
-import { addExcuse, addMeal, addNumber, dropMeal, eaten, excuses, food, health, latest, notebook, NUMBERS, onDay, REASON } from './keep.js';
+import { addExcuse, addMeal, addNumber, dropMeal, eaten, eatenAt, excuses, food, health, latest, mealOf, moveBack, moveMeal, notebook, NUMBERS, onDay, REASON } from './keep.js';
 import { nowText, weekOf } from './next.js';
 import { changePlan, DAYS, idsFor, loadPlan, startWeek, weekdayOf } from './plan.js';
 
@@ -15,14 +15,14 @@ export function aboutText(all, turns = [], push = {}) {
   const facts = [nowText(all), `This week so far: exercised on ${week.done} of ${week.planned} planned days, ${week.kept} of ${week.all} habits done.`, week.protein ? `Protein on an average day this week: ${week.protein} of ${all.need} g.` : '', sleep ? `Last sleep noted: ${sleep.value} hours${sleep.day === today ? '' : ` on ${sleep.day}`}.` : '', weight ? `Last weight noted: ${weight.value} kg.` : ''];
   return {
     habits: book.habits.filter((h) => !h.until).map((h) => ({ id: h.id, name: h.name, amount: h.amount, unit: h.unit, time: h.time ?? '', part: h.slot, days: daysOf(h, today) })),
-    week: plan.set ? plan.days.map((kind, day) => ({ day, kind, time: plan.times[day] })) : [], weekday: weekday(today), todo: idsFor(plan, weekdayOf(today), moves),
+    week: plan.set ? plan.days.map((kind, day) => ({ day, kind, time: plan.times[day] })) : [], weekday: weekday(today), todo: idsFor(plan, weekdayOf(today), moves), meals: (all.food.days[today] ?? []).map((m) => ({ meal: mealOf(m), time: eatenAt(m), foods: m.items.map((f) => f.name) })),
     excuses: all.excuses.list.slice(-5).map(({ day, said: text }) => ({ day, said: text })), last: last ? last.rows.filter((r) => !r.gone).map((r) => `${r.text}${r.note ? `, ${r.note}` : ''}`).join('; ') : '',
     now: facts.filter(Boolean).join(' '), turns, ...push,
   };
 }
 
 // ---- Doing it. Every row says what was written and holds what is needed to take it back. ----
-export function act(found, { today, hour, moves, heard = '' }, store = localStorage) {
+export function act(found, { today, hour, time, moves, heard = '' }, store = localStorage) {
   const day = found.yesterday ? addDays(today, -1) : today, late = found.yesterday ? 'yesterday' : '', rows = [], failed = [], note = (...parts) => parts.filter(Boolean).join(', ');
   const row = (area, text, small, back, more) => rows.push({ area, text, note: small, back, ...more });
 
@@ -38,10 +38,24 @@ export function act(found, { today, hour, moves, heard = '' }, store = localStor
       row('habits', h.name, note(goal === 1 && h.unit === 'time' ? 'done' : `${now * each} of ${words(h.amount, h.unit)}`, late), { do: 'mark', id: h.id, day, by: now - was });
     }, store);
   }
-  if (found.food) {
-    const id = food.change((b) => addMeal(b, day, found.food, hour), store), protein = found.food.reduce((n, f) => n + f.protein, 0);
-    row('food', found.food.map((f) => `${+f.count.toFixed(1)} ${f.unit === 'g' ? 'g ' : ''}${f.name}${/^(piece|egg)s?$/.test(f.unit) && f.count > 1 && /(egg|banana|apple|orange|biscuit|samosa|almond|date|guava)$/i.test(f.name) ? 's' : ''}`).join(', '), note(`${protein} g protein`, late), { do: 'meal', id, day }, { href: '/food.html' });
+  // One note for each meal: "idli for breakfast and rice at one" are two.
+  const groups = {};
+  for (const { meal, time: ate, ...f } of found.food ?? []) (groups[`${meal ?? ''} ${ate ?? ''}`] ??= { meal, time: ate || time, items: [] }).items.push(f);
+  for (const { meal, time: ate, items } of Object.values(groups)) {
+    const id = food.change((b) => addMeal(b, day, items, hour, { time: ate, meal }), store), protein = items.reduce((n, f) => n + f.protein, 0), noted = food.load(store).days[day].find((m) => m.id === id);
+    row('food', items.map((f) => `${+f.count.toFixed(1)} ${f.unit === 'g' ? 'g ' : ''}${f.name}${/^(piece|egg)s?$/.test(f.unit) && f.count > 1 && /(egg|banana|apple|orange|biscuit|samosa|almond|date|guava)$/i.test(f.name) ? 's' : ''}`).join(', '), note(`${mealOf(noted)} at ${timeText(eatenAt(noted))}`, `${protein} g protein`, late), { do: 'meal', id, day }, { href: '/food.html' });
   }
+  if (found.meal) food.change((b) => {
+    const { from, to, time: ate, food: only } = found.meal, list = (b.days[today] ?? []).filter((m) => !from || mealOf(m) === from), chosen = from || only ? list : list.slice(-1), back = [], like = (f) => f.name.toLowerCase().includes(only) || only.includes(f.name.toLowerCase());
+    for (const m of chosen) {
+      const places = only ? m.items.flatMap((f, i) => (like(f) ? [i] : [])) : undefined;
+      if (only && !places.length) continue;
+      back.push(moveMeal(b, today, m.id, { meal: to, time: ate }, places));
+    }
+    if (!back.length) return failed.push(`${only || from || 'Food'} is not on today's plate.`);
+    const m = back[0].after.at(-1);
+    row('food', to ? `Moved to ${to.toLowerCase()}` : `${mealOf(m)} at ${timeText(eatenAt(m))}`, back.map((x) => (x.made && only ? only : x.after.at(-1).items.map((f) => f.name).join(', '))).join(', '), { do: 'replate', back }, { href: '/food.html' });
+  }, store);
   for (const n of found.numbers ?? []) {
     const was = onDay(health.load(store), n.key, today) ?? null, wrong = health.change((b) => addNumber(b, n.key, n.value, today), store);
     if (wrong) failed.push(wrong); else row('health', said(n.key), `${n.value} ${NUMBERS[n.key][1]}`.trim(), { do: 'number', key: n.key, day: today, was, now: onDay(health.load(store), n.key, today) }, { href: '/health.html' });
@@ -66,8 +80,8 @@ export function act(found, { today, hour, moves, heard = '' }, store = localStor
   if (found.week) changePlan((p) => {
     const before = weekOnly(p), changed = Object.fromEntries(found.week.map((d) => [d.day, d]));
     const moved = found.week.length === 2 && ((a, b) => p.days[a.day] === b.kind && p.days[b.day] === a.kind)(...found.week) && found.week.map((d) => d.day);
-    if (moved) { const [a, b] = moved, own = [p.own[a], p.own[b]]; delete p.own[a]; delete p.own[b]; if (own[0]) p.own[b] = own[0]; if (own[1]) p.own[a] = own[1]; [p.days[a], p.days[b]] = [p.days[b], p.days[a]]; } // the exercises go along with the day
-    startWeek(p, p.days.map((kind, i) => { const d = changed[i]; return d ? (d.kind === 'rest' ? null : { kind: d.kind, time: d.time }) : kind === 'rest' ? null : { kind, time: p.times[i] }; }), { place: p.place || 'home', level: p.level || 1, gear: p.gear }, today);
+    if (moved) { const [a, b] = moved, own = [p.own[a], p.own[b]]; delete p.own[a]; delete p.own[b]; if (own[0]) p.own[b] = own[0]; if (own[1]) p.own[a] = own[1]; for (const list of [p.days, p.where]) [list[a], list[b]] = [list[b], list[a]]; } // the exercises go along with the day
+    startWeek(p, p.days.map((kind, i) => { const d = changed[i]; return d ? (d.kind === 'rest' ? null : { kind: d.kind, time: d.time, where: p.where[i] }) : kind === 'rest' ? null : { kind, time: p.times[i], where: p.where[i] }; }), { place: p.place || 'home', level: p.level || 1, gear: p.gear }, today);
     row('week', found.week.map((d) => `${DAYNAME[d.day]}: ${p.days[d.day] === 'rest' ? 'rest' : `${DAYS[p.days[d.day]].name.toLowerCase()}${p.times[d.day] ? ` at ${timeText(p.times[d.day])}` : ''}`}`).join(', '), 'every week', { do: 'week', before, after: weekOnly(p) }, { href: '/myweek.html' });
   }, today, store);
   if (found.excuse) excuses.change((b) => {
@@ -78,7 +92,7 @@ export function act(found, { today, hour, moves, heard = '' }, store = localStor
   return { rows, failed };
 }
 const whenText = (h) => [amountText(h), h.time ? `at ${timeText(h.time)}` : h.slot === 'any' ? '' : SLOTS.find(([k]) => k === h.slot)[1].toLowerCase(), h.days.length === 7 ? '' : [...h.days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => DAYNAME[(d + 6) % 7].slice(0, 3)).join(', ')].filter(Boolean).join(', ');
-const weekOnly = ({ days, times, own, set, from, place, level, gear }) => JSON.parse(JSON.stringify({ days, times, own, set, from, place, level, gear }));
+const weekOnly = ({ days, times, own, set, from, place, where, level, gear }) => JSON.parse(JSON.stringify({ days, times, own, set, from, place, where, level, gear }));
 const exerciseHabit = (store, today) => { const b = load(store), h = habitsOn(b, today).find((x) => x.kind === 'exercise'); return h && stateOn(b, h, today, today) !== 'full' ? h.id : null; };
 
 // ---- Taking it back. Returns what is wrong, or nothing when it is done. ----
@@ -88,6 +102,10 @@ export function takeBack(back, today, store = localStorage) {
   switch (back.do) {
     case 'mark': return habit((b, h) => unmark(b, h, back.day, back.by));
     case 'meal': return food.change((b) => { dropMeal(b, back.day, back.id); }, store);
+    case 'replate': return food.change((b) => {
+      for (const x of back.back) for (const m of x.after) if (JSON.stringify(b.days[x.day]?.find((y) => y.id === m.id)) !== JSON.stringify(m)) return changed;
+      for (const x of back.back.toReversed()) moveBack(b, x);
+    }, store);
     case 'number': return health.change((b) => {
       if (onDay(b, back.key, back.day) !== back.now) return changed;
       b.numbers[back.key] = b.numbers[back.key].flatMap((n) => (n.day !== back.day ? [n] : back.was === null ? [] : [{ ...n, value: back.was }]));

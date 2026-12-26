@@ -5,12 +5,17 @@ input { font: inherit; color: inherit; }
 .five button { min-width: 0; padding: 0 .15rem; } .five button:disabled { color: inherit; cursor: default; }
 .five button { overflow-wrap: anywhere; hyphens: auto; font-size: 1rem; }
 .plate { text-decoration: none; }
-.note.plain { border-top-color: var(--rule); }
 .install:empty { display: none; }
 .now .me { position: absolute; z-index: 2; top: .45rem; right: var(--edge); display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; max-width: 8rem; overflow: hidden; } .now h1 { font-size: clamp(3rem, 15vw, 4.1rem); } .now .say { min-width: 0; }
 @media (max-width: 59.99rem) { .now .fig.lying { width: calc(100vw - 8.6rem); margin: -1rem 0 -.4rem -2.4rem; } }
 .start .langs button { min-height: 2.9rem; } .start .langs button[aria-pressed="true"] { min-height: 4rem; }
 .start { grid-template-rows: auto 1fr auto; } .start .go { position: sticky; bottom: 0; background: var(--sun); }
+
+/* ---- The reports on Home ---- */
+.reports { background: var(--pen); color: #fff; padding: 1.4rem var(--edge) var(--edge); }
+.seven > p { font-weight: 600; } .seven h2 { font-size: clamp(2.2rem, 10.5vw, 2.8rem); margin-top: .35rem; }
+.seven .reg { margin-top: 1.1rem; color: var(--ink); } .reports .btn { width: 100%; margin-top: 1rem; }
+.lab { margin-top: 1.4rem; padding: 1.15rem; background: var(--white); color: var(--ink); } .lab p { margin-top: .5rem; } .lab .test { border-top: 0; padding: 1rem 0 0; }
 
 /* ---- Speak ---- */
 .talk { min-height: 100dvh; } .talk .top { display: flex; align-items: center; justify-content: space-between; }
@@ -51,7 +56,8 @@ button.play { text-align: left; } .play:disabled { opacity: .7; } .wide { width:
   .now h1 { font-size: clamp(5rem, 7vw, 6.4rem); } .home .now { padding-bottom: 2rem; } .now .low { position: relative; z-index: 1; } .now .fig { pointer-events: none; z-index: -1; width: 30rem; margin: 0; right: -3rem; bottom: -2rem; }
   .now h1 { max-width: 10ch; } .now .fig.lying { width: 23rem; right: -1.4rem; bottom: 1rem; }
   @media (max-width: 85rem) { .now .low { grid-template-columns: 13.5rem 1fr; } }
-  .home .install { grid-column: 1 / -1; padding-top: 1.5rem; }
+  .home { grid-template-rows: auto auto; gap: 3rem 3.5rem; } .home .now { grid-row: 1; } .home .pad.eat { padding-top: 0; } .home .install { grid-column: 1 / -1; }
+  .reports { display: flex; flex-direction: column; padding: 2rem 1.6rem 1.6rem; } .seven h2 { font-size: 2.7rem; } .seven.none h2 { font-size: 4rem; } .lab { margin-top: auto; padding: 1.3rem 1.4rem 1.4rem; } .seven { padding-bottom: 1.6rem; }
   .talk { grid-template-rows: auto 1fr auto; } .talk .top { padding: 1.25rem 3rem; } .you { padding-top: 1rem; } .back { padding: 4rem 3rem; } .back .big, .back .big.in { font-size: 3rem; } .back .fig { width: min(24rem, 45dvh); }
   .inbox { padding: 1.2rem 1.5rem 1.8rem; } .askdoc { margin-inline: 0; padding: 1.4rem 1.6rem; }
   .nav { gap: 1.6rem; }

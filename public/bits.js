@@ -15,6 +15,11 @@ export function thali({ grain, protein, vegetable, dairy, fruit }, label = true)
   <ellipse cx="158" cy="219" rx="82" ry="45" fill="none" stroke="#bcc8cf" stroke-width="2" stroke-dasharray="3 6"/>${size > .1 ? `<g transform="translate(158 219) scale(${size.toFixed(3)}) translate(-158 -219)"><ellipse cx="128" cy="216" rx="50" ry="41" fill="#fffdf6"/><ellipse cx="189" cy="223" rx="47" ry="39" fill="#f8f4e6"/><path d="M92 204q30-20 66-4M160 208q26-16 58-2" stroke="#e4ddc7" stroke-width="3" fill="none"/></g>` : ''}${label ? '<text x="158" y="224">Rice, idli, roti</text>' : ''}
   ${bowl(70, 128, 40, protein, '#c8661c', 'Dal, egg', 1)}${bowl(124, 66, 36, vegetable, '#3f7f3b', 'Veg', 1)}${bowl(200, 66, 36, dairy, '#fff8e6', 'Curd')}${bowl(252, 128, 40, fruit, '#d1373a', 'Fruit', 1)}</svg>`;
 }
+// The normal part is always the middle of the line, so one look is enough.
+export function scale(t, about = true) {
+  const { value, low, high } = t, span = low !== undefined && high !== undefined ? high - low : (high ?? low) * 0.6 || 1, from = Math.min(value, low ?? high - span) - span * 0.35, to = Math.max(value, high ?? low + span) + span * 0.35, at = (x) => Math.max(0, Math.min(100, ((x - from) / (to - from)) * 100)), bad = t.flag !== 'fine';
+  return `<div class="test"><div class="head"><h3>${esc(t.name)}</h3><b class="${bad ? 'miss' : ''}">${esc(value)} ${esc(t.unit)}</b></div><div class="scale"><i style="left:${low === undefined ? 0 : at(low)}%;right:${high === undefined ? 0 : 100 - at(high)}%"></i><u class="${bad ? 'bad' : ''}" style="left:${at(value)}%"></u></div><div class="ends"><span>${{ low: 'Low', high: 'High', fine: 'In range' }[t.flag]}</span><span>Normal ${esc(t.range)}</span></div>${about && t.about ? `<p>${esc(t.about)}</p>` : ''}</div>`;
+}
 export const LANGS = [['te-IN', 'తెలుగు'], ['hi-IN', 'हिन्दी'], ['ta-IN', 'தமிழ்'], ['kn-IN', 'ಕನ್ನಡ'], ['ml-IN', 'മലയാളം'], ['mr-IN', 'मराठी'], ['bn-IN', 'বাংলা'], ['gu-IN', 'ગુજરાતી'], ['pa-IN', 'ਪੰਜਾਬੀ'], ['od-IN', 'ଓଡ଼ିଆ'], ['en-IN', 'English']];
 export const lang = () => (LANGS.some(([k]) => k === localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'te-IN');
 export const langName = () => LANGS.find(([k]) => k === lang())[1];

@@ -10,7 +10,7 @@ export function nextThing({ today, hour, minute = 0, book, plan, moves, food, ne
   const habit = nextUp(book, today, hour), late = hour >= 22 || hour < 4;
   // The person's own time decides what comes first: well before it, the open habits; then the exercise.
   const time = plan.times[d], wait = time ? minutesOf(time) - hour * 60 - minute : 0, first = `Start with ${names[0]}. The whole thing takes about ${Math.max(5, left.length * 2)} minutes.`;
-  if (!plan.set && !late) return { type: 'plan', title: 'Pick your own days.', say: 'Say when you can exercise, and at what time. The coach follows your week.' };
+  if (!plan.set && !late) return { type: 'plan', title: 'Pick your own days.', say: 'Say on which days you can exercise, at home or in the gym. The coach follows your week.' };
   if (left.length && !late && !(wait > 60 && habit && left.length === ids.length)) return { type: 'exercise', ids: left, title: left.length < ids.length ? `${left.length} more and ${DAYS[kind].name.toLowerCase()} day is done.` : wait > 0 ? `${DAYS[kind].name} day at ${timeText(time)}.` : `${DAYS[kind].name} day. ${left.length} ${left.length === 1 ? 'exercise' : 'exercises'}.`, say: wait < -60 && left.length === ids.length ? `Your time was ${timeText(time)}. It still counts now. ${first}` : first };
   const later = left.length && wait > 60 ? ` ${DAYS[kind].name} day is at ${timeText(time)}.` : '';
   if (habit) {

@@ -1,6 +1,6 @@
 // Health: a lab report in simple words, and the few numbers worth writing down.
 import { everything, keepFresh } from '/all.js';
-import { esc, lang, langName, post } from '/bits.js';
+import { esc, lang, langName, post, scale } from '/bits.js';
 import { dayKey } from '/habits.js';
 import { addNumber, health, latest, NUMBERS } from '/keep.js';
 import { hush, play, wake } from '/sound.js';
@@ -9,18 +9,12 @@ const $ = (id) => document.getElementById(id), PLAY = '<i><svg viewBox="0 0 24 2
 const date = (k, year) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', ...(year && { year: 'numeric' }), timeZone: 'UTC' }).format(new Date(`${k}T00:00Z`));
 let voice = null; // the spoken explanation, kept only while this page is open
 
-// The normal part is always the middle of the line, so one look is enough.
-function scale(t) {
-  const { value, low, high } = t, span = low !== undefined && high !== undefined ? high - low : (high ?? low) * 0.6 || 1, from = Math.min(value, low ?? high - span) - span * 0.35, to = Math.max(value, high ?? low + span) + span * 0.35, at = (x) => Math.max(0, Math.min(100, ((x - from) / (to - from)) * 100)), bad = t.flag !== 'fine';
-  return `<div class="test"><div class="head"><h3>${esc(t.name)}</h3><b class="${bad ? 'miss' : ''}">${esc(value)} ${esc(t.unit)}</b></div><div class="scale"><i style="left:${low === undefined ? 0 : at(low)}%;right:${high === undefined ? 0 : 100 - at(high)}%"></i><u class="${bad ? 'bad' : ''}" style="left:${at(value)}%"></u></div><div class="ends"><span>${{ low: 'Low', high: 'High', fine: 'In range' }[t.flag]}</span><span>Normal ${esc(t.range)}</span></div>${t.about ? `<p>${esc(t.about)}</p>` : ''}</div>`;
-}
-
 function draw() {
   const { health: book, today } = everything(), r = book.report, off = r?.tests.filter((t) => t.flag === 'low' || t.flag === 'high') ?? [], rest = r?.tests.filter((t) => t.flag === 'fine' || t.flag === 'unknown') ?? [], words = ['', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things'];
   $('report').innerHTML = !r ? `<h1>Understand your lab report</h1><p class="lead">Take a photo of it. You get every result against its normal range, in simple words, and you can hear it in ${esc(langName())}.</p><button type="button" class="btn wide" data-act="add">Add a lab report</button><button type="button" class="link" data-act="sample">Try it with a made-up report</button><p class="quiet small">We ask before anything is sent. This explains a report. It is not a diagnosis.</p>`
     : `<h1>${off.length ? `${words[off.length] ?? `${off.length} things`} to ask your doctor` : 'Every compared result is in its range'}</h1><p class="lead quiet">${r.sample ? 'From a made-up report. ' : `From your lab report${r.date ? ` of ${date(r.date, true)}` : ''}. `}This explains the report. It is not a diagnosis. If you feel unwell, see a doctor even when the numbers look fine.</p>
     ${r.say ? `<button type="button" class="play" data-act="hear">${PLAY}<span>Hear it explained in ${esc(r.lang)}</span></button><p class="lead" hidden id="words">${esc(r.say)}</p>` : ''}
-    <div class="gap">${off.map(scale).join('')}</div>
+    <div class="gap">${off.map((t) => scale(t)).join('')}</div>
     ${rest.length ? `<details class="fine" ${off.length ? '' : 'open'}><summary>${rest.length} other ${rest.length === 1 ? 'result' : 'results'}</summary><dl>${rest.map((t) => `<dt>${esc(t.name)}</dt><dd>${esc(t.value)} ${esc(t.unit)}<br><span class="quiet">${t.flag === 'fine' ? 'In range' : 'Range not clear'}</span></dd>`).join('')}</dl></details>` : ''}
     ${off.length && r.questions.length ? `<div class="askdoc"><h3>Ask your doctor</h3><ul lang="${esc(r.code.slice(0, 2))}">${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
     <button type="button" class="btn wide" data-act="add">Add another report</button><button type="button" class="link" data-act="forget">Remove this report</button>`;

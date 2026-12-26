@@ -76,3 +76,14 @@ test('setting the week again keeps the exercises of a day that did not change', 
   const p = freshPlan(T); startWeek(p, [at('06:00', 'push'), at('06:00', 'pull'), ...Array(5).fill(null)], HOME, T); setIds(p, 0, ['push_up']); setIds(p, 1, ['superman']);
   startWeek(p, [at('07:00', 'push'), at('07:00', 'legs'), ...Array(5).fill(null)], HOME, '2026-12-30'); assert.deepEqual(p.own, { 0: ['push_up'] }); assert.equal(p.from, T);
 });
+test('a mixed week: gym days get gym exercises, home days home ones, and a time is optional', () => {
+  const p = freshPlan(T), day = (where) => ({ kind: 'push', time: '', where });
+  startWeek(p, [day('gym'), null, day('home'), null, day(''), null, null], { place: 'mix', level: 2 }, T);
+  assert.deepEqual([p.times, p.where], [Array(7).fill(''), ['gym', '', 'home', '', 'home', '', '']]);
+  for (const id of idsFor(p, 2, moves)) assert.ok(canDo(by[id], { place: 'home' }), id);
+  assert.deepEqual(idsFor(p, 0, moves), exercisesFor('push', moves, { place: 'gym', level: 2, turn: 0 }));
+  setIds(p, 0, ['push_up']); swapDays(p, 0, 1); assert.deepEqual([p.where[1], p.where[0], p.own[1]], ['gym', '', ['push_up']]); // the place goes along with the day
+  startWeek(p, p.days.map((k, i) => (k === 'rest' ? null : { kind: k, time: '', where: p.where[i] })), { place: 'mix', level: 2 }, T); assert.deepEqual(p.own[1], ['push_up']);
+  const m = new Map(), s = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; s.setItem('plan', JSON.stringify({ v: 1, from: T, days: Array(7).fill('push'), times: Array(7).fill(''), set: true, place: 'gym', gear: [], level: 1, own: {}, done: {} })); // from before there was a mix
+  assert.equal(idsFor(loadPlan(T, s), 0, moves).length, 4);
+});
