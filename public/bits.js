@@ -9,7 +9,7 @@ export function tally(goal, n, red) {
 }
 // A steel thali seen from above. Each bowl fills as the day goes on.
 export function thali({ grain, protein, vegetable, dairy, fruit }, label = true) {
-  const bowl = (x, y, r, full, colour, name, dark) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#b4c1c9"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="#e6ecef"/><circle cx="${x}" cy="${y}" r="${(r - 7) * Math.sqrt(full)}" fill="${colour}"/>${label ? `<text x="${x}" y="${y + 4}" ${full > .4 && dark ? 'style="fill:#fff"' : ''}>${name}</text>` : ''}`;
+  const bowl = (x, y, r, full, colour, name, dark) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#b4c1c9"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="#e6ecef"/><circle cx="${x}" cy="${y}" r="${(r - 7) * Math.sqrt(full)}" fill="${colour}"/>${label ? `<text x="${x}" y="${y + 4}" ${full > (name.length > 5 ? .45 : .2) && dark ? 'style="fill:#fff"' : ''}>${name}</text>` : ''}`;
   const size = Math.sqrt(grain), say = (n) => (n > .95 ? 'full' : n > .05 ? `${Math.round(n * 100)} percent` : 'empty');
   return `<svg class="thali" viewBox="0 0 320 320" role="img" aria-label="Today's plate: grains ${say(grain)}, dal and protein ${say(protein)}, vegetables ${say(vegetable)}, curd ${say(dairy)}, fruit ${say(fruit)}"><circle cx="160" cy="160" r="156" fill="#aebbc4"/><circle cx="160" cy="160" r="150" fill="#d3dce1"/><circle cx="160" cy="160" r="138" fill="none" stroke="#bcc8cf" stroke-width="2"/>
   <ellipse cx="158" cy="219" rx="82" ry="45" fill="none" stroke="#bcc8cf" stroke-width="2" stroke-dasharray="3 6"/>${size > .1 ? `<g transform="translate(158 219) scale(${size.toFixed(3)}) translate(-158 -219)"><ellipse cx="128" cy="216" rx="50" ry="41" fill="#fffdf6"/><ellipse cx="189" cy="223" rx="47" ry="39" fill="#f8f4e6"/><path d="M92 204q30-20 66-4M160 208q26-16 58-2" stroke="#e4ddc7" stroke-width="3" fill="none"/></g>` : ''}${label ? '<text x="158" y="224">Rice, idli, roti</text>' : ''}
@@ -21,8 +21,9 @@ export const langName = () => LANGS.find(([k]) => k === lang())[1];
 
 // Sends to our own service. Errors come back as words a person can act on.
 export async function post(path, body) {
+  const pass = await import('/cloud.js').then((cloud) => cloud.pass()); // shows our service who is asking
   let res;
-  try { res = await fetch(path, { method: 'POST', ...(body instanceof FormData ? { body } : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
+  try { res = await fetch(path, { method: 'POST', headers: { ...(pass && { authorization: `Bearer ${pass}` }), ...(!(body instanceof FormData) && { 'content-type': 'application/json' }) }, body: body instanceof FormData ? body : JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? 'That did not work. Try again.');
   return data;

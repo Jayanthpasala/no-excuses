@@ -1,0 +1,29 @@
+/* Food: a steel tiffin carrier on a banana leaf. Each tier is one meal; what is in it shows above the rim. */
+body, html { background: var(--white); }
+main.eat { max-width: none; --leaf: #1f5a3a; --rim: #8fa0ab; }
+.leaf { position: relative; overflow: hidden; color: #fff; padding: 1.4rem var(--edge) 1.8rem; background: var(--leaf); }
+.leaf::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(98deg, transparent 0 1.55rem, rgb(255 255 255 / .055) 1.55rem 1.7rem); pointer-events: none; } .leaf > * { position: relative; }
+.leaf h1 { font-size: 3.7rem; line-height: .9; } #need { margin-top: .5rem; font-size: 1.15rem; }
+.bar { height: .8rem; margin-top: .9rem; background: rgb(0 0 0 / .28); border-radius: .4rem; overflow: hidden; } .bar i { display: block; height: 100%; background: #fff; border-radius: .4rem; transition: width .5s ease-out; }
+.put { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.1rem; } .put .btn { padding: 0 .6rem; }
+.fine { margin-top: .6rem; padding: 0; border: 0; font-size: 1rem; line-height: 1.35; color: #d8e6dd; } .fine:empty { display: none; } .fine.bad { color: #fff; font-weight: 650; } .undo { font-size: 1.1rem; font-weight: 600; color: #fff; } .undo .link { margin-left: .4rem; }
+
+.tiffin { position: relative; margin: 1.3rem auto 0; max-width: 30rem; padding: 0 1.05rem; }
+.grip { display: block; width: calc(100% + 2.1rem); margin: 0 -1.05rem; height: 3.4rem; } .grip path { fill: none; stroke: var(--rim); stroke-width: 9; vector-effect: non-scaling-stroke; } .grip .hold { stroke: #20292f; stroke-width: 15; stroke-linecap: round; }
+.tiffin::before, .tiffin::after { content: ""; position: absolute; top: 3.35rem; bottom: .8rem; width: 9px; background: var(--rim); left: calc((100% + 0px) * .0667 - 4.5px); left: calc(6.667% - 4.5px); } .tiffin::after { left: auto; right: calc(6.667% - 4.5px); }
+.tier { position: relative; z-index: 1; color: var(--ink); } .tier + .tier { margin-top: .35rem; }
+.box { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; padding: .95rem 1rem .75rem; background: linear-gradient(90deg, #aab7bf, #e9eff2 16%, #d9e1e6 62%, #a9b6be); border-radius: .2rem .2rem 1.1rem 1.1rem; }
+.box::before { content: ""; position: absolute; inset: 0 -.3rem auto; height: .42rem; border-radius: .25rem; background: linear-gradient(90deg, #8b9aa4, #f7fafb 20%, #b9c5cc 70%, #84939d); }
+.box h3 { font-size: 1.55rem; font-stretch: 78%; } .sum { font-weight: 600; font-variant-numeric: tabular-nums; } .tier:not(.full) .sum { font-weight: 450; color: #40505b; } .box small { grid-column: 1 / -1; font-size: 1rem; color: #40505b; }
+.heap { display: flex; gap: 0; height: 0; margin: 0 .75rem; align-items: flex-end; } .full .heap { height: 1.25rem; margin-top: .75rem; margin-bottom: -.25rem; }
+.heap i { height: 100%; min-width: 1.6rem; margin-right: -.4rem; border-radius: 50% 50% 0 0 / 95% 95% 0 0; background: #b98a5a; } .heap i:nth-child(even) { height: 78%; } .heap .grain { background: #fffdf3; } .heap .protein { background: #d9731f; } .heap .vegetable { background: #6cb158; } .heap .fruit { background: #e0484b; } .heap .dairy { background: #fff3cf; }
+.fresh .heap i { animation: fill .5s ease-out both; transform-origin: bottom; } @keyframes fill { from { transform: scaleY(0); } }
+.box ul { grid-column: 1 / -1; list-style: none; margin: .2rem 0 0; padding: 0; } .box li { display: grid; grid-template-columns: 1fr auto 2.75rem; align-items: center; min-height: 2.9rem; border-top: 1px solid #a3b1ba; } .box li b { font-size: 1.15rem; font-weight: 600; line-height: 1.2; } .box li b::first-letter { text-transform: uppercase; } .box li span { font-variant-numeric: tabular-nums; }
+.box li button { display: grid; place-items: center; min-height: 2.75rem; margin-right: -.6rem; } .box li svg { width: 1rem; fill: none; stroke: #40505b; stroke-width: 2.6; stroke-linecap: round; }
+
+.table { padding: 1.8rem var(--edge) 1.5rem; } .table h2 { font-size: 2.4rem; max-width: 16ch; } #plate { max-width: 22rem; margin: 1.1rem auto 0; } #help { margin-top: 1.1rem; } #help p { margin-bottom: .7rem; font-size: 1.15rem; } #help .btn { width: 100%; }
+@media (min-width: 60rem) {
+  body { padding: 0; } .nav { padding: 0 3rem; } main.eat { padding: 0; display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100dvh - 5rem); } .leaf { padding: 2.2rem 3rem 3rem; } .leaf h1 { font-size: 5.6rem; } .put { max-width: 24rem; } .leaf .bar { max-width: 30rem; } .tiffin { margin-left: 0; margin-top: 1.8rem; }
+  .table { padding: 2.6rem 3rem; position: sticky; top: 0; align-self: start; } .table h2 { font-size: 3.4rem; } #plate { max-width: min(27rem, 54dvh); margin: 1.4rem 0 0; } #help .btn { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .fresh .heap i { animation: none; } .bar i { transition: none; } }
