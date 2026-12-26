@@ -6,6 +6,8 @@ import { createServer } from 'node:http';
 import { createServer as createSafeServer } from 'node:https';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { networkInterfaces } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 
@@ -21,11 +23,14 @@ async function savePoints(req, res) {
   await writeFile(`../recordings/${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}${PHONE ? '-phone' : ''}.json`, Buffer.concat(chunks));
   res.writeHead(204).end();
 }
-async function sendFile(url, res) {
+const small = {}; // big text files go over the Wi-Fi packed
+async function sendFile(url, res, packed = false) {
   try {
     const path = normalize(url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)), file = await readFile(join('public', path));
-    res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
-    res.end(file);
+    const type = types[extname(path)] || 'application/octet-stream', pack = packed && file.length > 2000 && /text|json|wasm|svg/.test(type);
+    if (pack && !small[path]?.raw.equals(file)) small[path] = { raw: file, body: await promisify(gzip)(file, { level: 6 }) };
+    res.writeHead(200, { 'content-type': type, ...(pack && { 'content-encoding': 'gzip' }) });
+    res.end(pack ? small[path].body : file);
   } catch { res.writeHead(404).end('Not found'); }
 }
 const own = (req, scheme) => req.method === 'POST' && req.headers.origin === `${scheme}://${req.headers.host}`;
@@ -66,7 +71,8 @@ if (!PHONE) {
     if (same(url.searchParams.get('code') ?? '')) return res.writeHead(302, { location: url.pathname, 'set-cookie': `code=${code}; HttpOnly; Secure; SameSite=Lax; Path=/` }).end();
     if (!same(/(?:^|; )code=([0-9a-f]+)/.exec(req.headers.cookie ?? '')?.[1])) return res.writeHead(403).end('Open the full link again.');
     if (url.pathname === '/save-points' && own(req, 'https')) return savePoints(req, res);
+    if (url.pathname === '/note' && own(req, 'https')) { let said = ''; for await (const part of req) if (said.length < 500) said += part; console.log(new Date().toLocaleTimeString('en-IN'), said.slice(0, 500).replace(/[^\x20-\x7e]/g, ' ')); return res.writeHead(204).end(); }
     if (own(req, 'https') && SERVICES[url.pathname]) return serve(url, req, res);
-    return req.method === 'GET' ? sendFile(url, res) : res.writeHead(404).end();
+    return req.method === 'GET' ? sendFile(url, res, /gzip/.test(req.headers['accept-encoding'] ?? '')) : res.writeHead(404).end();
   }).listen(3443, home, () => console.log(`https://${home}:3443/?code=${code}`));
 }

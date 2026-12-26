@@ -6,7 +6,7 @@ import { showDrawing } from '/drawing.js';
 import { dayKey, setDone } from '/habits.js';
 import { amountOf, changePlan, DAYS, freshPlan, idsFor, loadPlan, markDone, setOf, weekdayOf } from '/plan.js';
 import { drawStills, stillHtml } from '/still.js';
-import { getLighter, getTracker, look } from '/tracker.js';
+import { getLighter, getTracker, look, onProgress } from '/tracker.js';
 
 const $ = (id) => document.getElementById(id);
 const [{ moves }, lines] = await Promise.all(['/moves.json', '/voice/lines.json'].map(async (f) => (await fetch(f)).json()));
@@ -15,6 +15,12 @@ const video = $('video'), canvas = $('lines'), ctx = canvas.getContext('2d');
 const REST = 20, PACE = 3200; // seconds between exercises, and the time of one rep when only counting along
 // On this computer or the home network only: the points are kept (no picture), so a wrong count can be replayed and fixed.
 const KEEPS = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+
+// While testing on a phone, each step is told to the computer that runs the app, so a phone that gets stuck can be helped.
+const opened = performance.now(), note = (step) => { if (KEEPS && location.protocol === 'https:') fetch('/note', { method: 'POST', body: `${((performance.now() - opened) / 1000).toFixed(1)}s ${step}` }).catch(() => {}); };
+note(`opened ${navigator.userAgent}`);
+addEventListener('error', (e) => note(`error ${e.message}`));
+addEventListener('unhandledrejection', (e) => note(`error ${e.reason}`));
 
 // The coach may ask for a small number: #squat:3
 const few = {}, asked = location.hash.slice(1).split(',').map((x) => { const [id, n] = x.split(':'); if (n > 0 && n <= 50) few[id] = Math.round(n); return id; }).filter((id) => by[id]);
@@ -29,7 +35,7 @@ $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.som
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
 $('lang').value = localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
 if (!$('lang').value) $('lang').value = 'en-IN'; // the exercise voice is recorded in three languages
-if (watched.length) getTracker().catch(console.error); // gets ready while the person is still reading
+if (watched.length) getTracker().then(() => note(`tracker ready, processor only: ${localStorage.getItem('nogpu') === '1'}`), (error) => { note(`tracker failed ${error}`); console.error(error); }); // gets ready while the person is still reading
 
 // ---- Voice: every line is loaded before the start, so it plays at once ----
 let audio, clips = {}, clipsFor, voice = null, turn = {};
@@ -78,11 +84,25 @@ async function begin() {
       $('status').textContent = 'Opening the camera…';
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
     }
+    note('camera allowed');
     $('status').textContent = 'Getting the coach ready…';
-    [, tracker] = await Promise.all([loadVoice($('lang').value), watched.length ? getTracker() : null]);
-    if (stream) { video.srcObject = stream; await video.play(); fit(); }
+    if (watched.length) onProgress((n) => { $('status').textContent = n < 99 ? `Getting the coach ready, ${n}%. This is only slow the first time.` : 'Almost ready…'; });
+    [, tracker] = await Promise.all([loadVoice($('lang').value).then(() => note('voice ready')), watched.length ? getTracker() : null]);
+    onProgress(() => {});
+    if (stream) {
+      $('setup').hidden = true;
+      $('room').hidden = false; // some phones never start a video that is not on the screen
+      video.srcObject = stream;
+      await Promise.race([video.play(), new Promise((go) => setTimeout(go, 4000))]);
+      note(`video ${video.videoWidth}x${video.videoHeight}`);
+      fit();
+    }
   } catch (error) {
+    onProgress(() => {});
+    note(`stopped ${error.name} ${error.message}`);
     close();
+    $('setup').hidden = false;
+    $('room').hidden = true;
     $('status').textContent = !navigator.mediaDevices ? 'This link cannot use the camera. Open the https link.' : { NotAllowedError: 'I need your camera. Allow it in the browser and try again.', NotFoundError: 'No camera found on this device.', NotReadableError: 'Another app is using the camera. Close it and try again.' }[error.name] ?? 'The coach did not load. Check your connection and try again.';
     console.error(error);
     return;
@@ -166,6 +186,7 @@ function tick() {
   lastTime = video.currentTime;
   const points = look(tracker, video);
   took.push(performance.now() - now);
+  if (took.length === 25) note(`one look takes ${Math.round(took.slice(5).sort((a, b) => a - b)[10])} ms, person seen: ${!!points.image}`);
   if (took.length === 25) quicken();
   if (KEEPS && tape.length < 20000) tape.push([Math.round(now), ...(points.image ?? []).flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, points.world[i].x, points.world[i].y, points.world[i].z].map((v) => +v.toFixed(3)))]);
   const seen = checker.feed(points.world, points.image, now, video.videoWidth / video.videoHeight);
