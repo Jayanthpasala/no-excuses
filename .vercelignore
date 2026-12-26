@@ -5,3 +5,5 @@ public/test.css
 tests
 tools
 dev.mjs
+firebase.json
+firestore.rules

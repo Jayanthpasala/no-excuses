@@ -9,7 +9,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import { networkInterfaces } from 'node:os';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 
 const PHONE = process.argv[2] === 'phone', PORT = Number(process.env.PORT) || 3000;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -23,13 +23,16 @@ async function savePoints(req, res) {
   await writeFile(`../recordings/${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}${PHONE ? '-phone' : ''}.json`, Buffer.concat(chunks));
   res.writeHead(204).end();
 }
+const HEADERS = Object.fromEntries(JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers.map(({ key, value }) => [key, value])), PUBLIC = resolve('public') + sep; // the same rules as on the web
 const small = {}; // big text files go over the Wi-Fi packed
 async function sendFile(url, res, packed = false) {
   try {
-    const path = normalize(url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)), file = await readFile(join('public', path));
+    const path = normalize(url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)), full = resolve(join('public', path));
+    if (!full.startsWith(PUBLIC)) throw new Error('outside the app');
+    const file = await readFile(full);
     const type = types[extname(path)] || 'application/octet-stream', pack = packed && file.length > 2000 && /text|json|wasm|svg/.test(type);
     if (pack && !small[path]?.raw.equals(file)) small[path] = { raw: file, body: await promisify(gzip)(file, { level: 6 }) };
-    res.writeHead(200, { 'content-type': type, ...(pack && { 'content-encoding': 'gzip' }) });
+    res.writeHead(200, { ...HEADERS, 'content-type': type, ...(pack && { 'content-encoding': 'gzip' }) });
     res.end(pack ? small[path].body : file);
   } catch { res.writeHead(404).end('Not found'); }
 }
@@ -38,6 +41,8 @@ const safely = (serve) => (req, res) => serve(req, res).catch((error) => { conso
 const own = (req, scheme) => req.method === 'POST' && req.headers.origin === `${scheme}://${req.headers.host}`;
 
 for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
+const { GET: login } = await import('./api/login.js');
+const sendLogin = async (res) => { const answer = login(); res.writeHead(answer.status, { 'content-type': 'application/json' }); res.end(await answer.text()); };
 const SERVICES = Object.fromEntries(await Promise.all(['talk', 'photo', 'report', 'week'].map(async (name) => [`/api/${name}`, (await import(`./api/${name}.js`)).POST])));
 async function serve(url, req, res) {
   const chunks = [];
@@ -50,9 +55,11 @@ async function serve(url, req, res) {
 
 if (!PHONE) {
   createServer(safely(async (req, res) => {
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) return res.writeHead(403).end(); // another site pretending to be this computer
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (req.method === 'POST' && SERVICES[url.pathname]) return serve(url, req, res);
     if (url.pathname === '/save-points' && own(req, 'http')) return savePoints(req, res);
+    if (url.pathname === '/api/login') return sendLogin(res);
     return sendFile(url, res);
   })).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}${process.env.SARVAM_API_KEY ? '' : '\nNo Sarvam key found, so Speak, food photos, lab reports and the spoken week will not work. Put it in .env.'}`));
 } else {
@@ -75,6 +82,7 @@ if (!PHONE) {
     if (url.pathname === '/save-points' && own(req, 'https')) return savePoints(req, res);
     if (url.pathname === '/note' && own(req, 'https')) { let said = ''; for await (const part of req) if (said.length < 500) said += part; console.log(new Date().toLocaleTimeString('en-IN'), said.slice(0, 500).replace(/[^\x20-\x7e]/g, ' ')); return res.writeHead(204).end(); }
     if (own(req, 'https') && SERVICES[url.pathname]) return serve(url, req, res);
+    if (url.pathname === '/api/login') return sendLogin(res);
     return req.method === 'GET' ? sendFile(url, res, /gzip/.test(req.headers['accept-encoding'] ?? '')) : res.writeHead(404).end();
   })).listen(3443, home, () => console.log(`https://${home}:3443/?code=${code}`));
 }

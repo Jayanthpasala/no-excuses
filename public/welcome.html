@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://*.firebaseapp.com; script-src 'self' https://www.gstatic.com/firebasejs/12.7.0/ https://apis.google.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com">
+<title>No Excuses: a coach that answers back</title>
+<meta name="description" content="A coach that watches your exercise, counts it, corrects it and answers your excuses in eleven Indian languages.">
+<meta name="theme-color" content="#ffb300">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/welcome.css">
+</head>
+<body class="full front">
+<main>
+<section class="argue" aria-labelledby="ask">
+  <p class="brand">No Excuses</p>
+  <h1 id="ask">Give me your best excuse.</h1>
+  <ul class="excuses" id="excuses"></ul>
+  <div class="answer">
+    <div class="tongues" id="tongues" role="group" aria-label="Language of the coach"></div>
+    <p class="reply" id="reply" role="status">Tap one. I have heard them all.</p>
+    <p class="also" id="also"></p>
+    <div class="fig" id="fig" aria-hidden="true"></div>
+  </div>
+  <div class="enter"><p role="alert" class="oops"></p><button type="button" class="btn google" data-in disabled>Continue with Google</button><p>For people 18 and older.</p></div>
+</section>
+
+<section class="does">
+  <div class="one watch"><div class="fig" id="squat" aria-hidden="true"></div><div><h2>It counts only the real ones</h2><p>Stand your phone up and start. It counts each one, and tells you when you go only half way. The camera picture never leaves your phone.</p></div></div>
+  <div class="one"><div class="pic" id="plate"></div><div><h2>“Two idlis and a glass of milk”</h2><p>Say it like you would tell a friend. Your plate fills up through the day, and you see what is missing.</p></div></div>
+  <div class="one"><div class="pic strokes" id="marks"></div><div><h2>One small thing, one stroke</h2><p>Water, a walk, ten pages. Mark them as you go, and see at the end of the week which day always gets away.</p></div></div>
+  <div class="one"><div class="pic"><svg viewBox="0 0 320 130" role="img" aria-label="Example: haemoglobin 11.2, below the normal range of 13 to 17"><text x="0" y="22" class="t">Haemoglobin</text><path d="M4 80H316" stroke="#bccad3" stroke-width="12" stroke-linecap="round"/><path d="M130 80H250" stroke="#1f3fae" stroke-width="12"/><path d="M70 60V100" stroke="#cf123c" stroke-width="7" stroke-linecap="round"/><text x="70" y="52" class="n" text-anchor="middle">11.2</text><text x="190" y="116" class="s" text-anchor="middle">13 to 17 is normal</text></svg></div><div><h2>Your lab report, in simple words</h2><p>Take a photo. Hear which results are outside the range, and what to ask your doctor.</p></div></div>
+</section>
+
+<section class="speaks"><h2>One coach, eleven languages</h2><p id="langs"></p></section>
+
+<section class="last"><h2>No excuses left.</h2><div class="enter"><p role="alert" class="oops"></p><button type="button" class="btn google" data-in disabled>Continue with Google</button></div></section>
+<footer><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><span>The coach hears, thinks and speaks with Sarvam AI.</span></footer>
+</main>
+<script type="module" src="/welcome.js"></script>
+</body>
+</html>

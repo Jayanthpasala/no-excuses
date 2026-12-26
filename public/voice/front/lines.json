@@ -1,0 +1,86 @@
+{
+ "order": [
+  [
+   "tired",
+   "I am too tired today"
+  ],
+  [
+   "time",
+   "I have no time"
+  ],
+  [
+   "guests",
+   "Guests are coming"
+  ],
+  [
+   "rain",
+   "It is raining"
+  ]
+ ],
+ "lines": {
+  "tired": {
+   "en": {
+    "say": "Oh, tired today, huh? All that resting must really build up, so let's wake those calves up with five calf raises.",
+    "move": "calf_raise"
+   },
+   "hi": {
+    "say": "अरे, थकान का बहाना सुनकर मैंने भी अपनी skipping rope साइड में रख दी। चलो, बस chair squats को 5 बार करके देखते हैं।",
+    "english": "Hey, hearing the tiredness excuse made me put my skipping rope aside too. Come on, just try doing chair squats 5 times.",
+    "move": "chair_squat"
+   },
+   "te": {
+    "say": "ఈ రోజు చాలా అలసిపోయాననే excuse వింటే నేను అస్సలు నమ్మను, కానీ ఒక చిన్న పని చేస్తే మీ energy మళ్ళీ వస్తుంది. మీరు ఆ chair squats ఐదు సార్లు చేయండి.",
+    "english": "I don't believe this excuse that you are very tired today, but doing one small thing will bring your energy back. You do those chair squats five times.",
+    "move": "chair_squat"
+   }
+  },
+  "time": {
+   "en": {
+    "say": "Oh, you are busy saving the world today? That is a solid excuse. Can you march in place for five?",
+    "move": "march"
+   },
+   "hi": {
+    "say": "अरे, ये टाइम नहीं है वाला बहाना तो बहुत पुराना हो गया। चलो, बस पाँच squat कर लो।",
+    "english": "Hey, this no time excuse is getting really old. Come on, just do five squats.",
+    "move": "squat"
+   },
+   "te": {
+    "say": "అరె, టైమ్ లేదా? ఆ excuse వినగానే నాకు కొంచెం నవ్వొచ్చింది. సరే, కుర్చీ పట్టుకుని chair squats చేయండి, కేవలం ఐదు సార్లు.",
+    "english": "Hey, no time? That excuse made me chuckle a bit. Alright, hold a chair and do chair squats, just five times.",
+    "move": "chair_squat"
+   }
+  },
+  "guests": {
+   "en": {
+    "say": "Oh, so the guests are the official excuse today? I get it, you do not want to break a sweat before company arrives. Can you do five marches right now?",
+    "move": "march"
+   },
+   "hi": {
+    "say": "मेहमान आ रहे हैं, मतलब क्या आज कसरत से छुट्टी? चलो बस पाँच squat कर लो।",
+    "english": "Guests are coming, so does that mean today you get a holiday from exercise? Come on, just do five squats.",
+    "move": "squat"
+   },
+   "te": {
+    "say": "అరె చుట్టాలు వస్తున్నారు కదా, ఇల్లు clean చేయడానికి legs బాగా వాడతారు, అందుకే skip చేద్దామని excuse ఇస్తున్నారా? సరే కానీ ఒక్క చిన్న పని చేద్దాం, ఐదు సార్లు calf raise చేయి.",
+    "english": "Hey, guests are coming so you will be using your legs a lot to clean the house, are you making an excuse to skip because of that? Alright but let us do one tiny thing, do calf raise five times.",
+    "move": "calf_raise"
+   }
+  },
+  "rain": {
+   "en": {
+    "say": "Rain is just nature’s way of making you a soggy couch potato, isn’t it? Come on, do me five squats right now.",
+    "move": "squat"
+   },
+   "hi": {
+    "say": "अरे बारिश का बहाना? घर के अंदर से पानी टपकने की आवाज़ आ रही है क्या? बस तीन chair squats कर लो।",
+    "english": "Oh rain excuse? Is water dripping inside your house? Just do three chair squats.",
+    "move": "chair_squat"
+   },
+   "te": {
+    "say": "వర్షం పడుతోంది అని చెప్తే నన్ను మోసం చేయలేరు కదా, కేవలం పది steps on the spot చేయండి.",
+    "english": "You can't fool me by saying it's raining, just do ten steps on the spot.",
+    "move": "march"
+   }
+  }
+ }
+}

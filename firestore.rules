@@ -1,0 +1,23 @@
+rules_version = '2';
+// Each person has six small notebooks and can open only their own.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /people/{uid}/books/{name} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function good() {
+        return name in ['habits', 'plan', 'food', 'health', 'excuses', 'prefs']
+          && request.resource.data.keys().hasOnly(['text', 'at']) && request.resource.data.keys().hasAll(['text', 'at'])
+          && request.resource.data.text is string && request.resource.data.text.size() < 900000
+          && request.resource.data.at == request.time;
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && good();
+    }
+    // The app's daily spending count. Only the server knows the address (METER_KEY). This is its SHA-256 fingerprint; make your own for your copy. It can only grow, and nobody can read it from outside.
+    match /meter/{key}/days/{day} {
+      function ours() { return hashing.sha256(key).toHexString().lower() == '9d4f7ee4656ef35318c0d6559b48682001cf41e0d9d3d81ae99f632a32f8ca0a'; }
+      allow create: if ours() && request.resource.data.keys().hasOnly(['paise']) && request.resource.data.paise is int && request.resource.data.paise > 0;
+      allow update: if ours() && request.resource.data.keys().hasOnly(['paise']) && request.resource.data.paise is int && request.resource.data.paise > resource.data.paise;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+/* The two questions after login, and the two pages to read. */
+.first { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--sun); padding: 1.4rem var(--edge) calc(1.3rem + env(safe-area-inset-bottom)); }
+.first h1 { font-size: clamp(3.2rem, 15.5vw, 4.4rem); line-height: .88; margin-top: .6rem; max-width: 12ch; } .first .ask1 > p { font-size: 1.15rem; font-weight: 600; } .first .lead { font-size: 1.25rem; line-height: 1.35; margin-top: 1.2rem; max-width: 32ch; }
+.picks2 { align-self: end; margin: 2rem calc(var(--edge) * -1) 0; } .picks2 > * { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 5.5rem; padding: .6rem var(--edge); border-top: 2px solid rgb(21 32 43 / .16); text-align: left; text-decoration: none; font-size: 2.3rem; font-weight: 700; font-stretch: 78%; line-height: 1; }
+.picks2:not(.two) > :first-child { background: var(--ink); color: #fff; border: 0; min-height: 7rem; font-size: 3rem; }
+.picks2.two > * { font-size: 1.05rem; font-weight: 450; font-stretch: 100%; line-height: 1.3; } .picks2.two b { display: block; font-size: 2rem; font-weight: 700; font-stretch: 78%; line-height: 1.1; } .picks2.two svg { height: 2.5rem; flex: none; overflow: visible; } .picks2.two u { font-weight: 650; text-underline-offset: .25em; text-decoration-thickness: 2px; }
+.picks2 .pen { stroke-width: 5; }
+.first .do { align-self: end; grid-row: 3; display: grid; justify-items: center; gap: .4rem; padding-top: 1rem; } .first .do .btn { width: 100%; } .first .btn:disabled { background: rgb(21 32 43 / .5); cursor: default; } .first .do p { font-weight: 600; text-align: center; } .first .do p:empty { display: none; }
+.paper { background: var(--white); min-height: 100dvh; padding: 1rem var(--edge) 2.5rem; } .full main.paper { max-width: none; }
+.paper h1 { font-size: 3.6rem; margin-top: 1.4rem; } .paper .lead { font-size: 1.2rem; margin-top: .6rem; color: var(--quiet); } .paper h2 { font-size: 1.7rem; margin: 2.2rem 0 .5rem; }
+.paper p, .paper ul { max-width: 62ch; } .paper p, .paper li { line-height: 1.5; } .paper ul { margin: .3rem 0 .8rem; padding-left: 1.2rem; } .paper li { margin: .35rem 0; } .paper p a { text-underline-offset: .2em; font-weight: 600; } .paper h2 ~ .goback { margin-top: 2.5rem; }
+@media (min-width: 60rem) {
+  .full main.first { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 0 4rem; padding: 3rem; } .first h1 { font-size: 7.5rem; max-width: 8ch; } .picks2 { grid-column: 2; grid-row: 1; align-self: center; margin: 0 -3rem 0 0; } .picks2 > * { padding-inline: 2rem 3rem; } .first .do { grid-column: 2; grid-row: 2; justify-items: start; } .first .do .btn { width: auto; min-width: 22rem; }
+  .full main.paper { padding: 3rem max(3rem, calc(50vw - 24rem)) 5rem; } .paper h1 { font-size: 6rem; }
+}
