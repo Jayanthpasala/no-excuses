@@ -40,3 +40,12 @@ test('common foods use typical numbers, not the guess', () => {
 test('every kind of sentence has a question for the model', () => {
   for (const kind of ['did', 'food', 'new', 'excuse', 'unwell', 'other']) { const [ask, schema] = task(kind, 'Telugu', readAbout('{}')); assert.ok(ask.includes('Telugu') && schema.properties.say, kind); }
 });
+
+test('an answer that was never closed is closed, and one with a part missing is refused', async () => {
+  const { closed, many, number, shape, text } = await import('../api/_sarvam.js');
+  const wanted = shape({ say: text, days: many(text), items: many(shape({ name: text, count: number })) });
+  const whole = { say: 'Hi', days: ['Monday'], items: [{ name: 'idli', count: 2 }] }, said = JSON.stringify(whole);
+  for (const cut of [0, 1, 2, 3]) assert.deepEqual(closed(`${said.slice(0, said.length - cut)}\n  \n  `, wanted), whole);
+  assert.throws(() => closed('{"say":"Hi","days":["Monday"]', wanted), SyntaxError);
+  assert.throws(() => closed('{"say":"Hi', wanted), SyntaxError);
+});

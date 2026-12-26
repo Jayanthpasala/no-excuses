@@ -52,16 +52,31 @@ export const shape = (properties) => ({ type: 'object', properties, required: Ob
 export const many = (items) => ({ type: 'array', items });
 export const clamp = (n, low, high) => Math.min(high, Math.max(low, Number(n) || 0));
 
+// Now and then the model says everything and then runs on with blank lines instead of closing the answer. Only the end is added; an answer with a part missing is not used.
+export function closed(answer, schema) {
+  const words = answer.replace(/^\s*```(?:json)?|```\s*$/g, '').trim();
+  for (const end of ['', '}', ']}', '}]}']) {
+    try {
+      const found = JSON.parse(words + end);
+      if (schema.required.every((key) => key in found)) return found;
+    } catch { /* try the next end */ }
+  }
+  throw new SyntaxError('unfinished answer');
+}
 export async function ask(system, content, schema, { model = 'sarvam-105b-conversations', temperature = 0.1, tokens = 900, wait } = {}) {
-  const once = async () => {
+  const once = async (heat) => {
     const chat = await sarvam('/v2/chat/completions', {
-      model, max_tokens: tokens, temperature,
+      model, max_tokens: tokens, temperature: heat,
       messages: [{ role: 'system', content: system }, { role: 'user', content }],
+      stop: ['\n  \n  \n  \n'],
       response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
     }, { wait });
-    return JSON.parse(chat.choices[0].message.content.replace(/^\s*```(?:json)?|```\s*$/g, ''));
+    return closed(chat.choices[0].message.content, schema);
   };
-  return once().catch((error) => { if (error instanceof SyntaxError) return once(); throw error; }); // an unfinished answer gets one more try
+  // An unfinished answer is asked again, a little differently each time, because the same question tends to break in the same place.
+  for (let go = 0; ; go++) {
+    try { return await once(temperature + go * 0.2); } catch (error) { if (go === 3 || !(error instanceof SyntaxError)) throw error; }
+  }
 }
 
 // The words still show if the voice or the translation fails.

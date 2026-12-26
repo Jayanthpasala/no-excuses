@@ -116,7 +116,7 @@ export async function POST(request) {
     } else {
       if (kind === 'did' && !about.habits.length) kind = 'new'; // nothing to mark yet, so offer to start it
       const [system, schema] = task(kind, LANGUAGES[lang], about);
-      const answer = await ask(system, heard, schema, { temperature: kind === 'excuse' || kind === 'other' ? 0.7 : 0.1 });
+      const answer = await ask(system, heard, schema, { tokens: kind === 'food' ? 900 : 450, temperature: kind === 'excuse' || kind === 'other' ? 0.7 : 0.1 });
       reply = String(answer.say ?? '').trim().slice(0, 600);
       replyEnglish = String(answer.say_english ?? '').trim().slice(0, 600) || null;
       found = tidy(kind, answer, about);
