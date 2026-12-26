@@ -2,7 +2,7 @@
 
 Everyone knows they should exercise. The hard part is the moment you decide not to.
 
-No Excuses is an exercise coach for that moment. You tell it why you can't today, in Telugu, Hindi, English or eight other Indian languages. It argues back, offers something smaller, and then watches through your phone camera while you do it. It counts the full reps, and tells you to go lower on the half ones.
+No Excuses is an exercise coach for that moment. You tell it why you can't today, in Telugu, Hindi, English or eight other Indian languages. It has a comeback, offers something smaller, and then watches through your phone camera while you do it. It counts the full reps, and tells you to go lower on the half ones.
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Hit the Gym" track.
 
@@ -16,15 +16,15 @@ The app is still changing every day. The [live link](https://no-excuses-green.ve
 
 **Exercise with the camera.** Stand the phone against something and start. The coach counts out loud, corrects you during the rep, rests you, and moves on to the next exercise, so you never touch the screen. The camera can judge 27 exercises. For the rest, the coach counts along with you. The coach's voice during exercise is in Telugu, Hindi or English.
 
-**Argue.** Press "I have an excuse" and speak. If you say you are tired, you might get told to do three chair squats. If you say something that sounds like an emergency, it stops joking and gives you 112.
+**Speak, and it is done.** One coach does everything by voice. Say "I drank four glasses of water, had two idlis with sambar and slept seven hours" and it writes down all three. Say "move leg day to Friday", "add ten pages of reading every night" or "change my walk to 45 minutes" and it changes your plan. Everything it did today is on one page, and each thing has its own undo.
 
-**Say what you did.** "I drank two glasses of water and ate idli with sambar" is enough. It finds the habit or the food, writes it down, and lets you undo it.
+**Try an excuse.** Say you are tired and it teases you, then offers something small, like six wall push-ups. Refuse, and it offers a different exercise, never the same one twice in a row, and fewer of them. If you say you are ill or hurt, it stops joking and never pushes. If it sounds like an emergency, it gives you 112.
 
-**Plan your week.** Choose push, pull, legs, upper body, whole body or rest for each day. The exercises follow from that, your level, and what you have at home. There are 94 of them in the library, each with a moving figure and the muscles it works.
+**Set your own week.** You pick the days and the time for each one; the app fills in nothing for you. Choose the training for a day (push, pull, legs, whole body and so on) or leave that to the coach. The exercises follow from that, your level, and what you have at home. There are 94 of them in the library, each with a moving figure and the muscles it works.
 
-**Keep habits.** One missed day is forgiven. Two in a row end the streak.
+**Keep habits.** Each habit is a strip, and every tap paints a bit of it blue. The month below gets bluer the more you do. Give each habit your own time, or leave it open. One missed day is forgiven. Two in a row end the streak.
 
-**Fill your plate.** Take a photo or say what you ate, and a thali fills up. It shows what is missing, usually protein. Amounts are estimates.
+**Pack your tiffin.** Take a photo or say what you ate, and it goes into a steel tiffin carrier with a tier for each meal. A thali shows what is still missing, usually protein. Amounts are estimates.
 
 **Understand a lab report.** Each result is shown against its normal range, with a short explanation you can listen to and questions to ask your doctor. It does not diagnose. The app has a made-up report to try it with.
 
@@ -35,8 +35,8 @@ The app is still changing every day. The [live link](https://no-excuses-green.ve
 | Job | Sarvam product | Model |
 |---|---|---|
 | Hear speech in 11 languages, also mixed with English | Speech to text | `saaras:v4` |
-| Decide if it was food, a habit, an excuse or an emergency | Prism | `sarvam-prism` |
-| Pull out the details, argue, explain reports, tell the week | Sarvam 105B | `sarvam-105b-conversations` |
+| Sort one sentence into eleven kinds of things, from food to a new exercise day to an emergency | Prism | `sarvam-prism` |
+| Pull out the details, answer back, explain reports, tell the week | Sarvam 105B | `sarvam-105b-conversations` |
 | Speak, both live and in the recorded coach lines | Text to speech | `bulbul:v4-flash` |
 | Show English under what you said | Translate | `sarvam-translate:v1` |
 | Read a lab report | Document AI | |
@@ -51,11 +51,14 @@ Some answers should not depend on a language model's mood, so plain code decides
 - **Your form.** [MediaPipe Pose](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) finds your joints on the phone itself. Then `public/checker.js` measures the angles and decides what counts as a rep.
 - **High or low in a lab report.** `api/report.js` compares the number with the range printed on the report. If it cannot read the range, it says so.
 - **Protein and calories** of common foods, from a table in `api/_foods.js`.
+- **What gets written down.** The model only suggests. `api/_agent.js` drops impossible amounts, unknown habits and changes that change nothing, and `public/agent.js` writes the rest in a way that can always be undone. The coach is then told exactly what was written, so it cannot claim more.
 - **The emergency message.** It is written in advance, word for word, in every language.
 
 ## Your data
 
-There is no account. Habits, meals, health numbers and excuses stay in your browser.
+You need a Google login to use the hosted app, because every sentence and photo costs money at Sarvam. You also have to be 18 or older and open the privacy page and the terms once. The Sarvam services check Google's signature on the login each time (`api/_who.js`); without a good one they refuse.
+
+Your notes are kept in your browser and in a Firebase database in Mumbai, so they are there on your next phone. `firestore.rules` lets each person open only their own; the maker of the app, who runs the database, could technically see them. The app keeps working without a connection, and when two phones changed something at the same time, both changes are joined (`public/merge.js`). Logging out empties the phone. "Delete my account and data" removes everything.
 
 The camera picture never leaves your device while you exercise. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
 
@@ -75,7 +78,7 @@ cd no-excuses
 npm install
 ```
 
-There are no packages to download. `npm install` only turns on a check that stops you from committing a private key.
+`npm install` gets one small package, `pdf-lib`, which cuts long PDFs, and turns on a check that stops you from committing a private key.
 
 Make a file named `.env` in the folder, with your key in it:
 
@@ -92,6 +95,15 @@ npm run dev
 Open http://localhost:3000 in Chrome or Edge, choose a language, and allow the microphone and camera when asked.
 
 Without a key the exercise coach, library, week plan and habits still work.
+
+### Google login (optional)
+
+Without this step the app on your own computer runs without a login. The hosted version refuses its paid parts.
+
+1. Make a project in the [Firebase console](https://console.firebase.google.com/), add a web app to it, and switch on Google under Authentication.
+2. Put the web app's values in `.env`: `FIREBASE_API_KEY`, `FIREBASE_PROJECT` and `FIREBASE_APP` (the app ID).
+3. Create the database and its rules: `npx firebase-tools deploy --only firestore --project your-project`.
+4. Under Authentication, Settings, Authorized domains, add the address where you host the app.
 
 ### Use it on your phone
 
@@ -124,11 +136,19 @@ Place the phone about knee high and stand 2 to 3 metres away, so it sees your wh
 npm test
 ```
 
-They need no key and no camera. The form tests replay body points taken from videos of 3D figures. Real people have been tried only a little so far, mainly on squats.
+They need no key and no camera. Run `npm install` once first. The form tests replay body points taken from videos of 3D figures. Real people have been tried only a little so far, mainly on squats.
 
 ### Host it yourself
 
-It runs on [Vercel](https://vercel.com/) as it is. Add `SARVAM_API_KEY` as a sensitive environment variable in the project settings, then run `vercel --prod`. Pushing to GitHub does not publish anything, because `vercel.json` turns that off.
+It runs on [Vercel](https://vercel.com/) as it is. Add `SARVAM_API_KEY` as a sensitive environment variable in the project settings and the three `FIREBASE_` values, then set up the daily limit below, and run `vercel --prod`. Pushing to GitHub does not publish anything, because `vercel.json` turns that off.
+
+**The daily limit.** A public link could spend all your Sarvam credits, so the web copy counts what it spends, in paise, in one place that every server shares. At ₹100 a day (`DAILY_RUPEES`) the parts that cost money stop until midnight in India; one visitor can use at most 30% of that. Without it, those parts stay off on the web. To set it up, make a secret and its fingerprint:
+
+```
+node -e "const c=require('crypto'),k=c.randomBytes(32).toString('hex');console.log('METER_KEY='+k+'\nfingerprint '+c.createHash('sha256').update(k).digest('hex'))"
+```
+
+Put `METER_KEY` in the Vercel settings as a sensitive variable, put the fingerprint into `firestore.rules` in place of ours, and run `firebase deploy --only firestore:rules`.
 
 ## Find your way in the code
 
@@ -136,11 +156,15 @@ It is plain JavaScript, HTML and CSS with no build step.
 
 | Place | What is there |
 |---|---|
-| `api/` | Four small services that talk to Sarvam: `talk`, `photo`, `report`, `week` |
+| `api/` | Four small services that talk to Sarvam (`talk`, `photo`, `report`, `week`), and `login`, which names the Firebase project |
 | `public/checker.js` | Counts reps and checks form |
 | `public/coach.js` | Decides what the coach says, and when to stay quiet |
 | `public/live.js` | The camera page that joins the two |
+| `api/_agent.js`, `public/agent.js` | The coach that does everything: what was meant, what gets written, and undo |
 | `public/plan.js`, `habits.js`, `keep.js` | The week, the habits, and the notes on food and health |
+| `public/gate.js`, `api/_who.js` | Only people who logged in get in |
+| `public/cloud.js`, `merge.js` | Google login, and joining the notes of two phones |
+| `firestore.rules` | Who may open what in the database |
 | `public/voice/` | The coach's recorded lines |
 | `public/design/` | Early page designs |
 | `tests/` | Tests, and the body points they replay |
