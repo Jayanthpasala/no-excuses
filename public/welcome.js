@@ -33,8 +33,8 @@ $('excuses').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) 
 $('tongues').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; tongue = b.dataset.t; answer(); $('tongues').querySelector(`[data-t="${tongue}"]`).focus({ preventScroll: true }); };
 
 draw();
-show('chair_squat');
-showDrawing($('squat'), 'woman_squat_a', false).catch(console.error);
+show('lat_pulldown'); // one from the gym, and below one for home: both calm drawings
+showDrawing($('squat'), 'woman_push_up_a', false).catch(console.error);
 $('plate').innerHTML = thali({ grain: 1, protein: .35, vegetable: 0, dairy: .8, fruit: 0 });
 $('marks').innerHTML = tally(10, 7);
 $('langs').innerHTML = LANGS.map(([k, name]) => `<span lang="${k.slice(0, 2)}">${esc(name)}</span>`).join(' ');

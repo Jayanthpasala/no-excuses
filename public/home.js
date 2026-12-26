@@ -8,7 +8,7 @@ import { nextThing, weekOf } from '/next.js';
 import { weekdayOf } from '/plan.js';
 
 const main = document.getElementById('main');
-let turn = 0, player, fresh = '';
+let fresh = '';
 
 // ---- The first visit: which language to argue in ----
 function start() {
@@ -25,7 +25,6 @@ function start() {
 
 const me = () => { try { return JSON.parse(localStorage.getItem('account')); } catch { return null; } };
 
-const LYING = /push_up|plank|bridge|superman|prone|crunch|bird_dog|dead_bug|leg_raise|childs|climber|floor_press|bench_press|twist|donkey|cat_cow|hip_thrust/;
 const TILT = [[14, 4, 10, 96], [11, 3, 14, 97], [15, 5, 11, 95], [12, 3, 13, 97], [16, 4, 10, 96]];
 function five(all) {
   const { book, today } = all, list = habitsOn(book, today).sort((a, b) => (stateOn(book, a, today, today) === 'full') - (stateOn(book, b, today, today) === 'full')).slice(0, 5);
@@ -63,7 +62,17 @@ function reports(all) {
   return `<section class="reports" aria-label="My reports"><div class="seven${table ? "" : " none"}"><p>${say ? 'My last seven days' : 'My report'}</p><h2>${say || 'Do one thing today. Your report starts with it.'}</h2>${table}${say ? '<a class="btn sun" href="/week.html">Open my report</a>' : ''}</div><div class="lab">${lab(all.health.report)}</div></section>`;
 }
 
-async function draw() {
+// One in the gym, one at home. Both are among the calmest drawings we have, and they stay in place when the page is drawn again, so nothing blinks.
+const figures = [['gym', 'man_lat_pulldown_a'], ['mat', 'woman_push_up_a']].map(([where, name]) => ({ name, box: Object.assign(document.createElement('div'), { className: `fig ${where}` }) }));
+function pair() {
+  for (const f of figures) {
+    f.box.setAttribute('aria-hidden', 'true');
+    main.querySelector('.now .low').append(f.box);
+    f.on ??= showDrawing(f.box, f.name, false).catch(() => { f.on = null; });
+  }
+}
+
+function draw() {
   if (!localStorage.getItem('lang')) return start();
   const all = everything(), { today, book } = all, next = nextThing(all), on = habitsOn(book, today), kept = on.filter((h) => stateOn(book, h, today, today) === 'full').length;
   const plate = eaten(all.food, today), low = missing(plate, all.need);
@@ -71,18 +80,14 @@ async function draw() {
   main.className = 'home';
   main.onclick = tap;
   main.innerHTML = `
-    <section class="now"><a class="me" href="/account.html">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div><div class="fig" aria-hidden="true"></div></div></section>
+    <section class="now"><a class="me" href="/account.html">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div></div></section>
     ${reports(all)}
     <section class="pad today"><div class="head"><h2>Today</h2><a class="link" href="/today.html">${on.length ? `${kept} of ${on.length} done` : 'Habits'}</a></div>${on.length ? `<div class="five">${five(all)}</div>` : '<p class="lead">Water, a walk, ten pages. Pick two or three small things and mark them here every day.</p><a class="btn gap" href="/today.html">Choose habits</a>'}</section>
     <section class="pad eat"><a class="plate" href="/food.html">${thali(plate.bowls, false)}<div><h2>${!plate.any ? 'Your plate is empty' : low.length ? `Add ${helpWith(low)}` : 'A good plate today'}</h2><p class="quiet gap">${plate.any ? `${plate.protein} of about ${all.need} g protein so far.` : 'Say what you ate, or take a photo.'}</p></div></a></section>
     <p class="pad install" id="install" ${tip ? '' : 'hidden'}>${tip}</p>`;
   if (asking) installButton();
   fresh = '';
-  const mine = ++turn, id = next.type === 'exercise' ? next.ids[0] : { plan: 'march', habit: 'march', food: 'squat', rest: 'childs_pose' }[next.type];
-  player?.destroy(); player = null;
-  main.querySelector('.now .fig').classList.toggle('lying', LYING.test(id) && !/wall|hanging/.test(id));
-  const p = await showDrawing(main.querySelector('.now .fig'), `man_${by[id] ? id : 'squat'}_a`, by[id]?.loops, () => mine === turn).catch(() => null);
-  if (mine === turn) player = p; else p?.destroy();
+  pair();
 }
 function tap(e) {
   const id = e.target.closest('[data-id]')?.dataset.id ?? e.target.closest('[data-do]')?.dataset.do;
