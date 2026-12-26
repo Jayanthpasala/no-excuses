@@ -43,7 +43,7 @@ const own = (req, scheme) => req.method === 'POST' && req.headers.origin === `${
 for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
 const { GET: login } = await import('./api/login.js');
 const sendLogin = async (res) => { const answer = login(); res.writeHead(answer.status, { 'content-type': 'application/json' }); res.end(await answer.text()); };
-const SERVICES = Object.fromEntries(await Promise.all(['talk', 'photo', 'report', 'week'].map(async (name) => [`/api/${name}`, (await import(`./api/${name}.js`)).POST])));
+const SERVICES = Object.fromEntries(await Promise.all(['talk', 'photo', 'report', 'week', 'voice'].map(async (name) => [`/api/${name}`, (await import(`./api/${name}.js`)).POST])));
 async function serve(url, req, res) {
   const chunks = [];
   let size = 0;

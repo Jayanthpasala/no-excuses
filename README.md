@@ -24,6 +24,8 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 
 **Set your own week.** You pick the days and the time for each one; the app fills in nothing for you. Choose the training for a day (push, pull, legs, whole body and so on) or leave that to the coach. The exercises follow from that, your level, and what you have at home. There are 94 of them in the library, each with a moving figure and the muscles it works.
 
+**Choose whose voice pushes you.** Read a few lines out loud for ten seconds, and the coach counts, corrects and answers in that voice, in Telugu, Hindi and English. It can be yours, or your mother's if she reads the lines herself: they contain her yes, and the server listens for it. The recording stays on the phone and can be deleted any time.
+
 **Keep habits.** Each habit is a strip, and every tap paints a bit of it blue. The month below gets bluer the more you do. Give each habit your own time, or leave it open. One missed day is forgiven. Two in a row end the streak.
 
 **Pack your tiffin.** Take a photo or say what you ate, and it goes into a steel tiffin carrier with a tier for each meal. A thali shows what is still missing, usually protein. Amounts are estimates.
@@ -40,6 +42,7 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 | Sort one sentence into eleven kinds of things, from food to a new exercise day to an emergency | Prism | `sarvam-prism` |
 | Pull out the details, answer back, explain reports, tell the week | Sarvam 105B | `sarvam-105b-conversations` |
 | Speak, both live and in the recorded coach lines | Text to speech | `bulbul:v4-flash` |
+| Coach you in a voice you recorded, with every line listened to and trimmed before it is used | Instant voice cloning, checked by speech to text | `saaras:v4` for the check |
 | Show English under what you said | Translate | `sarvam-translate:v1` |
 | Read a lab report | Document AI | |
 | Recognise food in a photo | Token Factory | `glm5.3-flash` |

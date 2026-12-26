@@ -6,6 +6,7 @@ import { REASON } from '/keep.js';
 import { betterDay, weekOf } from '/next.js';
 import { kmText } from '/outing.js';
 import { changePlan, DAYS, swapDays, weekdayOf } from '/plan.js';
+import { ownVoice } from '/ownvoice.js';
 import { hush, play, wake } from '/sound.js';
 
 const main = document.getElementById('main'), NAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'], up = (s) => s.replace(/^./, (c) => c.toUpperCase());
@@ -36,7 +37,9 @@ function draw() {
     if (!told[key]) {
       b.disabled = true;
       span.textContent = 'The coach is thinking…';
-      try { told[key] = await post('/api/week', { lang: lang(), done: w.done, planned: w.planned, before: before.done, kept: w.kept, marks: w.all, hard: w.missed.length ? weekdayOf(w.missed[0]) : undefined, why: w.why[0]?.[0], times: w.why[0]?.[1], protein: w.protein ?? undefined, need: all.need, km: Object.fromEntries(Object.entries(w.out).map(([k, [m]]) => [k, m / 1000])) }); } catch (error) { span.textContent = error.message; b.disabled = false; return; }
+      try {
+        const mine = await ownVoice(), voice = mine && { voice: btoa(Array.from(new Uint8Array(await mine.file.arrayBuffer()), (c) => String.fromCharCode(c)).join('')), pass: mine.pass };
+        told[key] = await post('/api/week', { ...voice, lang: lang(), done: w.done, planned: w.planned, before: before.done, kept: w.kept, marks: w.all, hard: w.missed.length ? weekdayOf(w.missed[0]) : undefined, why: w.why[0]?.[0], times: w.why[0]?.[1], protein: w.protein ?? undefined, need: all.need, km: Object.fromEntries(Object.entries(w.out).map(([k, [m]]) => [k, m / 1000])) }); } catch (error) { span.textContent = error.message; b.disabled = false; return; }
       b.disabled = false;
       span.textContent = 'Hear it again';
       document.getElementById('said').textContent = told[key].say;

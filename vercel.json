@@ -10,7 +10,8 @@
   "regions": ["bom1"],
   "functions": {
     "api/*.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "public/{moves.json,voice/lines.json,voice/out.json}"
     }
   },
   "headers": [

@@ -1,6 +1,7 @@
 // Walk, run, cycle or a mix: the phone's own GPS and movement sensor -> outing.js -> recorded voice. The place never leaves the phone.
 import { dayKey, load, timeText } from '/habits.js';
 import { carryOn, clockText, dropOuting, feed, finish, keepOuting, keepShape, KINDS, kmText, markText, MODES, newOuting, paceText, pause, rhythmOf, setPart, shapeOf, shapes, silent, still, worth } from '/outing.js';
+import { ownSounds } from '/ownvoice.js';
 import { freshPlan, loadPlan } from '/plan.js';
 import { routeSvg, sample } from '/route.js';
 
@@ -47,11 +48,10 @@ $('lang').onchange = () => localStorage.setItem('coachlang', $('lang').value);
 let audio, clips = {}, clipsFor, playing = null, sound = null, line = [];
 async function loadVoice(lang) {
   if (clipsFor === lang) return;
-  const [out, all] = await Promise.all(['out', 'lines'].map(async (f) => (await fetch(`/voice/${f}.json`)).json())), found = {};
+  const mine = await ownSounds(lang), [out, all] = await Promise.all(['out', 'lines'].map(async (f) => (await fetch(`/voice/${f}.json`)).json())), found = {};
   await Promise.all(Object.entries({ ...out[lang], out_half: all[lang].halfway }).map(async ([key, [text]]) => {
-    const answer = await fetch(`/voice/${lang}/${key === 'out_half' ? 'halfway' : key}-0.mp3`);
-    if (!answer.ok) throw new Error(`No voice ${lang} ${key}`);
-    found[key.slice(4)] = { text, sound: await audio.decodeAudioData(await answer.arrayBuffer()) };
+    const name = key === 'out_half' ? 'halfway' : key, usual = async () => { const answer = await fetch(`/voice/${lang}/${name}-0.mp3`); if (!answer.ok) throw new Error(`No voice ${lang} ${key}`); return answer.arrayBuffer(); };
+    found[key.slice(4)] = { text, sound: await audio.decodeAudioData(mine.get(`${name}:0`) ?? await usual()) };
   }));
   clips = found;
   clipsFor = lang;

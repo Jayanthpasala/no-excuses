@@ -14,7 +14,7 @@ export async function play(base64, ended = () => {}) {
 }
 
 // Listens until the person stops talking, taps again, or 18 seconds pass. level(0..1) moves the picture.
-export async function listen({ level = () => {}, max = 18 } = {}) {
+export async function listen({ level = () => {}, max = 18, pause = 1700 } = {}) {
   hush();
   wake();
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -30,7 +30,7 @@ export async function listen({ level = () => {}, max = 18 } = {}) {
       if (now - began < 300) floor = Math.max(floor, Math.min(loud, 0.03));
       level(Math.min(1, loud * 8));
       if (loud > floor * 2.2) { heardAt = now; if (now - began > 300) spoke = true; }
-      if ((spoke && now - heardAt > 1700) || now - began > max * 1000) stop();
+      if ((spoke && now - heardAt > pause) || now - began > max * 1000) stop();
     }, 60);
     const stop = () => { if (recorder.state === 'recording') recorder.stop(); };
     recorder.ondataavailable = (e) => parts.push(e.data);

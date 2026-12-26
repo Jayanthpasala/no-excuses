@@ -4,6 +4,7 @@
 import LINES, { WRITTEN } from './_lines.js';
 import { agreed, answering, answerTask, areasOf, excuseOf, jobs, questions, readAbout, tidy, wrote } from './_agent.js';
 import { pay, PRICE } from './_meter.js';
+import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
 import { ask, fail, guard, inEnglish, LANGUAGES, sarvam, speak } from './_sarvam.js';
 
@@ -17,7 +18,7 @@ async function sort(heard, about) {
 const clean = (s) => String(s ?? '').replaceAll('_', ' ').trim().slice(0, 600);
 
 export async function POST(request) {
-  const no = guard(request, MAX_BYTES);
+  const no = guard(request, MAX_BYTES + MAX_VOICE);
   if (no) return no;
   const who = await person(request);
   if (who.no) return who.no;
@@ -29,6 +30,7 @@ export async function POST(request) {
   if (!typed && !(said?.size > 4_000)) return fail(400, 'I did not hear anything. Try again.');
   if (said?.size > MAX_BYTES) return fail(413, 'That was too long. Keep it under 20 seconds.');
   const about = readAbout(form.get('about'));
+  const own = await voiceOf(form.get('voice'), form.get('pass'), who.id).catch(() => false); // the coach's voice this person recorded, if they use it
   const spent = await pay(who.id, PRICE.think + (typed ? 0 : PRICE.hear));
   if (spent) return spent;
 
@@ -74,7 +76,7 @@ export async function POST(request) {
       if (!reply) throw new Error('empty reply');
     }
     const letters = reply.length + (lang === 'en-IN' ? 0 : Math.min(heard.length, 900));
-    const [audio, heardEnglish] = await Promise.all([speak(reply, lang), english, pay(who.id, letters * PRICE.letter + asked * PRICE.part)]);
+    const [audio, heardEnglish] = await Promise.all([own ? speakAs(own, reply, lang).then((a) => a ?? speak(reply, lang)) : speak(reply, lang), english, pay(who.id, letters * PRICE.letter + asked * PRICE.part)]);
     return Response.json({ heard, heardEnglish, kind, reply, replyEnglish, found, audio });
   } catch (error) {
     console.error(error.name, error.message);

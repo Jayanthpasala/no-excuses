@@ -4,6 +4,7 @@ import { by, everything, keepFresh, moves } from '/all.js';
 import { esc, lang, LANGS, langName, MIC, post, tally, tick } from '/bits.js';
 import { showDrawing } from '/drawing.js';
 import { timeText } from '/habits.js';
+import { ownVoice, whose } from '/ownvoice.js';
 import { dropListening, hush, listen, play, stopListening, wake } from '/sound.js';
 
 const $ = (id) => document.getElementById(id), skipping = location.hash === '#excuse', about = { '#food': ['What did you eat?', 'Say it like you would tell a friend: two idlis, a bowl of sambar.', 'squat'], '#habits': ['What did you do?', 'Four glasses of water, a walk, ten pages. Say it all in one go.', 'march'] }[location.hash];
@@ -12,6 +13,7 @@ let turns = [], push = { offered: [], round: 0, count: 0 }, busy = false, open =
 
 for (const [k, l] of LANGS) $('lang').add(new Option(l, k));
 $('lang').value = lang();
+$('whose').textContent = whose();
 $('lang').onchange = () => { localStorage.setItem('lang', $('lang').value); hint(); };
 
 // ---- The voice band: pen strokes that move with the voice ----
@@ -80,6 +82,8 @@ async function send({ audio, text }) {
   if (text) form.append('text', text); else form.append('audio', audio, 'speech.wav');
   form.append('about', JSON.stringify(aboutText(all, turns.slice(-6), push)));
   try {
+    const mine = await ownVoice(); // the coach answers in the voice this person recorded
+    if (mine) { form.append('voice', mine.file, 'voice.wav'); form.append('pass', mine.pass); }
     const a = await post('/api/talk', form);
     busy = false;
     show(a, all);

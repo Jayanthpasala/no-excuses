@@ -1,6 +1,7 @@
 // "Hear my week": the app sends only the week's counts, the coach says them kindly out loud.
 import { ask, clamp, fail, guard, LANGUAGES, shape, speak, text } from './_sarvam.js';
 import { pay, PRICE } from './_meter.js';
+import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], WHY = ['tired', 'no time', 'guests', 'weather', 'work or study', 'no mood', 'other'];
@@ -14,19 +15,20 @@ export function readWeek(a) {
   }));
 }
 export async function POST(request) {
-  const no = guard(request, 4_000);
+  const no = guard(request, 4_000 + MAX_VOICE * 1.4);
   if (no) return no;
   const who = await person(request);
   if (who.no) return who.no;
   const body = await request.json().catch(() => null), lang = body?.lang;
   if (!Object.hasOwn(LANGUAGES, lang)) return fail(400, 'Please pick a language.');
+  const own = typeof body.voice === 'string' && body.voice.length < MAX_VOICE * 1.4 ? await voiceOf(Buffer.from(body.voice, 'base64'), body.pass, who.id) : null; // the coach's voice this person recorded
   const spent = await pay(who.id, PRICE.think);
   if (spent) return spent;
   try {
     const { say } = await ask(`You are a warm, funny exercise coach. Tell the person about their week from these counts only; do not invent anything and do not do new sums. Praise one true thing, tease the main excuse if there is one (never mention their body), then give one small plan for next week.\nsay: spoken words in casual, everyday ${LANGUAGES[lang]}, written in its own script; common English words are fine. Four short sentences with at most two numbers in all. No lists or symbols.`, JSON.stringify(readWeek(body)), shape({ say: text }), { temperature: 0.6 });
     const words = String(say ?? '').trim().slice(0, 800);
     if (!words) throw new Error('empty reply');
-    const [audio] = await Promise.all([speak(words, lang), pay(who.id, words.length * PRICE.letter)]);
+    const [audio] = await Promise.all([own ? speakAs(own, words, lang).then((a) => a ?? speak(words, lang)) : speak(words, lang), pay(who.id, words.length * PRICE.letter)]);
     return Response.json({ say: words, audio });
   } catch (error) {
     console.error(error.name, error.message);

@@ -5,6 +5,7 @@ import { createTalker } from '/coach.js';
 import { showDrawing } from '/drawing.js';
 import { dayKey, setDone } from '/habits.js';
 import { amountOf, changePlan, DAYS, freshPlan, idsFor, loadPlan, markDone, setOf, weekdayOf } from '/plan.js';
+import { ownSounds, whose } from '/ownvoice.js';
 import { drawStills, stillHtml } from '/still.js';
 import { getLighter, getTracker, look, onProgress } from '/tracker.js';
 
@@ -33,6 +34,7 @@ $('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<d
 drawStills();
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
+$('whose').textContent = whose();
 $('lang').value = localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
 if (!$('lang').value) $('lang').value = 'en-IN'; // the exercise voice is recorded in three languages
 if (watched.length) getTracker().then(() => note(`tracker ready, processor only: ${localStorage.getItem('nogpu') === '1'}`), (error) => { note(`tracker failed ${error}`); console.error(error); }); // gets ready while the person is still reading
@@ -43,11 +45,10 @@ const RANK = { word: 1, count: 1, fix: 2, done: 3 };
 
 async function loadVoice(lang) {
   if (clipsFor === lang) return;
-  const found = {}, all = { ...lines[lang], ...Object.fromEntries(queue.map((id) => [`name_${id}`, [by[id].name]])) };
+  const mine = await ownSounds(lang), found = {}, all = { ...lines[lang], ...Object.fromEntries(queue.map((id) => [`name_${id}`, [by[id].name]])) };
   await Promise.all(Object.entries(all).flatMap(([key, texts]) => texts.map(async (text, i) => {
-    const answer = await fetch(`/voice/${lang}/${key}-${i}.mp3`);
-    if (!answer.ok) throw new Error(`No voice ${lang} ${key}`);
-    (found[key] ??= [])[i] = { text, sound: await audio.decodeAudioData(await answer.arrayBuffer()) };
+    const usual = async () => { const answer = await fetch(`/voice/${lang}/${key}-${i}.mp3`); if (!answer.ok) throw new Error(`No voice ${lang} ${key}`); return answer.arrayBuffer(); };
+    (found[key] ??= [])[i] = { text, sound: await audio.decodeAudioData(mine.get(`${key}:${i}`) ?? await usual()) };
   })));
   clips = found;
   clipsFor = lang;

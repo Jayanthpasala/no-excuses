@@ -1,0 +1,30 @@
+/* The coach's voice. Marigold is the coach, ink is where you talk, and the recording itself is drawn in pen: it is the picture of whoever spoke. */
+.own { max-width: none; }
+.own .who { background: var(--sun); padding: 1.3rem var(--edge) 1.7rem; }
+.own .who h1 { font-size: clamp(3.1rem, 15vw, 4.2rem); line-height: .9; max-width: 9ch; overflow-wrap: anywhere; }
+.own .who .lead { margin-top: 1rem; font-size: 1.2rem; line-height: 1.35; max-width: 34ch; }
+.own .shape { display: block; width: calc(100% + var(--edge) * 2); margin: 1.1rem calc(var(--edge) * -1) 0; height: 7.5rem; }
+.own .shape line { stroke: var(--pen); stroke-width: 5; stroke-linecap: round; }
+.own .shape .later { stroke: rgb(21 32 43 / .22); }
+
+.own .read { background: var(--ink); color: #fff; padding: 1.3rem var(--edge) 1.6rem; }
+.own .read .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; } .own .read h2 { font-size: 1.5rem; }
+.own .read select { min-height: 2.75rem; font-weight: 650; border-bottom: 3px solid var(--sun); } .own .read option { color: var(--ink); }
+.own .words { margin: 1rem 0 0; font-size: clamp(1.75rem, 7.4vw, 2.6rem); font-weight: 700; font-stretch: 78%; line-height: 1.16; letter-spacing: -.01em; max-width: 26ch; text-wrap: pretty; }
+.own .words:not([lang="en"]) { font-size: clamp(1.45rem, 6.2vw, 2.1rem); line-height: 1.42; letter-spacing: 0; }
+.own .rec { position: relative; overflow: hidden; width: 100%; margin-top: 1.3rem; min-height: 4.2rem; font-size: 1.35rem; background: var(--sun); color: var(--ink); }
+.own .rec::before { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(var(--far, 0)); transform-origin: left; } .own .rec span { position: relative; } .own .rec:disabled { cursor: default; }
+.own .tell { min-height: 1.5rem; margin-top: .9rem; font-weight: 600; } .own .read .fine { margin-top: .7rem; color: #cdd7de; max-width: 46ch; }
+
+.own .now2 { padding: 1.4rem var(--edge) 0; display: grid; gap: .8rem; }
+.own .now2 .bar { height: 1rem; background: var(--steel); } .own .now2 .bar i { display: block; height: 100%; background: var(--pen); transition: width .6s ease-out; }
+.own .set { display: block; margin: 0; padding: 0; list-style: none; }
+.own .set li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.2rem; border-top: 1px solid var(--rule); } .own .set b { font-size: 1.25rem; } .own .set small { display: block; font-size: 1rem; color: var(--quiet); }
+.own .say { display: flex; flex-wrap: wrap; gap: .5rem; } .own .say button { min-height: 3rem; padding: 0 1rem; background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); border-radius: .25rem; font-weight: 650; }
+.own .now2 input[type=text] { width: 100%; min-height: 3.2rem; margin-top: .3rem; padding: 0 .9rem; font: inherit; font-size: 1.3rem; color: inherit; background: #fff; border: 1px solid #7d8f9c; border-radius: .25rem; } .own .now2 label { font-weight: 600; }
+.own .links2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding-bottom: 1.5rem; }
+.sheet { width: min(100%, 32rem); max-width: none; margin: auto auto 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); } .sheet::backdrop { background: rgb(21 32 43 / .6); } .sheet header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--edge) .4rem; } .ask2 { display: grid; gap: 1.1rem; padding: .4rem var(--edge) 1.4rem; }
+@media (min-width: 60rem) {
+  .own { display: grid; grid-template-columns: 5fr 6fr; } .own .who { padding: 3rem; min-height: 38rem; } .own .who h1 { font-size: 6rem; } .own .read { padding: 3rem; } .own .now2 { padding: 1rem 0 0 3rem; align-content: start; } .own .shape { width: calc(100% + 6rem); margin-inline: -3rem; height: 11rem; margin-top: 2.5rem; } .sheet { margin: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .own .now2 .bar i { transition: none; } }

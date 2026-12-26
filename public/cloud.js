@@ -10,7 +10,7 @@ export const account = () => { try { return JSON.parse(get('account')); } catch 
 const read = (name) => (name !== 'prefs' ? get(name) : PREFS.some((k) => get(k)) ? JSON.stringify(Object.fromEntries(PREFS.filter((k) => get(k)).map((k) => [k, get(k)]))) : null);
 function write(name, text) { if (name !== 'prefs') return put(name, text); const p = JSON.parse(text); for (const k of PREFS) if (typeof p[k] === 'string') put(k, p[k]); }
 const changed = () => BOOKS.filter((n) => read(n) !== null && read(n) !== get(`sync.${n}`));
-function clear() { for (const k of [...BOOKS, ...PREFS, 'sync.at', 'account', 'coach', 'routes', 'going', 'trial', ...BOOKS.flatMap((n) => [`sync.${n}`, `${n}.broken`])]) localStorage.removeItem(k); }
+function clear() { for (const k of [...BOOKS, ...PREFS, 'sync.at', 'account', 'coach', 'routes', 'going', 'trial', 'ownvoice', ...BOOKS.flatMap((n) => [`sync.${n}`, `${n}.broken`])]) localStorage.removeItem(k); indexedDB.deleteDatabase('coachvoice'); }
 
 // ---- Firebase, fetched when it is first needed ----
 let opened;
