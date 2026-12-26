@@ -8,12 +8,12 @@ const here = new URL('../public', import.meta.url).href; // the browser's "/x.js
 register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => next(s.startsWith('/') ? ${JSON.stringify(here)} + s : s, c);`)}`);
 const { createChecker, RULES } = await import('../public/checker.js');
 
-// Everyone stands or holds still for a moment first.
+// Facing the camera, a push-up starts with a moment of holding still.
 const settled = (tape) => [...Array(15)].map((_, i) => [tape[0][0] - 1500 + i * 100, ...tape[0].slice(1)]).concat(tape);
 
-async function play(id, file, change = () => {}) {
+async function play(id, file, change = () => {}, begin = (tape) => tape) {
   const checker = createChecker(id), reps = [];
-  for (const [now, ...n] of settled(JSON.parse(await readFile(new URL(`points/${file}.json`, import.meta.url), 'utf8')))) {
+  for (const [now, ...n] of begin(JSON.parse(await readFile(new URL(`points/${file}.json`, import.meta.url), 'utf8')))) {
     const picture = [], world = [];
     for (let i = 0; i < 33; i++) {
       const [x, y, visibility, wx, wy, wz] = n.slice(i * 6, i * 6 + 6);
@@ -87,7 +87,7 @@ const headOn = (part = 1, change = () => {}) => {
 };
 
 test('push-ups count with the head towards the camera too, and shallow ones do not', async () => {
-  const side = await play('push_up', 'check_push_up'), full = await play('push_up', 'check_push_up', headOn()), half = await play('push_up', 'check_push_up', headOn(0.4));
+  const side = await play('push_up', 'check_push_up'), full = await play('push_up', 'check_push_up', headOn(), settled), half = await play('push_up', 'check_push_up', headOn(0.4), settled);
   assert.equal(full.total.good, side.total.good);
   assert.ok(full.reps.every((r) => r.clean), JSON.stringify(full.reps));
   assert.equal(half.total.good, 0);
@@ -95,7 +95,7 @@ test('push-ups count with the head towards the camera too, and shallow ones do n
 
 test('a push-up counts when the head hides the body for a moment at the bottom, after it was seen low', async () => {
   const checker = createChecker('push_up'), turn = headOn();
-  const tape = settled(JSON.parse(await readFile(new URL('points/check_push_up.json', import.meta.url), 'utf8'))), full = await play('push_up', 'check_push_up', headOn());
+  const tape = settled(JSON.parse(await readFile(new URL('points/check_push_up.json', import.meta.url), 'utf8'))), full = await play('push_up', 'check_push_up', headOn(), settled);
   let hidden = 0;
   for (const [now, ...n] of tape) {
     const at = (i, k) => n[i * 6 + k], picture = [], world = [];
@@ -111,12 +111,12 @@ test('a push-up counts when the head hides the body for a moment at the bottom, 
 
 test('getting down to the floor is not a push-up', async () => {
   let n = 0;
-  const { reps } = await play('push_up', 'check_push_up', headOn(0, (world, picture) => { const up = Math.max(0, 1 - n++ / 40); picture.forEach((p, i) => { if (![15, 16].includes(i)) p.y -= up * 0.4; else p.y -= up * 0.25; }); }));
+  const { reps } = await play('push_up', 'check_push_up', headOn(0, (world, picture) => { const up = Math.max(0, 1 - n++ / 40); picture.forEach((p, i) => { if (![15, 16].includes(i)) p.y -= up * 0.4; else p.y -= up * 0.25; }); }), settled);
   assert.equal(reps.length, 0, JSON.stringify(reps));
 });
 
 test('moving the hands while facing the camera is not a push-up', async () => {
-  const { reps } = await play('push_up', 'check_push_up', headOn(0, (world, picture, n) => { for (const i of [15, 16]) picture[i].y -= 0.15 * (1 - Math.cos(n / 4)); }));
+  const { reps } = await play('push_up', 'check_push_up', headOn(0, (world, picture, n) => { for (const i of [15, 16]) picture[i].y -= 0.15 * (1 - Math.cos(n / 4)); }), settled);
   assert.equal(reps.length, 0, JSON.stringify(reps));
 });
 
