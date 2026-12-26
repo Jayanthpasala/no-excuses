@@ -73,7 +73,7 @@ export const amountOf = (m) => { const { seconds, goal } = setOf(m); return seco
 // place: home, gym or mix; where: for a mix, home or gym for each day.
 const KEY = 'plan';
 export const weekdayOf = (key) => (new Date(`${key}T00:00Z`).getUTCDay() + 6) % 7;
-export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', where: Array(7).fill(''), gear: [], level: 0, own: {}, done: {} });
+export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', where: Array(7).fill(''), gear: [], level: 0, own: {}, done: {}, outings: {} });
 
 export function loadPlan(today, store = localStorage) {
   const text = store.getItem(KEY);
@@ -82,7 +82,7 @@ export function loadPlan(today, store = localStorage) {
     const p = JSON.parse(text);
     if (p?.v === 1 && p.days?.length === 7 && p.days.every((k) => DAYS[k])) {
       // A week from before people set their own times: what was done is kept, the week itself is asked again.
-      return p.set ? { ...freshPlan(today), ...p } : { ...freshPlan(today), gear: p.gear ?? [], done: p.done ?? {} };
+      return p.set ? { ...freshPlan(today), ...p } : { ...freshPlan(today), gear: p.gear ?? [], done: p.done ?? {}, outings: p.outings ?? {} };
     }
   } catch { /* kept below */ }
   store.setItem(`${KEY}.broken`, text); // never throw away what we cannot read
@@ -139,11 +139,26 @@ export function swapsFor(id, p, moves, without = []) {
 }
 
 export function markDone(p, key, id, n) { ((p.done[key] ??= {})[id] = Math.max(p.done[key][id] ?? 0, n)); }
+// ---- Walks, runs and rides (outing.js) ----
+export const outingsOn = (p, key) => Object.values(p.outings ?? {}).filter((o) => o.day === key).sort((a, b) => a.id.localeCompare(b.id));
+// Ten minutes outside is exercise. On a cardio day it is the exercise.
+export const wentOut = (p, key) => outingsOn(p, key).reduce((n, o) => n + o.seconds, 0) >= 600;
+export function leftOn(p, key, moves) {
+  const did = p.done[key] ?? {}, day = weekdayOf(key);
+  return p.days[day] === 'cardio' && wentOut(p, key) ? [] : idsFor(p, day, moves).filter((id) => !did[id]);
+}
+// { walk: [metres, seconds], run: ..., cycle: ... } for these days
+export function distances(p, keys) {
+  const sum = {};
+  for (const o of Object.values(p.outings ?? {})) if (keys.includes(o.day)) for (const [kind, m, s] of o.parts) { const x = (sum[kind] ??= [0, 0]); x[0] += m; x[1] += s; }
+  return sum;
+}
+
 // rest, done, some, missed or open
 export function stateOf(p, key, today, moves) {
-  const did = Object.keys(p.done[key] ?? {}), ids = idsFor(p, weekdayOf(key), moves);
-  if (did.length && ids.every((id) => did.includes(id))) return 'done';
-  if (did.length) return 'some';
+  const did = Object.keys(p.done[key] ?? {}), out = wentOut(p, key), ids = idsFor(p, weekdayOf(key), moves);
+  if ((did.length || out) && !leftOn(p, key, moves).length) return 'done';
+  if (did.length || out) return 'some';
   if (!ids.length) return 'rest';
   return key < today && key >= p.from ? 'missed' : 'open';
 }

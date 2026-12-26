@@ -1,4 +1,5 @@
 import { addDays, addHabit, amountText, change, dayKey, daysOf, editHabit, EVERY_DAY, goalOf, habitsOn, isOn, load, nextUp, READY, removeHabit, setHabitTime, slotAt, SLOTS, stateOn, streak, stroke, strokeOf, strokes, timeText, UNITS, weekday, words } from '/habits.js';
+import { GO, goLink, kindOfHabit } from '/outing.js';
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter((x) => x != null)); return e; };
@@ -54,7 +55,7 @@ function strip(h, next) {
   painted.set(key, part);
   button.setAttribute('aria-label', `${h.name}, ${full ? 'done' : `${progress(h, n)}. ${doText(h)}`}`);
   button.dataset.id = h.id;
-  return make('li', { className: `${full ? 'full' : ''} ${next ? 'next1' : ''}` }, button, n ? make('button', { type: 'button', className: 'less', textContent: '−', ariaLabel: `Take one back from ${h.name}`, onclick: () => add(h, -1) }) : null);
+  return make('li', { className: `${full ? 'full' : ''} ${next ? 'next1' : ''}` }, button, n ? make('button', { type: 'button', className: 'less', textContent: '−', ariaLabel: `Take one back from ${h.name}`, onclick: () => add(h, -1) }) : null, day === today && !full && kindOfHabit(h) ? make('a', { className: 'link goes', href: goLink(h, n), textContent: GO[kindOfHabit(h)] }) : null);
 }
 function draw() {
   const isToday = day === today, list = choosing ? [] : habitsOn(book, day), none = choosing || !book.habits.some((h) => !h.until), done = list.filter((h) => stateOn(book, h, day, today) === 'full').length;

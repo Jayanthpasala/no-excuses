@@ -6,10 +6,11 @@ import { person } from './_who.js';
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], WHY = ['tired', 'no time', 'guests', 'weather', 'work or study', 'no mood', 'other'];
 export function readWeek(a) {
   const n = (x, high) => (Number.isFinite(x) ? clamp(Math.round(x), 0, high) : undefined);
+  const km = (x) => (x >= 0.05 ? Math.round(clamp(x, 0, 2000) * 10) / 10 : undefined);
   return JSON.parse(JSON.stringify({
     exercise_days_done: n(a?.done, 7), exercise_days_planned: n(a?.planned, 7), last_week_exercise_days: n(a?.before, 7),
     habit_marks_kept: n(a?.kept, 500), habit_marks_planned: n(a?.marks, 500), hardest_day: DAYS[a?.hard],
-    main_excuse: WHY.includes(a?.why) ? a.why : undefined, excuse_count: n(a?.times, 99), average_protein_g: n(a?.protein, 400), protein_goal_g: n(a?.need, 400),
+    main_excuse: WHY.includes(a?.why) ? a.why : undefined, excuse_count: n(a?.times, 99), walked_km: km(a?.km?.walk), ran_km: km(a?.km?.run), cycled_km: km(a?.km?.cycle), average_protein_g: n(a?.protein, 400), protein_goal_g: n(a?.need, 400),
   }));
 }
 export async function POST(request) {

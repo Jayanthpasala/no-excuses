@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
-const all = JSON.parse(readFileSync('public/voice/lines.json', 'utf8'));
+const [indoor, outdoor] = ['lines', 'out'].map((f) => JSON.parse(readFileSync(`public/voice/${f}.json`, 'utf8'))), all = Object.fromEntries(Object.keys(indoor).map((lang) => [lang, { ...indoor[lang], ...outdoor[lang] }]));
 const again = process.argv.includes('--again'), wanted = process.argv.slice(2).filter((a) => a !== '--again');
 const langs = wanted.length ? wanted : Object.keys(all);
 // A gym coach must sound awake: lively voices, a little faster than normal.

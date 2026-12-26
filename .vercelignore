@@ -7,3 +7,6 @@ tools
 dev.mjs
 firebase.json
 firestore.rules
+*.log*
+.env*
+recordings

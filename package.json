@@ -7,7 +7,7 @@
     "dev": "node dev.mjs",
     "phone": "node dev.mjs phone",
     "test": "node --test \"tests/*.mjs\"",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks || echo no git here"
   },
   "engines": {
     "node": "24.x"

@@ -2,7 +2,8 @@
 import { addDays, addHabit, amountText, change, daysOf, editHabit, goalOf, habitsOn, isOn, load, removeHabit, setDone, SLOTS, slotAt, stateOn, strokeOf, strokes, timeText, weekday, words } from './habits.js';
 import { addExcuse, addMeal, addNumber, dropMeal, eaten, eatenAt, excuses, food, health, latest, mealOf, moveBack, moveMeal, notebook, NUMBERS, onDay, REASON } from './keep.js';
 import { nowText, weekOf } from './next.js';
-import { changePlan, DAYS, idsFor, loadPlan, startWeek, weekdayOf } from './plan.js';
+import { sumText } from './outing.js';
+import { changePlan, DAYS, distances, idsFor, leftOn, loadPlan, startWeek, wentOut, weekdayOf } from './plan.js';
 
 const DAYNAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const said = (key) => ({ sleep: 'Sleep', weight: 'Weight', steps: 'Steps', pressure: 'Blood pressure', sugar: 'Fasting sugar' })[key];
@@ -149,13 +150,14 @@ export function takeOffer(today, e, i, store = localStorage) {
 
 // ---- The day at a glance: what is noted, and what to say for the rest ----
 export function dayLines(all) {
-  const { today, book, plan, moves } = all, on = habitsOn(book, today), open = on.filter((h) => stateOn(book, h, today, today) !== 'full'), plate = eaten(all.food, today), d = weekdayOf(today), ids = idsFor(plan, d, moves), did = Object.keys(plan.done[today] ?? {}), left = ids.filter((id) => !did.includes(id)), sleep = onDay(all.health, 'sleep', today);
+  const { today, book, plan, moves } = all, on = habitsOn(book, today), open = on.filter((h) => stateOn(book, h, today, today) !== 'full'), plate = eaten(all.food, today), d = weekdayOf(today), ids = idsFor(plan, d, moves), did = Object.keys(plan.done[today] ?? {}), out = wentOut(plan, today), went = distances(plan, [today]), left = leftOn(plan, today, moves), sleep = onDay(all.health, 'sleep', today);
   const next = plan.set ? [1, 2, 3, 4, 5, 6].map((n) => (d + n) % 7).find((i) => plan.days[i] !== 'rest') : undefined;
   return [
     { area: 'Sleep', done: sleep !== undefined, value: sleep === undefined ? '' : words(sleep, 'hour'), say: 'I slept seven hours.', href: '/health.html' },
     { area: 'Food', done: plate.any, value: plate.any ? `${plate.protein} of ${all.need} g protein` : '', say: all.hour < 12 ? 'I ate two idlis with sambar.' : 'I had dal, rice and curd.', href: '/food.html' },
     { area: 'Habits', done: on.length > 0 && !open.length, value: on.length ? `${on.length - open.length} of ${on.length} done` : '', say: on.length ? (open.length ? (open[0].amount === 1 && open[0].unit === 'time' ? `${open[0].name} is done.` : `${open[0].name}, ${words(open[0].amount, open[0].unit)}.`) : 'Add reading, ten pages every night.') : 'Add walking, twenty minutes every evening.', href: '/today.html' },
-    { area: 'Exercise', done: did.length > 0 && !left.length, value: !plan.set ? '' : did.length ? (left.length ? `${did.length} done, ${left.length} left` : 'done') : ids.length ? `${DAYS[plan.days[d]].name} day${plan.times[d] ? ` at ${timeText(plan.times[d])}` : ''}` : 'Rest day', say: plan.set ? `I did ten ${left.length ? moves.find((m) => m.id === left[0]).name.toLowerCase().replace(/s?$/, 's') : 'squats'}.` : 'I exercise on Monday and Friday at seven.', href: plan.set ? '/train.html' : '/myweek.html' },
+    { area: 'Exercise', done: (did.length > 0 || out) && !left.length, value: !plan.set ? '' : did.length || (out && !left.length) ? (left.length ? `${did.length} done, ${left.length} left` : 'done') : ids.length ? `${DAYS[plan.days[d]].name} day${plan.times[d] ? ` at ${timeText(plan.times[d])}` : ''}` : 'Rest day', say: plan.set ? `I did ten ${left.length ? moves.find((m) => m.id === left[0]).name.toLowerCase().replace(/s?$/, 's') : 'squats'}.` : 'I exercise on Monday and Friday at seven.', href: plan.set ? '/train.html' : '/myweek.html' },
+    { area: 'Outside', done: Object.keys(went).length > 0, value: sumText(went).replace(/^./, (c) => c.toUpperCase()), say: all.hour < 17 ? 'Start a walk for twenty minutes.' : 'Start a run.', href: '/move.html' },
     ...(next === undefined ? [] : [{ area: 'My week', done: true, value: `${DAYS[plan.days[next]].name} on ${DAYNAME[next]}`, say: `Move ${DAYNAME[next]} to ${DAYNAME[(next + 1) % 7]}.`, href: '/myweek.html' }]),
   ];
 }

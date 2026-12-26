@@ -52,9 +52,9 @@ const JOIN = {
   excuses: (base, mine, theirs, clash) => ({ ...theirs, list: joinList(base?.list, mine.list, theirs.list, (e) => `${e.day} ${e.reason}`, clash).sort((a, b) => a.day.localeCompare(b.day)).slice(-300) }),
   // The days, times, place and level belong together, so the week is taken whole from one side.
   plan(base, mine, theirs, clash) {
-    const week = (p) => (p ? { ...p, done: 0 } : undefined), [b, m, t] = [base, mine, theirs].map(week);
+    const week = (p) => (p ? { ...p, done: 0, outings: 0 } : undefined), [b, m, t] = [base, mine, theirs].map(week);
     const chosen = same(m, b) ? t : same(t, b) ? m : !m.set ? t : !t.set ? m : clash(m, t);
-    return { ...chosen, done: join(base?.done, mine.done, theirs.done, (a, c) => (typeof a === 'number' && typeof c === 'number' ? Math.max(a, c) : a)) ?? {} };
+    return { ...chosen, done: join(base?.done, mine.done, theirs.done, (a, c) => (typeof a === 'number' && typeof c === 'number' ? Math.max(a, c) : a)) ?? {}, outings: join(base?.outings ?? {}, mine.outings ?? {}, theirs.outings ?? {}, clash) ?? {} };
   },
   prefs: (base, mine, theirs, clash) => join(base, mine, theirs, clash),
 };

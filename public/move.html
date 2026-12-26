@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<script src="/gate.js"></script>
+<title>Go outside: No Excuses</title>
+<meta name="theme-color" content="#15202b">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png"><link rel="manifest" href="/app.webmanifest">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/move.css">
+</head>
+<body>
+<main id="setup" class="out">
+  <header><h1>Go outside</h1><a class="link" href="/train.html">Close</a></header>
+  <div id="open" class="left" hidden></div>
+  <div class="stones" id="modes" role="radiogroup" aria-label="What will you do?"></div>
+  <div class="want">
+    <p id="about"></p>
+    <label>I go <select id="goal"></select></label>
+    <label>The coach speaks <select id="lang"><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></label>
+    <button class="btn sun" id="go" type="button"></button>
+    <p id="status" role="status"></p>
+    <p class="quiet">Keep this page open. The screen goes dark by itself, and you can put the phone in your pocket. If you lock the phone or open another app, the distance stops until you come back.</p>
+    <p class="quiet" id="keeps"></p>
+    <p class="quiet">Chest pain, fainting or trouble breathing? Stop and call <a href="tel:112">112</a>.</p>
+  </div>
+  <section id="earlier" class="earlier"></section>
+</main>
+
+<main id="road" class="road" hidden>
+  <div class="bar"><b id="signal" role="status"></b><button type="button" class="link" id="dim">Dark screen</button></div>
+  <div class="map" id="map"></div>
+  <div class="now3"><div class="stone"><i id="kind"></i><output id="km" class="big" aria-label="Kilometres">0.00</output><span>km</span></div><dl><div><dt>Time</dt><dd id="time">0:00</dd></div><div><dt id="unit"></dt><dd id="pace"></dd></div></dl></div>
+  <div class="line"><p class="big" id="say" role="status"></p><div><button class="btn" type="button" id="pause">Pause</button><button class="btn open" type="button" id="end" hidden>Finish</button></div></div>
+  <button type="button" class="dark" id="dark" hidden><b class="big" id="darkkm"></b><span id="darktime"></span><small>Hold to open</small></button>
+</main>
+
+<main id="result" class="out" hidden></main>
+<script type="module" src="/move.js"></script>
+</body>
+</html>

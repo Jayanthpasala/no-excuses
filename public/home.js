@@ -5,7 +5,7 @@ import { showDrawing } from '/drawing.js';
 import { addDays, change, dayKey, goalOf, habitsOn, stateOn, stroke, strokeOf, strokes, timeText, words } from '/habits.js';
 import { eaten, helpWith, missing, onDay } from '/keep.js';
 import { nextThing, weekOf } from '/next.js';
-import { weekdayOf } from '/plan.js';
+import { distances, weekdayOf } from '/plan.js';
 
 const main = document.getElementById('main');
 let fresh = '';
@@ -44,6 +44,7 @@ function lastSeven(all) {
   const rows = [
     ['Habits', weeks.map(({ habits: [n, of] }) => (of ? n : '')), weeks.some(({ habits: [n] }) => n)],
     ['Exercise', weeks.map(({ exercise: s }) => (s === 'done' ? small : s === 'some' ? '<span aria-label="Partly done">½</span>' : s === 'missed' ? 'A' : ''))],
+    ['Km outside', days.map((k) => { const m = Object.values(distances(all.plan, [k])).reduce((n, [x]) => n + x, 0); return m >= 50 ? (m / 1000).toFixed(m < 9950 ? 1 : 0) : ''; })],
     ['Protein', plate.map((p) => (p.any ? p.protein : ''))],
     ['Sleep', sleep],
   ].filter(([, cells, any = cells.some((c) => c !== '')]) => any);
@@ -76,7 +77,7 @@ function draw() {
   if (!localStorage.getItem('lang')) return start();
   const all = everything(), { today, book } = all, next = nextThing(all), on = habitsOn(book, today), kept = on.filter((h) => stateOn(book, h, today, today) === 'full').length;
   const plate = eaten(all.food, today), low = missing(plate, all.need);
-  const go = { plan: () => '<a class="btn" href="/myweek.html">Set my week</a><a class="link" href="/live.html#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live.html#${next.ids.join(',')}">Start</a><a class="link" href="/talk.html#excuse">I have an excuse</a>`, habit: () => `<button type="button" class="btn" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today.html">All habits</a>`, food: () => '<a class="btn" href="/talk.html">Say what you ate</a>', rest: () => '<a class="link" href="/week.html">See my week</a>' }[next.type]();
+  const go = { plan: () => '<a class="btn" href="/myweek.html">Set my week</a><a class="link" href="/live.html#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live.html#${next.ids.join(',')}">Start</a><a class="link" href="/talk.html#excuse">I have an excuse</a>`, habit: () => `${next.go ? `<a class="btn" href="${next.go}">${next.goText}</a>` : ''}<button type="button" class="${next.go ? 'link' : 'btn'}" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today.html">All habits</a>`, food: () => '<a class="btn" href="/talk.html">Say what you ate</a>', rest: () => '<a class="link" href="/week.html">See my week</a>' }[next.type]();
   main.className = 'home';
   main.onclick = tap;
   main.innerHTML = `

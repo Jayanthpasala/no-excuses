@@ -10,13 +10,15 @@ Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Hit the
 
 *Example data. In the camera screen, a drawn figure stands in for a person.*
 
-The app is still changing every day. The [live link](https://no-excuses-green.vercel.app) shows an early version, with only the argument. To see what is described here, [run it on your computer](#set-it-up).
+The app is still changing every day. Try it at the [live link](https://no-excuses-green.vercel.app): log in with Google, on a phone if you can. To work on it, [run it on your computer](#set-it-up).
 
 ## What you can do with it
 
 **Exercise with the camera.** Stand the phone against something and start. The coach counts out loud, corrects you during the rep, rests you, and moves on to the next exercise, so you never touch the screen. The camera can judge 27 exercises. For the rest, the coach counts along with you. The coach's voice during exercise is in Telugu, Hindi or English.
 
 **Speak, and it is done.** One coach does everything by voice. Say "I drank four glasses of water, had two idlis with sambar and slept seven hours" and it writes down all three. Say "move leg day to Friday", "add ten pages of reading every night" or "change my walk to 45 minutes" and it changes your plan. Everything it did today is on one page, and each thing has its own undo.
+
+**Walk, run, cycle, or all three.** Say "start a walk for twenty minutes" and go. The phone measures distance, time and pace, and works out from your speed and step rhythm whether you are walking, running or cycling. If it guesses wrong, one tap corrects that part. The coach speaks at each kilometre in Telugu, Hindi or English. The drawing of your route stays on your phone; distance and time follow your login. Keep the page open: a web page gets no location while the phone is locked, so those stretches are shown as gaps and never guessed.
 
 **Try an excuse.** Say you are tired and it teases you, then offers something small, like six wall push-ups. Refuse, and it offers a different exercise, never the same one twice in a row, and fewer of them. If you say you are ill or hurt, it stops joking and never pushes. If it sounds like an emergency, it gives you 112.
 

@@ -8,7 +8,8 @@ export const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fr
 const UNITS = ['time', 'minute', 'glass', 'set', 'page', 'round', 'serving', 'hour'], SLOTS = ['any', 'morning', 'afternoon', 'evening', 'night'];
 const TRAINING = { push: 'push', pull: 'pull', legs: 'legs', 'upper body': 'upper', 'whole body': 'whole', core: 'core', cardio: 'cardio', stretch: 'stretch', rest: 'rest', 'coach picks': '' };
 const NUMBERS = { sleep: 'sleep_hours', weight: 'weight_kg', steps: 'steps', sugar: 'fasting_sugar' }; // and blood pressure, which is two numbers
-const PAGES = { habits: '/today.html', food: '/food.html', health: '/health.html', 'my exercise week': '/myweek.html', 'my report': '/week.html', 'all exercises': '/library.html' };
+const PAGES = { habits: '/today.html', food: '/food.html', health: '/health.html', 'my exercise week': '/myweek.html', 'my report': '/week.html', 'all exercises': '/library.html', 'my walks, runs and rides': '/move.html' };
+const OUTSIDE = { walk: 'walk', run: 'run', cycle: 'ride', mix: 'mix' };
 const REASONS = ['tired', 'no time', 'guests', 'weather', 'work or study', 'no mood', 'other'];
 
 // Small ones that need nothing but a floor, a wall or a chair. The first ones are the easiest.
@@ -33,7 +34,7 @@ export const AREAS = {
   habits: 'Does the person want to add, change, rename or stop a daily habit such as water, walking or reading? Choosing exercise days or leg day, push day and so on does not count.',
   week: 'Does the person say on which weekdays or at what time they exercise, or ask to move, change or cancel an exercise day such as leg day or push day, or to make a day a rest day?',
   excuse: 'Is the person trying to get out of exercising: saying they are too tired, busy or lazy to do it, refusing what the coach offered, or bargaining for less?',
-  open: 'Does the person ask to open a page of the app, or ask to start an exercise right now?',
+  open: 'Does the person ask to open or show a page of the app, such as their food, their report or their past runs, or ask to start an exercise, a walk, a run or a bicycle ride right now?',
   undo: 'Does the person say that the coach wrote something down wrongly, or ask to undo or cancel the last note?',
   unwell: 'Does the person say they are ill, injured, dizzy, or in pain?',
   danger: 'Does the person describe a possible medical emergency, such as chest pain, fainting or trouble breathing?',
@@ -88,7 +89,9 @@ const WORK = {
     { habits: many(shape({ do: pick(['add', 'change', 'stop']), id: pick([...about.habits.map((h) => h.id), 'new']), name: text, amount: number, unit: pick(UNITS), time: text, part: pick([...SLOTS, '']), days: text })) }],
   week: (about) => [`week: the one change to their exercise week. Today is ${about.weekday}. Exercise days now: ${about.week.filter((d) => d.training !== 'rest').map((d) => `${d.day}: ${d.training}${d.time ? ` at ${d.time}` : ''}`).join('; ') || 'none chosen yet'}. do: "move a day" puts the training of one day on another day, from and to; "choose the whole week" when they say on which days they exercise; "change some days" for a new time, another training or rest on some days. days: the English names of the days that are meant, like "Monday, Thursday", or "every exercise day". training: "as it is" when they did not name one. time: 24-hour clock like 18:30, only if they said a time, else empty.`,
     { week: shape({ do: pick(['move a day', 'choose the whole week', 'change some days']), from: pick([...WEEK, 'none']), to: pick([...WEEK, 'none']), days: text, training: pick([...Object.keys(TRAINING), 'as it is']), time: text }) }],
-  open: () => ['open: the page they want, or "start exercise" with the exercise and how many, 0 if they do not say.', { open: shape({ page: pick([...Object.keys(PAGES), 'start exercise']), move: pick(ALL), count: number }) }],
+  // One plain box for each thing. With one list of everything the model kept opening a page when it should start a walk.
+  open: () => ['start: the activity they want to begin now: walk, run, cycle, mix (several of these three), or exercise for a body exercise such as squats or push-ups. nothing if they want to see, open or look at something instead, also when it is about past walks or runs.\nminutes, km, times: the number they said for it, else 0. Half an hour is 30 minutes; ten squats is 10 times.\nexercise: the body exercise, none for everything else.\nlook_at: the page they want to see, none if they want to start something.',
+    { start: pick(['walk', 'run', 'cycle', 'mix', 'exercise', 'nothing']), minutes: number, km: number, times: number, exercise: pick(['none', ...ALL]), look_at: pick(['none', ...Object.keys(PAGES)]) }],
 };
 export const jobs = (areas, about) => areas.filter((k) => WORK[k]).map((k) => {
   const [how, parts] = WORK[k](about), talk = about.turns.length ? `\nThe talk so far: ${JSON.stringify(about.turns.slice(-2))}` : '';
@@ -200,8 +203,17 @@ export function tidy(a, about, past = true) {
   }).filter(Boolean));
   if (a.week) put('week', weekAfter(a.week, about.week ?? []));
   if ((out.did || out.food || out.moves) && a.day === 'yesterday' && past) out.yesterday = true;
-  if (a.open) { const n = clamp(Math.round(a.open.count), 0, 50); out.open = PAGES[a.open.page] ? { href: PAGES[a.open.page], name: `Open ${a.open.page}` } : NAME[a.open.move] ? { href: `/live.html#${a.open.move}${n ? `:${n}` : ''}`, name: `Start ${n ? `${n} ` : ''}${plural(NAME[a.open.move])}` } : undefined; }
+  if (a.start) out.open = opened(a);
   return out;
+}
+function opened({ start, minutes, km, times, exercise, look_at: page }) {
+  const whole = (n, high) => (n > 0 ? clamp(Math.round(n), 1, high) : 0);
+  if (Object.hasOwn(OUTSIDE, start)) {
+    const far = whole(km, 300), long = far ? 0 : whole(minutes, 600);
+    return { href: `/move.html#${start}${far ? `:${far}km` : long ? `:${long}m` : ''}`, name: `Start a ${far ? `${far} km ` : long ? `${long} minute ` : ''}${OUTSIDE[start]}` };
+  }
+  if (NAME[exercise] && (start === 'exercise' || page === 'none')) { const n = whole(times, 50); return { href: `/live.html#${exercise}${n ? `:${n}` : ''}`, name: `Start ${n ? `${n} ` : ''}${plural(NAME[exercise])}` }; }
+  return PAGES[page] ? { href: PAGES[page], name: `Open ${page}` } : undefined;
 }
 // "Yes, fine": the exercise that was offered last, ready to start.
 export const agreed = ({ offered }, count) => { const move = offered.at(-1); return move ? { href: `/live.html#${move}:${count}`, name: `Start ${count} ${OFFERS[move]}` } : undefined; };
