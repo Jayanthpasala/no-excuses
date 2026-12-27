@@ -3,7 +3,7 @@
   const only = document.currentScript.dataset.only;
   let me = null;
   try { me = JSON.parse(localStorage.getItem('account')); } catch { /* same as not logged in */ }
-  const to = !me?.uid ? '/welcome.html' : !only && !/^1 /.test(localStorage.getItem('agreed') ?? '') ? '/start.html' : '';
+  const to = !me?.uid ? '/welcome' : !only && !/^1 /.test(localStorage.getItem('agreed') ?? '') ? '/start' : '';
   if (!to) return;
   document.documentElement.style.display = 'none';
   location.replace(to);

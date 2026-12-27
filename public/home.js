@@ -54,13 +54,13 @@ function lastSeven(all) {
   return { say, table };
 }
 function lab(report) {
-  if (!report || report.sample) return `<h2>Got a lab report?</h2><p>Take a photo of it. Every result comes back in simple words, in ${esc(langName())}.</p><a class="btn" href="/health.html">Add a lab report</a>`;
+  if (!report || report.sample) return `<h2>Got a lab report?</h2><p>Take a photo of it. Every result comes back in simple words, in ${esc(langName())}.</p><a class="btn" href="/health">Add a lab report</a>`;
   const off = report.tests.filter((t) => t.flag === 'low' || t.flag === 'high'), n = off.length;
-  return `<h2>${n ? `Ask your doctor about ${n === 1 ? 'one result' : `${WORD[n] ?? n} results`}` : 'Lab report: every compared result is in its range'}</h2>${off.slice(0, 2).map((t) => scale(t, false)).join('')}<a class="btn" href="/health.html">Open my lab report</a>`;
+  return `<h2>${n ? `Ask your doctor about ${n === 1 ? 'one result' : `${WORD[n] ?? n} results`}` : 'Lab report: every compared result is in its range'}</h2>${off.slice(0, 2).map((t) => scale(t, false)).join('')}<a class="btn" href="/health">Open my lab report</a>`;
 }
 function reports(all) {
   const { say, table } = lastSeven(all);
-  return `<section class="reports" aria-label="My reports"><div class="seven${table ? "" : " none"}"><p>${say ? 'My last seven days' : 'My report'}</p><h2>${say || 'Do one thing today. Your report starts with it.'}</h2>${table}${say ? '<a class="btn sun" href="/week.html">Open my report</a>' : ''}</div><div class="lab">${lab(all.health.report)}</div></section>`;
+  return `<section class="reports" aria-label="My reports"><div class="seven${table ? "" : " none"}"><p>${say ? 'My last seven days' : 'My report'}</p><h2>${say || 'Do one thing today. Your report starts with it.'}</h2>${table}${say ? '<a class="btn sun" href="/week">Open my report</a>' : ''}</div><div class="lab">${lab(all.health.report)}</div></section>`;
 }
 
 // One in the gym, one at home. Both are among the calmest drawings we have, and they stay in place when the page is drawn again, so nothing blinks.
@@ -77,14 +77,14 @@ function draw() {
   if (!localStorage.getItem('lang')) return start();
   const all = everything(), { today, book } = all, next = nextThing(all), on = habitsOn(book, today), kept = on.filter((h) => stateOn(book, h, today, today) === 'full').length;
   const plate = eaten(all.food, today), low = missing(plate, all.need);
-  const go = { plan: () => '<a class="btn" href="/myweek.html">Set my week</a><a class="link" href="/live.html#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live.html#${next.ids.join(',')}">Start</a><a class="link" href="/talk.html#excuse">I have an excuse</a>`, habit: () => `${next.go ? `<a class="btn" href="${next.go}">${next.goText}</a>` : ''}<button type="button" class="${next.go ? 'link' : 'btn'}" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today.html">All habits</a>`, food: () => '<a class="btn" href="/talk.html">Say what you ate</a>', rest: () => '<a class="link" href="/week.html">See my week</a>' }[next.type]();
+  const go = { plan: () => '<a class="btn" href="/myweek">Set my week</a><a class="link" href="/live#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live#${next.ids.join(',')}">Start</a><a class="link" href="/talk#excuse">I have an excuse</a>`, habit: () => `${next.go ? `<a class="btn" href="${next.go}">${next.goText}</a>` : ''}<button type="button" class="${next.go ? 'link' : 'btn'}" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today">All habits</a>`, food: () => '<a class="btn" href="/talk">Say what you ate</a>', rest: () => '<a class="link" href="/week">See my week</a>' }[next.type]();
   main.className = 'home';
   main.onclick = tap;
   main.innerHTML = `
-    <section class="now"><a class="me" href="/account.html">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div></div></section>
+    <section class="now"><a class="me" href="/account">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div></div></section>
     ${reports(all)}
-    <section class="pad today"><div class="head"><h2>Today</h2><a class="link" href="/today.html">${on.length ? `${kept} of ${on.length} done` : 'Habits'}</a></div>${on.length ? `<div class="five">${five(all)}</div>` : '<p class="lead">Water, a walk, ten pages. Pick two or three small things and mark them here every day.</p><a class="btn gap" href="/today.html">Choose habits</a>'}</section>
-    <section class="pad eat"><a class="plate" href="/food.html">${thali(plate.bowls, false)}<div><h2>${!plate.any ? 'Your plate is empty' : low.length ? `Add ${helpWith(low)}` : 'A good plate today'}</h2><p class="quiet gap">${plate.any ? `${plate.protein} of about ${all.need} g protein so far.` : 'Say what you ate, or take a photo.'}</p></div></a></section>
+    <section class="pad today"><div class="head"><h2>Today</h2><a class="link" href="/today">${on.length ? `${kept} of ${on.length} done` : 'Habits'}</a></div>${on.length ? `<div class="five">${five(all)}</div>` : '<p class="lead">Water, a walk, ten pages. Pick two or three small things and mark them here every day.</p><a class="btn gap" href="/today">Choose habits</a>'}</section>
+    <section class="pad eat"><a class="plate" href="/food">${thali(plate.bowls, false)}<div><h2>${!plate.any ? 'Your plate is empty' : low.length ? `Add ${helpWith(low)}` : 'A good plate today'}</h2><p class="quiet gap">${plate.any ? `${plate.protein} of about ${all.need} g protein so far.` : 'Say what you ate, or take a photo.'}</p></div></a></section>
     <p class="pad install" id="install" ${tip ? '' : 'hidden'}>${tip}</p>`;
   if (asking) installButton();
   fresh = '';

@@ -1,7 +1,7 @@
 // "Write a note": up to 28 seconds of free talking comes back as clean text to check before the coach gets it (Sarvam Dictate).
 // It leaves out the ums and keeps the corrected version: "two idlis, no, three" becomes "3 idlis". Nothing is stored here.
 import { pay, PRICE } from './_meter.js';
-import { fail, guard, LANGUAGES, sarvam } from './_sarvam.js';
+import { fail, guard, jot, LANGUAGES, sarvam } from './_sarvam.js';
 import { person } from './_who.js';
 
 const MAX_BYTES = 940_000, MOST = 800; // 29 seconds of 16 kHz speech; letters of text the coach takes at once
@@ -35,7 +35,7 @@ export async function POST(request) {
     if (!text?.trim()) return fail(400, 'I did not catch that. Try again a little louder.');
     return Response.json({ text: text.trim().slice(0, MOST) });
   } catch (error) {
-    console.error(error.name, error.message);
+    jot(error);
     return fail(502, 'The connection was lost. Try again.');
   }
 }

@@ -23,7 +23,7 @@ function draw() {
   const key = low[0], name = key && habitFor(key), have = name && habitsOn(all.book, today).some((h) => h.name === name);
   $('low').textContent = !plate.any ? 'Your plate fills up as the day goes on' : key ? `${helpWith(low).replace(/^./, (c) => c.toUpperCase())} will help` : 'Your plate looks good';
   $('plate').innerHTML = thali(plate.bowls);
-  $('help').innerHTML = plate.any && key ? (have ? `<p>“${name}” is in your habits. <a class="link" href="/today.html">See your habits</a></p>` : `<p>Want to be reminded every day?</p><button type="button" class="btn sun" data-habit="${name}">Make it a habit</button>`) : '';
+  $('help').innerHTML = plate.any && key ? (have ? `<p>“${name}” is in your habits. <a class="link" href="/today">See your habits</a></p>` : `<p>Want to be reminded every day?</p><button type="button" class="btn sun" data-habit="${name}">Make it a habit</button>`) : '';
 }
 const tell = (words) => { $('said').innerHTML = words; };
 $('main').onclick = (e) => {

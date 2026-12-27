@@ -47,7 +47,7 @@ function says({ heard, heardEnglish, words, english, code = 'en', extra = '', ac
 }
 function hello() {
   if (skipping) says({ words: 'Go on. What is it this time?', acts: EXCUSES.map((s) => `<button type="button" class="btn open" data-say="${s}">${s}</button>`).join(''), move: 'squat', look: 'first' });
-  else { const [words, more, move] = about ?? ['Tell me. I do the rest.', 'Food, habits, sleep, exercise, changes to your week. Say it all in one go.', 'march']; says({ words, extra: `<p class="en">${more}</p>`, move, look: 'first' }); }
+  else { const [words, more, move] = about ?? ['Tell me. I\u00a0do the rest.', 'Food, habits, sleep, exercise, changes to your week. Say it all in one go.', 'march']; says({ words, extra: `<p class="en">${more}</p>`, move, look: 'first' }); }
   idle();
 }
 
@@ -126,7 +126,7 @@ function show(a, all) {
   fresh = rows.length ? todays(today).length - 1 : -1;
   if (e) push = { offered: [...push.offered, e.move], round: push.round + 1, count: e.count };
   else if (Object.keys(found).length || a.kind !== 'fine') push = { ...push, round: 0 };
-  if (e) acts.push(`<a class="btn" href="/live.html#${e.move}:${e.count}">Fine, ${e.count} ${esc(e.moveName)}</a><button type="button" class="btn open" data-say="Not that one. Give me something else.">Something else</button>`);
+  if (e) acts.push(`<a class="btn" href="/live#${e.move}:${e.count}">Fine, ${e.count} ${esc(e.moveName)}</a><button type="button" class="btn open" data-say="Not that one. Give me something else.">Something else</button>`);
   if (found.open) acts.push(`<a class="btn" href="${esc(found.open.href)}">${esc(found.open.name)}</a>`);
   if (a.kind === 'danger') acts.push('<a class="btn" href="tel:112">Call 112</a>');
   const no = [...wrong, ...failed, ...(found.still ? [`${found.still[0].toUpperCase()}${found.still.slice(1)}.`] : []), ...(found.lost ?? []).map((k) => `${LOST[k]}. Say that part once more.`)];

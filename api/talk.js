@@ -6,7 +6,7 @@ import { agreed, answering, answerTask, areasOf, excuseOf, jobs, pieces, questio
 import { pay, PRICE } from './_meter.js';
 import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
-import { ask, fail, guard, inEnglish, LANGUAGES, sarvam, speak } from './_sarvam.js';
+import { ask, fail, guard, inEnglish, jot, LANGUAGES, sarvam, speak } from './_sarvam.js';
 
 const MAX_BYTES = 800_000;       // about 20 seconds of 16 kHz speech
 
@@ -57,7 +57,7 @@ export async function POST(request) {
       const lost = new Set();
       const week = work.find((w) => w.area === 'week'), inEn = week ? await english : null;
       if (inEn) week.text += `\n(In English: ${inEn})`; // names of days are surest in English
-      const parts = (await Promise.all(work.flatMap(({ area, text }) => jobs([area], about).map((j) => ({ ...j, text }))).map(({ system, schema, tokens, area, list, text }) => { asked++; return ask(system, text, schema, { tokens, list }).catch((error) => { console.error(area, error.message); lost.add(area); }); }))).filter(Boolean);
+      const parts = (await Promise.all(work.flatMap(({ area, text }) => jobs([area], about).map((j) => ({ ...j, text }))).map(({ system, schema, tokens, area, list, text }) => { asked++; return ask(system, text, schema, { tokens, list }).catch((error) => { jot(error, area); lost.add(area); }); }))).filter(Boolean);
       if (lost.size && !parts.length) throw new Error('no part was understood');
       const all = together(parts), checked = (a) => (a.week ? { ...a, week: saidDays(a.week, inEn ?? heard) } : a);
       found = tidy(checked(all), about, past);
@@ -76,7 +76,7 @@ export async function POST(request) {
       const talk = () => ask(system, words, schema, { tokens: 500, temperature: kind === 'excuse' ? 0.8 : 0.4 });
       let answer = await talk().catch((error) => { // the notes are done; they are not lost when only the words fail
         if (kind === 'excuse' || !wrote(found, about)) throw error;
-        console.error('reply', error.message);
+        jot(error, 'reply');
         return { say: WRITTEN[lang], say_english: lang === 'en-IN' ? '' : WRITTEN['en-IN'] };
       });
       if (kind === 'excuse') {
@@ -93,7 +93,7 @@ export async function POST(request) {
     const [audio, heardEnglish] = await Promise.all([own ? speakAs(own, reply, lang).then((a) => a ?? speak(reply, lang)) : speak(reply, lang), english, pay(who.id, letters * PRICE.letter + asked * PRICE.part)]);
     return Response.json({ heard, heardEnglish, kind, reply, replyEnglish, found, audio });
   } catch (error) {
-    console.error(error.name, error.message);
+    jot(error);
     return fail(502, 'The coach lost the connection. Try again.');
   }
 }

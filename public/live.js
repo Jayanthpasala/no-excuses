@@ -30,8 +30,9 @@ const queue = asked.length ? asked : idsFor(plan, weekdayOf(today), moves).lengt
 const watched = queue.filter((id) => CHECKED.has(id));
 const PLACE = { side: 'Put the phone at your <b>side</b>', front: 'Put the phone in <b>front</b> of you', any: 'Put the phone in front of you or at your side' };
 $('title').textContent = queue.length > 1 ? (kind === 'rest' ? `${queue.length} exercises` : `${DAYS[kind].name} day`) : by[queue[0]].name;
-$('set').innerHTML = queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
-drawStills();
+const alone = queue.length === 1;
+$('set').innerHTML = alone ? `<div class="only"><div class="fig" aria-hidden="true"></div><p><b>${few[queue[0]] && setOf(by[queue[0]]).goal ? `${few[queue[0]]} times` : amountOf(by[queue[0]])}</b>${CHECKED.has(queue[0]) ? 'The camera counts and checks your form' : 'The coach counts with you'}</p></div>` : queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
+if (alone) showDrawing(document.querySelector('.only .fig'), `man_${queue[0]}_a`, by[queue[0]].loops).catch(() => {}); else drawStills();
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
 $('whose').textContent = whose();

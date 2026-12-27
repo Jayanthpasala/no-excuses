@@ -1,5 +1,5 @@
 // A photo of a plate: which foods, and about how much. The photo is read once and not kept by us.
-import { ask, fail, guard, many, number, pick, shape, text } from './_sarvam.js';
+import { ask, fail, guard, jot, many, number, pick, shape, text } from './_sarvam.js';
 import { pay, PRICE } from './_meter.js';
 import { person } from './_who.js';
 import { tidyFood } from './_agent.js';
@@ -23,7 +23,7 @@ export async function POST(request) {
     const seen = await ask(ASK, [{ type: 'text', text: 'What is on this plate?' }, { type: 'image_url', image_url: { url } }], SHAPE, { model: 'glm5.3-flash', tokens: 2000, wait: 40_000 });
     return Response.json({ items: tidyFood(seen.items) });
   } catch (error) {
-    console.error(error.name, error.message);
+    jot(error);
     return fail(502, 'The photo could not be read just now. Try again, or say what you ate.');
   }
 }

@@ -182,4 +182,4 @@ It is plain JavaScript, HTML and CSS with no build step.
 
 81 of the 94 exercise drawings, with their form tips, were made earlier by the same maker for another app called Truth. The other 13 were made during the hackathon with the same tools. The figures start from CC0 MakeHuman models. The rest of the app was built during the hackathon.
 
-MediaPipe is used under Apache 2.0. The typeface is Anek Latin, under the SIL Open Font License.
+The demo film uses a person from a Mixkit stock video (free licence). MediaPipe is used under Apache 2.0. The typeface is Anek Latin, under the SIL Open Font License.

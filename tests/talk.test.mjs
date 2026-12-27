@@ -29,7 +29,7 @@ test('in a push-back, yes starts the exercise and anything unclear is one more e
   assert.deepEqual(areasOf(sure('agree'), { round: 2 }), ['agree']);
   assert.deepEqual(areasOf(sure(), { round: 1 }), ['excuse']);
   assert.deepEqual(areasOf(sure(), { round: 0 }), []);
-  assert.deepEqual(agreed(about({ offered: ['squat', 'march'], count: 4 }), 4).href, '/live.html#march:4');
+  assert.deepEqual(agreed(about({ offered: ['squat', 'march'], count: 4 }), 4).href, '/live#march:4');
 });
 test('the coach never offers the same exercise twice before all were used', () => {
   for (let go = 0; go < 60; go++) {
@@ -171,4 +171,12 @@ test('what they did goes to the right habit', () => {
   assert.deepEqual(did('Yoga', 60, 'minute', { kind: 'gym' }), [[null, 60, 'minute']]);
   const legs = about({ week: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, kind: day === 2 ? 'legs' : 'rest', time: '' })) });
   assert.deepEqual(tidy({ week: { do: 'move a day', from: 'Wednesday', to: 'Thursday', days: 'Thursday', training: 'push', time: '' } }, legs).week, [{ day: 3, kind: 'push', time: '' }]);
+});
+
+test('starting from Monday is an excuse, and a planned week is not', () => {
+  const said = (o) => areasOf(Object.fromEntries(Object.entries(o).map(([k, noul]) => [k, { noul }])));
+  assert.deepEqual(said({ later: 0.97, week: 0.89, excuse: 0.11, plan: 0.97, habits: 0.43 }), ['excuse']); // "I will start from Monday."
+  assert.deepEqual(said({ later: 0.91, week: 0.04, excuse: 0.49, plan: 0.03 }), ['excuse']); // "Tomorrow, promise."
+  assert.deepEqual(said({ later: 0.95, week: 0.96, excuse: 0.04, plan: 0.98 }), ['week']); // "Start my new week on Monday with legs at 6 PM."
+  assert.deepEqual(said({ later: 0.71, week: 0.04, excuse: 0.06, plan: 0.8, habits: 0.97 }), ['habits']); // "Add reading ten pages from Monday."
 });

@@ -8,7 +8,7 @@ export const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fr
 const UNITS = ['time', 'minute', 'glass', 'set', 'page', 'round', 'serving', 'hour'], SLOTS = ['any', 'morning', 'afternoon', 'evening', 'night'];
 const TRAINING = { push: 'push', pull: 'pull', legs: 'legs', 'upper body': 'upper', 'whole body': 'whole', core: 'core', cardio: 'cardio', stretch: 'stretch', rest: 'rest', 'coach picks': '' };
 const NUMBERS = { sleep: 'sleep_hours', weight: 'weight_kg', steps: 'steps', sugar: 'fasting_sugar' }; // and blood pressure, which is two numbers
-const PAGES = { habits: '/today.html', food: '/food.html', health: '/health.html', 'my exercise week': '/myweek.html', 'my report': '/week.html', 'all exercises': '/library.html', 'my walks, runs and rides': '/move.html' };
+const PAGES = { habits: '/today', food: '/food', health: '/health', 'my exercise week': '/myweek', 'my report': '/week', 'all exercises': '/library', 'my walks, runs and rides': '/move' };
 const OUTSIDE = { walk: 'walk', run: 'run', cycle: 'ride', mix: 'mix' };
 const REASONS = ['tired', 'no time', 'guests', 'weather', 'work or study', 'no mood', 'other'];
 
@@ -43,14 +43,16 @@ const MEALS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'], EATEN = [...MEALS, 'Lat
 const WRITES = ['did', 'food', 'meal', 'numbers', 'moves', 'habits', 'week'];
 const AGREE = 'Does the person agree to do the exercise the coach offered?';
 const PLAN = 'Does the person name a weekday, or a clock time, for exercise?';
+const LATER = 'Does the person put off starting to exercise until some later day, such as from Monday, from tomorrow, from next week or after New Year?';
 const PAST = 'Does the person clearly say that this happened yesterday or on an earlier day, not today?';
-export const questions = Object.fromEntries(Object.entries(AREAS).map(([k, instructions]) => [k, { type: 'noul', instructions }]).concat([['past', { type: 'noul', instructions: PAST }], ['agree', { type: 'noul', instructions: AGREE }], ['plan', { type: 'noul', instructions: PLAN }]]));
+export const questions = Object.fromEntries(Object.entries(AREAS).map(([k, instructions]) => [k, { type: 'noul', instructions }]).concat([['past', { type: 'noul', instructions: PAST }], ['later', { type: 'noul', instructions: LATER }], ['agree', { type: 'noul', instructions: AGREE }], ['plan', { type: 'noul', instructions: PLAN }]]));
 export function areasOf(answers, { last, round } = {}) {
   if (answers.danger?.noul > 0.6) return ['danger'];
   const sure = (k) => answers[k]?.noul ?? 0, on = Object.keys(AREAS).filter((k) => sure(k) > (k === 'undo' ? 0.7 : 0.5));
   if (on.includes('week') && on.includes('habits')) on.splice(on.indexOf(sure('week') >= sure('habits') ? 'habits' : 'week'), 1); // the two are easily mixed up
   const drop = (k) => on.includes(k) && on.splice(on.indexOf(k), 1);
   if (on.includes('open') && on.includes('habits')) drop(sure('open') > sure('habits') ? 'habits' : 'open'); // "start a walk for twenty minutes" starts it now and changes no habit
+  if (sure('later') > 0.85 && sure('week') < 0.92 && sure('habits') < 0.85) { drop('week'); drop('habits'); if (!on.includes('excuse')) on.push('excuse'); } // "I will start from Monday" is the oldest excuse, not a new week
   if (sure('habits') >= 0.85 && sure('habits') > sure('excuse')) drop('excuse');
   if (on.includes('meal')) { drop('undo'); drop('week'); drop('did'); drop(sure('food') > sure('meal') ? 'meal' : 'food'); }
   if (on.includes('excuse')) { // "no exercise today" is an excuse, not a new week and not an undo; "move leg day to Friday" is a new week, not an excuse
@@ -153,9 +155,9 @@ export function answerTask(areas, language, about, found) {
   const most = [10, 7, 5, 3][Math.min(3, about.round)], count = Math.max(3, most - Math.floor(Math.random() * 3));
   if (has('unwell')) talk.push('The person is unwell or in pain. No jokes and no exercise. Kindly tell them to rest today, and to see a doctor if it is strong or does not go away. Never name an illness or a medicine. Two short sentences.');
   else if (offers.length) {
-    talk.push(`The person is trying to get out of exercising. Give a really funny, clever comeback to exactly what they said. ${any(ANGLES, 1)[0]} Tease the excuse, never their body, looks or weight.${about.round ? ` This is push-back number ${about.round + 1}: a completely new joke, no words from before, and say that you now offer something different and smaller.` : ''}${about.excuses.length ? ` Excuses from earlier days: ${JSON.stringify(about.excuses)}. Mention one only if it is the same excuse again.` : ''} End by asking for exactly ${count} of the move you chose: ${offers.map((m) => `${m} is "${OFFERS[m]}"`).join(', ')}. Two short, punchy sentences, at most 28 words in all.\nreason: why they want to skip. move: the one of these that suits this excuse best.`);
+    talk.push(`The person is trying to get out of exercising. Give a really funny, clever comeback to exactly what they said. ${any(ANGLES, 1)[0]} Tease the excuse, never their body, looks or weight.${about.round ? ` This is push-back number ${about.round + 1}: a completely new joke, no words from before, and say that you now offer something different and smaller.` : ''}${about.excuses.length ? ` Excuses from earlier days: ${JSON.stringify(about.excuses)}. Mention one only if it is the same excuse again.` : ''} End by asking for exactly ${count} of the move you chose: ${offers.map((m) => `${m} is "${OFFERS[m]}"`).join(', ')}. Two short, punchy sentences, at most 28 words in all. Mention no other number of exercises, and say the number only once. Never call them sir or madam.\nreason: why they want to skip. move: the one of these that suits this excuse best.`);
     Object.assign(want, { reason: pick(REASONS), move: pick(offers) });
-  } else if (notes) talk.push(`${has('undo') ? 'You took back your last note and corrected it.' : 'You did what they asked.'} You wrote down exactly this: ${notes}. Tell them so as the coach who did it ("I wrote down", "I moved"), in one short, lively sentence, the way a friend says it, a little different each time. What they did is always "you" ("you ate", "you walked"), never "I ate". ${found.lost ? `You did not catch ${found.lost.map((k) => LOST[k]).join(' and ')}: ask them to say that part once more. ` : ''}${found.still ? `Their exercise week was NOT changed: ${found.still}. Say that plainly, and never say that you moved a day. ` : ''}Never read your notes out like a form, and never say the names of the notes. ${found.did?.some((d) => !d.id) ? `Then ask: do they want "${found.did.find((d) => !d.id).name}" as a daily habit?` : 'Then at most one short tip or cheer.'} You wrote, but the person ate, drank, slept and moved. Talk to them, never about them as "they". Never comment on their body or weight, never guess an illness, never claim anything else was done.`);
+  } else if (notes) talk.push(`${has('undo') ? 'You took back your last note and corrected it.' : 'You did what they asked.'} You wrote down exactly this: ${notes}. Tell them so as the coach who did it ("I wrote down", "I set your days"), in one short, lively sentence, the way a friend says it, a little different each time. What they did is always "you" ("you ate", "you walked"), never "I ate". ${found.lost ? `You did not catch ${found.lost.map((k) => LOST[k]).join(' and ')}: ask them to say that part once more. ` : ''}${found.still ? `Their exercise week was NOT changed: ${found.still}. Say that plainly, and never say that you moved a day. ` : ''}Never read your notes out like a form, and never say the names of the notes. ${found.did?.some((d) => !d.id) ? `Then ask: do they want "${found.did.find((d) => !d.id).name}" as a daily habit?` : 'Then at most one short tip or cheer.'} You wrote, but the person ate, drank, slept and moved. Talk to them, never about them as "they". Never comment on their body or weight, never guess an illness, never claim anything else was done.`);
   else if (has('undo')) talk.push(about.last ? `You are taking back your last note: "${about.last}". Say so in one short sentence.` : 'There is nothing to take back today. Say so in one short sentence.');
   else if (has('agree')) talk.push('They agreed to do the exercise. One short, proud sentence that sends them off to start right now.');
   else if (found.open) talk.push('What they want to open is ready below. Say so in a few words.');
@@ -254,13 +256,13 @@ function opened({ start, minutes, km, times, exercise, look_at: page }) {
   const whole = (n, high) => (n > 0 ? clamp(Math.round(n), 1, high) : 0);
   if (Object.hasOwn(OUTSIDE, start)) {
     const far = whole(km, 300), long = far ? 0 : whole(minutes, 600);
-    return { href: `/move.html#${start}${far ? `:${far}km` : long ? `:${long}m` : ''}`, name: `Start a ${far ? `${far} km ` : long ? `${long} minute ` : ''}${OUTSIDE[start]}` };
+    return { href: `/move#${start}${far ? `:${far}km` : long ? `:${long}m` : ''}`, name: `Start a ${far ? `${far} km ` : long ? `${long} minute ` : ''}${OUTSIDE[start]}` };
   }
-  if (NAME[exercise] && (start === 'exercise' || page === 'none')) { const n = whole(times, 50); return { href: `/live.html#${exercise}${n ? `:${n}` : ''}`, name: `Start ${n ? `${n} ` : ''}${plural(NAME[exercise])}` }; }
+  if (NAME[exercise] && (start === 'exercise' || page === 'none')) { const n = whole(times, 50); return { href: `/live#${exercise}${n ? `:${n}` : ''}`, name: `Start ${n ? `${n} ` : ''}${plural(NAME[exercise])}` }; }
   return PAGES[page] ? { href: PAGES[page], name: `Open ${page}` } : undefined;
 }
 // "Yes, fine": the exercise that was offered last, ready to start.
-export const agreed = ({ offered }, count) => { const move = offered.at(-1); return move ? { href: `/live.html#${move}:${count}`, name: `Start ${count} ${OFFERS[move]}` } : undefined; };
+export const agreed = ({ offered }, count) => { const move = offered.at(-1); return move ? { href: `/live#${move}:${count}`, name: `Start ${count} ${OFFERS[move]}` } : undefined; };
 export const excuseOf = (a, count) => (Object.hasOwn(OFFERS, a.move) ? { reason: REASONS.includes(a.reason) ? a.reason : 'other', move: a.move, moveName: OFFERS[a.move], count } : undefined);
 
 // Only what the coach needs, cut to size.

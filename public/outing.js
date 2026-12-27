@@ -149,7 +149,7 @@ export const kindOfHabit = (h) => Object.keys(HABIT).find((k) => HABIT[k].test(h
 // Where "Walk, 30 minutes" starts, with what is still left of it.
 export function goLink(h, done = 0) {
   const kind = kindOfHabit(h), left = Math.round((h.amount - done * strokeOf(h.amount)) * (h.unit === 'hour' ? 60 : 1));
-  return kind && `/move.html#${kind}${['minute', 'hour'].includes(h.unit) && left > 0 && left < 1000 ? `:${left}m` : ''}`;
+  return kind && `/move#${kind}${['minute', 'hour'].includes(h.unit) && left > 0 && left < 1000 ? `:${left}m` : ''}`;
 }
 export const GO = { walk: 'Start walking', run: 'Start running', cycle: 'Start cycling' };
 // "ran 2.10 km in 14 minutes"

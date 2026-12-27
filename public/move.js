@@ -252,13 +252,13 @@ function show(id) {
   $('result').hidden = false;
   document.title = `${kmText(rec.metres)} km: No Excuses`;
   const kinds = [...new Set(rec.parts.map(([k]) => k))], one = kinds.length === 1 ? kinds[0] : '', [pace, unit] = paceText(one || 'walk', rec.metres, rec.seconds * 1000), marks = markText(rec, load()), slow = Math.max(...rec.splits, 1);
-  $('result').innerHTML = `<header><h1>${kmText(rec.metres)} <small>km</small></h1><a class="link" href="/train.html">Close</a></header>
+  $('result').innerHTML = `<header><h1>${kmText(rec.metres)} <small>km</small></h1><a class="link" href="/train">Close</a></header>
     <p class="sum"><span>${clockText(rec.seconds * 1000)} moving</span>${one && pace ? `<span>${pace} ${unit}</span>` : ''}<span class="quiet">${dayText(rec)}</span></p>
     <div>${shape ? `<div class="drawn">${routeSvg(shape, rec.metres)}</div>` : '<p class="quiet">The drawing of this route is on the phone you took along.</p>'}
     ${rec.gaps ? `<p style="margin-top:.8rem">GPS was gone ${rec.gaps[0] === 1 ? 'once' : `${rec.gaps[0]} times`}, for ${clockText(rec.gaps[1] * 1000)} in all. Nothing was added for that, so you may have gone further.</p>` : ''}</div>
     <div><h2 style="margin-top:1.6rem">${rec.parts.length > 1 ? `${rec.parts.length} parts` : 'What it was'}</h2><ul class="partly">${rec.parts.map(([k, m, s], i) => `<li><p>${sample(k)}<span><b>${KINDS[k]}</b> ${kmText(m)} km in ${clockText(s * 1000)}</span></p><div class="pick" role="group" aria-label="Part ${i + 1} was">${Object.entries(KINDS).map(([kind, name]) => `<button type="button" data-part="${i}" data-kind="${kind}" aria-pressed="${kind === k}">${name}</button>`).join('')}</div></li>`).join('')}</ul>
     ${rec.splits.length > 1 ? `<h2 style="margin-top:1.4rem">Each kilometre</h2><dl class="each">${rec.splits.map((s, i) => `<dt>${i + 1}</dt><dd><i style="width:${Math.round((s / slow) * 100)}%"></i></dd><dd>${clockText(s * 1000)}</dd>`).join('')}</dl>` : ''}
-    <div class="after">${marks.length ? `<p><b>Marked in your habits.</b> ${marks.join('. ')}.</p>` : ''}<a class="btn" href="/train.html">Finish</a><button type="button" class="link" data-drop>${sure ? 'Tap again to throw it away' : 'Throw it away'}</button></div></div>`;
+    <div class="after">${marks.length ? `<p><b>Marked in your habits.</b> ${marks.join('. ')}.</p>` : ''}<a class="btn" href="/train">Finish</a><button type="button" class="link" data-drop>${sure ? 'Tap again to throw it away' : 'Throw it away'}</button></div></div>`;
 }
 $('result').onclick = (e) => {
   const b = e.target.closest('button');

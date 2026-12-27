@@ -9,7 +9,7 @@ let state = 'saving', off = false, joined = false;
 function draw(wrong = '') {
   const me = account(), out = me && state === 'out';
   main.innerHTML = me && !out ? `<div><h1>${joined ? 'You are in' : 'Your account'}</h1><p class="who"><b>${esc(me.name)}</b>${esc(me.email)}</p><p class="lead" role="status" id="state"></p></div>
-    <div class="do"><p role="alert">${esc(wrong)}</p><a class="btn" href="/">${joined ? 'Start' : 'Back to Home'}</a><span class="two"><a class="link" href="/privacy.html">Privacy</a><a class="link" href="/terms.html">Terms</a></span><button type="button" class="link" data-act="out">Log out</button><button type="button" class="link" data-act="delete">Delete my account and data</button></div>`
+    <div class="do"><p role="alert">${esc(wrong)}</p><a class="btn" href="/">${joined ? 'Start' : 'Back to Home'}</a><span class="two"><a class="link" href="/privacy">Privacy</a><a class="link" href="/terms">Terms</a><a class="link" href="/credits">Credits</a></span><button type="button" class="link" data-act="out">Log out</button><button type="button" class="link" data-act="delete">Delete my account and data</button></div>`
     : `<div><h1>${out ? 'Log in again' : 'One streak, every phone.'}</h1><p class="lead">${out ? 'Your account was closed on this phone. Log in and saving goes on.' : 'Log in and your habits, week, food and health notes come with you.'}</p></div>
     <div class="do"><p role="alert">${esc(wrong)}</p>${off ? '' : `<button type="button" class="btn google" data-act="in">${G}Continue with Google</button>`}<a class="link" href="/">Back to Home</a><p class="small">Your notes are kept in a Google database in Mumbai. Other users cannot open them. The camera picture from your exercise is never saved.</p></div>`;
   tell();

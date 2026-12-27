@@ -106,13 +106,13 @@ test('every outdoor line is recorded in all three languages, with the same keys'
 });
 test('Home offers to start the walk that is still open, and the week counts it', () => {
   const s = shelf(); change((b) => addHabit(b, { name: 'Walk', amount: 30, unit: 'minute', slot: 'any' }, D), s); const plan = { ...freshPlan(D), set: true, from: D };
-  const all = { today: D, hour: 18, book: load(s), plan, moves: [], food: food.load(s), excuses: excuses.load(s), need: 60 }; assert.equal(nextThing(all).go, '/move.html#walk:30m');
-  keepOuting(rec([['walk', 1200, 900]]), s); const after = { ...all, book: load(s), plan: { ...loadPlan(D, s), set: true } }; assert.equal(nextThing(after).go, '/move.html#walk:15m'); assert.match(nowText(after), /Outside today they walked 1\.20 km in 15 minutes\./);
+  const all = { today: D, hour: 18, book: load(s), plan, moves: [], food: food.load(s), excuses: excuses.load(s), need: 60 }; assert.equal(nextThing(all).go, '/move#walk:30m');
+  keepOuting(rec([['walk', 1200, 900]]), s); const after = { ...all, book: load(s), plan: { ...loadPlan(D, s), set: true } }; assert.equal(nextThing(after).go, '/move#walk:15m'); assert.match(nowText(after), /Outside today they walked 1\.20 km in 15 minutes\./);
   const w = weekOf(after, '2026-12-21'); assert.equal(w.done, 1); assert.deepEqual(w.out, { walk: [1200, 900] }); assert.deepEqual(readWeek({ km: { walk: 1.2, run: 'x', cycle: 1e9 } }), { walked_km: 1.2, cycled_km: 2000 });
-  assert.equal(goLink({ name: 'Read', unit: 'page', amount: 10 }), undefined); assert.equal(goLink({ name: 'Morning run', unit: 'time', amount: 1 }), '/move.html#run'); assert.equal(sumText({ run: [2100, 840], cycle: [10, 5] }), 'ran 2.10 km in 14 minutes'); assert.ok(emptyBook());
+  assert.equal(goLink({ name: 'Read', unit: 'page', amount: 10 }), undefined); assert.equal(goLink({ name: 'Morning run', unit: 'time', amount: 1 }), '/move#run'); assert.equal(sumText({ run: [2100, 840], cycle: [10, 5] }), 'ran 2.10 km in 14 minutes'); assert.ok(emptyBook());
 });
 test('the coach can open the start of a walk, run or ride, and nothing else gets into the link', () => {
   const go = (open) => tidy({ start: 'nothing', minutes: 0, km: 0, times: 0, exercise: 'none', look_at: 'none', ...open }, readAbout('{}')).open;
-  assert.deepEqual(go({ start: 'walk', minutes: 20 }), { href: '/move.html#walk:20m', name: 'Start a 20 minute walk' }); assert.deepEqual(go({ start: 'cycle', km: 5 }), { href: '/move.html#cycle:5km', name: 'Start a 5 km ride' }); assert.equal(go({ start: 'run' }).href, '/move.html#run'); assert.equal(go({ start: 'walk', km: 1e9 }).href, '/move.html#walk:300km');
-  assert.deepEqual(go({ start: 'exercise', exercise: 'squat', times: 10 }), { href: '/live.html#squat:10', name: 'Start 10 squats' }); assert.equal(go({ look_at: 'food' }).href, '/food.html'); assert.equal(go({ start: '<b>', minutes: 1 }), undefined); assert.equal(go({ start: 'constructor' }), undefined); assert.equal(go({}), undefined);
+  assert.deepEqual(go({ start: 'walk', minutes: 20 }), { href: '/move#walk:20m', name: 'Start a 20 minute walk' }); assert.deepEqual(go({ start: 'cycle', km: 5 }), { href: '/move#cycle:5km', name: 'Start a 5 km ride' }); assert.equal(go({ start: 'run' }).href, '/move#run'); assert.equal(go({ start: 'walk', km: 1e9 }).href, '/move#walk:300km');
+  assert.deepEqual(go({ start: 'exercise', exercise: 'squat', times: 10 }), { href: '/live#squat:10', name: 'Start 10 squats' }); assert.equal(go({ look_at: 'food' }).href, '/food'); assert.equal(go({ start: '<b>', minutes: 1 }), undefined); assert.equal(go({ start: 'constructor' }), undefined); assert.equal(go({}), undefined);
 });

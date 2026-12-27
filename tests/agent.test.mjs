@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { act, dayLines, keepRows, takeOffer, todays, undo } from '../public/agent.js';
+import { act, dayLines, keepRows, takeOffer, todays, undo, weekText } from '../public/agent.js';
 import { addHabit, change, load, stroke, strokes } from '../public/habits.js';
 import { excuses, food, health, mealOf, moveBack, onDay } from '../public/keep.js';
 import { changePlan, freshPlan, loadPlan, startWeek } from '../public/plan.js';
@@ -97,4 +97,10 @@ test('only one food of a meal can be moved, and an older note without minutes st
   const b = food.load(s), split = b.days[today];
   moveBack(b, { day: today, before: before.days[today][0], made: split[1].id });
   assert.deepEqual(b, before);
+});
+
+test('days with the same plan share one line, and a long message is cut between words', () => {
+  assert.equal(weekText([[0, 'whole body at 7:00 AM'], [2, 'whole body at 7:00 AM'], [4, 'rest']]), 'Monday, Wednesday: whole body at 7:00 AM. Friday: rest');
+  const s = phone(); keepRows([{ area: 'food', what: 'x', more: '' }], { today, at: 600, heard: 'three idlis '.repeat(30) }, s);
+  const { heard } = todays(today, s)[0]; assert.ok(heard.length <= 160 && /(three|idlis)…$/.test(heard), heard);
 });

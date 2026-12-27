@@ -46,7 +46,7 @@
 .each { display: grid; grid-template-columns: auto 1fr auto; gap: .35rem .9rem; align-items: center; margin: .8rem 0 0; } .each dt { font-weight: 600; } .each dd { margin: 0; font-variant-numeric: tabular-nums; } .each i { display: block; height: .8rem; background: var(--pen); }
 .after { display: grid; gap: .8rem; justify-items: start; margin-top: 1.6rem; } .after .btn { width: 100%; }
 @media (min-width: 60rem) {
-  .outside { grid-column: 2; padding: 0; }
+  .outside { grid-column: 2; padding: 0; } .outside .stones { grid-template-columns: repeat(4, 1fr); max-width: none; }
   body:has(.road:not([hidden])) { max-width: none; padding: 0; }
   .out { max-width: 68rem; } .out h1 { font-size: 5rem; } .stones { grid-template-columns: repeat(4, 8.6rem); gap: .9rem; max-width: 46rem; margin: 0; padding: 1.6rem 0 0; } .left { margin: 0; padding: 1.5rem; max-width: 46rem; } .want .btn, .left .btn, .after .btn { width: auto; min-width: 16rem; }
   .road { grid-template: auto minmax(0, 1fr) auto / 1fr 30rem; } .road .bar { grid-column: 1 / -1; } .road .map { grid-row: 2 / 4; } .now3 { align-self: end; } .road .line { align-self: end; }

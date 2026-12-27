@@ -1,6 +1,6 @@
 // A lab report: Sarvam's document AI reads the numbers, our own rules compare them with the printed range,
 // and Sarvam 105B explains them in simple words. It explains; it never names an illness or a medicine.
-import { ask, fail, guard, LANGUAGES, many, sarvam, shape, speak, text } from './_sarvam.js';
+import { ask, fail, guard, jot, LANGUAGES, many, sarvam, shape, speak, text } from './_sarvam.js';
 import { PDFDocument } from 'pdf-lib';
 import { pay, PRICE } from './_meter.js';
 import { person } from './_who.js';
@@ -99,7 +99,7 @@ say: this one is NOT in English unless the language is English. It is spoken wor
     const [audio] = say ? await Promise.all([speak(say, lang), pay(who.id, say.length * PRICE.letter)]) : [null];
     return Response.json({ date, tests, questions: (said?.questions ?? []).slice(0, 3).map((q) => String(q).slice(0, 160)), say, audio });
   } catch (error) {
-    console.error(error.name, error.message);
+    jot(error);
     return fail(502, 'The report could not be read just now. Try again in a minute.');
   }
 }

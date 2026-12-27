@@ -1,5 +1,5 @@
 // "Hear my week": the app sends only the week's counts, the coach says them kindly out loud.
-import { ask, clamp, fail, guard, LANGUAGES, shape, speak, text } from './_sarvam.js';
+import { ask, clamp, fail, guard, jot, LANGUAGES, shape, speak, text } from './_sarvam.js';
 import { pay, PRICE } from './_meter.js';
 import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
@@ -31,7 +31,7 @@ export async function POST(request) {
     const [audio] = await Promise.all([own ? speakAs(own, words, lang).then((a) => a ?? speak(words, lang)) : speak(words, lang), pay(who.id, words.length * PRICE.letter)]);
     return Response.json({ say: words, audio });
   } catch (error) {
-    console.error(error.name, error.message);
+    jot(error);
     return fail(502, 'The coach lost the connection. Try again.');
   }
 }

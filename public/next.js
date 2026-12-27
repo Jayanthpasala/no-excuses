@@ -20,6 +20,7 @@ export function nextThing({ today, hour, minute = 0, book, plan, moves, food, ne
   }
   const plate = eaten(food, today), low = missing(plate, need);
   if (hour >= 12 && !late && low.length) return { type: 'food', title: plate.any ? 'Finish your plate.' : 'What did you eat today?', say: plate.any ? `Have ${helpWith(low)}.` : 'Say it out loud. It takes five seconds.' };
+  if (!late && kind === 'rest' && !wentOut(plan, today)) return { type: 'rest', title: 'Rest day today. Enjoy it.', say: 'Muscles grow today. A walk is still a good idea.' };
   return { type: 'rest', title: late ? 'Go to sleep.' : 'You are done for today.', say: late ? 'Muscles grow at night. The rest can wait for tomorrow.' : 'Everything is finished. See you tomorrow.' };
 }
 

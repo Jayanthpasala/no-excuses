@@ -49,6 +49,8 @@ test('exercise first, then habits, then food, then rest', () => {
   stroke(book, h, FRI, 5);
   assert.equal(nextThing(all({ plan, book })).type, 'food');
   assert.equal(nextThing(all({ plan, book, hour: 9 })).type, 'rest');
+  assert.match(nextThing(all({ plan, book, hour: 9 })).title, /done for today/); // the exercises were really done
+  assert.match(nextThing(all({ plan: { ...chosen(FRI), days: Array(7).fill('rest') }, hour: 9 })).title, /^Rest day/);
   assert.ok(nowText(all({ plan, book })).length < 500);
 });
 test('the week is counted, and the hardest day finds a rest day', () => {

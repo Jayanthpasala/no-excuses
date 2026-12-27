@@ -35,6 +35,8 @@ $('tongues').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) 
 draw();
 show('lat_pulldown'); // one from the gym, and below one for home: both calm drawings
 showDrawing($('squat'), 'woman_push_up_a', false).catch(console.error);
+$('film').onerror = () => $('film').classList.add('gone'); // the film is not on GitHub
+$('film').onplay = () => sound?.pause();
 $('plate').innerHTML = thali({ grain: 1, protein: .35, vegetable: 0, dairy: .8, fruit: 0 });
 $('marks').innerHTML = tally(10, 7);
 $('langs').innerHTML = LANGS.map(([k, name]) => `<span lang="${k.slice(0, 2)}">${esc(name)}</span>`).join(' ');

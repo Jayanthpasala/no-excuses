@@ -26,8 +26,10 @@ async function savePoints(req, res) {
 const HEADERS = Object.fromEntries(JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers.map(({ key, value }) => [key, value])), PUBLIC = resolve('public') + sep; // the same rules as on the web
 const small = {}; // big text files go over the Wi-Fi packed
 async function sendFile(url, res, packed = false) {
+  // like on the web: /talk is the page, and the older /talk.html leads to it
+  if (/\.html$/.test(url.pathname)) return res.writeHead(308, { location: url.pathname.replace(/^\/+/, '/').replace(/(index)?\.html$/, '') }).end();
   try {
-    const path = normalize(url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)), full = resolve(join('public', path));
+    const asked = url.pathname === '/' ? '/index' : decodeURIComponent(url.pathname), path = normalize(extname(asked) ? asked : `${asked}.html`), full = resolve(join('public', path));
     if (!full.startsWith(PUBLIC)) throw new Error('outside the app');
     const file = await readFile(full);
     const type = types[extname(path)] || 'application/octet-stream', pack = packed && file.length > 2000 && /text|json|wasm|svg/.test(type);

@@ -30,7 +30,7 @@ function drawRead(wrong = '') {
   <section class="read"><div class="top"><h2>Read this out loud</h2><select id="tongue" aria-label="Language to read in">${TONGUES.map(([k, l]) => `<option value="${k}" ${k === tongue ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <p class="words" id="words" lang="${tongue.slice(0, 2)}">${YES[tongue]}</p>
     <button type="button" class="btn rec" id="rec"><span>Record</span></button><p class="tell" id="tell" role="status">${esc(wrong)}</p>
-    <p class="fine">Only the person whose voice it is may read this. The recording stays on this phone. It goes to Sarvam each time the coach learns a line or answers you, and it is not saved as a voice there. <a href="/privacy.html">Privacy</a></p>${own() ? '<button type="button" class="link" id="keepold">Keep the voice I have</button>' : ''}</section>`;
+    <p class="fine">Only the person whose voice it is may read this. The recording stays on this phone. It goes to Sarvam each time the coach learns a line or answers you, and it is not saved as a voice there. <a href="/privacy">Privacy</a></p>${own() ? '<button type="button" class="link" id="keepold">Keep the voice I have</button>' : ''}</section>`;
   $('tongue').onchange = (e) => { tongue = e.target.value; drawRead(); };
   $('rec').onclick = record;
   if ($('keepold')) $('keepold').onclick = () => { again = false; start(); };
@@ -78,7 +78,7 @@ async function drawVoice() {
     ${!going && !done ? '<button type="button" class="btn sun" data-do="learn">Learn the rest</button>' : ''}
     ${sounds.length ? `<div class="say">${sounds.map(([key, name]) => `<button type="button" data-hear="${key}">${name}</button>`).join('')}</div>` : ''}
     <div><label for="name">Whose voice is it?</label><input type="text" id="name" maxlength="20" autocomplete="off" placeholder="Amma" value="${esc(mine.name)}"></div>
-    ${mine.ready.length ? '<a class="btn" href="/train.html">Exercise with this voice</a>' : ''}
+    ${mine.ready.length ? '<a class="btn" href="/train">Exercise with this voice</a>' : ''}
     <ul class="set">${mine.ready.length ? `<li><b>The coach uses this voice</b><button type="button" class="btn open" data-do="switch" aria-pressed="${mine.on}">${mine.on ? 'On' : 'Off'}</button></li>` : ''}
       ${TONGUES.filter(([k]) => k !== tongue).map(([k, l, name]) => `<li><span><b lang="${k.slice(0, 2)}">${l}</b><small>${mine.ready.includes(k) ? `Speaks ${name}` : `Can also learn ${name}`}</small></span><button type="button" class="link" data-tongue="${k}">${mine.ready.includes(k) ? 'Open' : 'Learn it'}</button></li>`).join('')}</ul>
     <div class="links2"><button type="button" class="link" data-do="again">Record again</button><button type="button" class="link" data-do="delete">Delete this voice</button></div>

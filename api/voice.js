@@ -2,7 +2,7 @@
 // It only ever speaks lines written in this app, never words somebody sends in, so a voice cannot be made to say anything else here.
 import { readFileSync } from 'node:fs';
 import { pay, PRICE } from './_meter.js';
-import { fail, guard, sarvam } from './_sarvam.js';
+import { fail, guard, jot, sarvam } from './_sarvam.js';
 import { MAX_VOICE, passFor, saidYes, sayLines, seconds, voiceOf, YES } from './_voice.js';
 import { person } from './_who.js';
 
@@ -37,7 +37,7 @@ export async function POST(request) {
       speech.append('language_code', lang);
       if (!saidYes((await sarvam('/speech-to-text', speech)).transcript ?? '', lang)) return fail(422, 'I did not hear all the lines. Read them exactly as they are written, in a quiet place.');
       return Response.json({ pass: passFor(bytes, who.id) });
-    } catch (error) { console.error(error.name, error.message); return fail(502, 'The connection was lost. Try again.'); }
+    } catch (error) { jot(error); return fail(502, 'The connection was lost. Try again.'); }
   }
 
   let voice, keys;

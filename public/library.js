@@ -132,7 +132,7 @@ function showCard(m) {
   $('facts').textContent = `${DAYS[dayOf(m)].name} day, ${LEVELS[m.level].toLowerCase()} level. ${need === 'Nothing' ? 'No items needed.' : `You need ${lower(need)}.`}`;
   $('coach').hidden = !CHECKED.has(m.id);
   $('nocoach').hidden = CHECKED.has(m.id);
-  $('coach').href = `/live.html#${m.id}`;
+  $('coach').href = `/live#${m.id}`;
   $('tips').replaceChildren(...m.tips.map((textContent) => make('li', { textContent })));
   $('angle').textContent = angleText(m);
   $('body').innerHTML = bodySvg(w);

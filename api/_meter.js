@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 
 export const PRICE = { hear: 24, note: 1, letter: 0.24, page: 118, photo: 36, think: 6, part: 2 }; // paise with GST, from Sarvam's price list of December 2026, rounded up; note is for each second
 const FULL = 'The coach has talked enough for today. Talking, food photos and lab reports are back tomorrow. Everything else still works.';
-let closed = ''; // the day this server already knows is spent, so it stops asking
+let closed = '', full = new Set(); // the day this server already knows is spent, and the people who used their share that day, so it stops asking
 
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10); // the day in India
 // A person is kept as a code that changes every day, never as their account id.
@@ -27,14 +27,18 @@ async function add(names, paise) {
 export async function pay(id, cost) {
   const key = process.env.METER_KEY, day = today(), paise = Math.max(1, Math.ceil(cost));
   if (!key && !process.env.VERCEL) return; // on your own computer
-  const no = (status, error) => Response.json({ error }, { status });
+  const no = (status, error) => Response.json({ error }, { status }), share = () => no(429, 'You have used your share for today. Talking, food photos and lab reports are back for you tomorrow.');
   if (closed === day) return no(429, FULL);
   try {
     if (!key) throw new Error('METER_KEY is not set');
     const all = (Number(process.env.DAILY_RUPEES) || 100) * 100, each = all * 0.3;
-    const [spent, own] = await add([day, `${day}-${codeOf(id, day, key)}`], paise);
+    const mine = `${day}-${codeOf(id, day, key)}`;
+    if (full.has(mine)) return share();
+    // The person's own count first: what is refused here never reaches the count for everyone, so one person cannot use up the day for the others.
+    const [own] = await add([mine], paise);
+    if (own > each) { if (full.size > 5000) full.clear(); full.add(mine); return share(); }
+    const [spent] = await add([day], paise);
     if (spent > all) { closed = day; return no(429, FULL); }
-    if (own > each) return no(429, 'You have used your share for today. Talking, food photos and lab reports are back for you tomorrow.');
   } catch (error) {
     console.error(error.message);
     return no(503, 'The coach is not free just now. Try again in a minute.');

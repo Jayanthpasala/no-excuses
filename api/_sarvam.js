@@ -22,6 +22,8 @@ function overLimit(ip, cost) {
 }
 
 export const fail = (status, error) => Response.json({ error }, { status });
+// For our own log. A reading error can quote the text it was reading, so then only its name is written.
+export const jot = (error, where = '') => console.error(where, error.name, error instanceof SyntaxError ? '' : error.message);
 
 // Only our own page, not too big, not too often. Returns the refusal, or nothing.
 export function guard(request, maxBytes, cost = 1) {
