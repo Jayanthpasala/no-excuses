@@ -6,9 +6,9 @@ No Excuses is an exercise coach for that moment. You tell it why you can't today
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Hit the Gym" track.
 
-![Six screens: today's plan, the camera coach, an argument in Telugu, the week plan, the food plate and the weekly report](docs/screens.png)
+![Eight screens: today's plan, the camera coach, an excuse in Telugu, notes made from one sentence, the week plan, food and protein, a lab report explained and the weekly report](docs/screens.webp)
 
-*Example data. In the camera screen, a drawn figure stands in for a person.*
+*Example data. The person in the camera screen is from a stock video; the count is real. The lab report is made up.*
 
 The app is still changing every day. Try it at the [live link](https://no-excuses-green.vercel.app): log in with Google, on a phone if you can. To work on it, [run it on your computer](#set-it-up).
 
