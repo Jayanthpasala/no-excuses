@@ -50,6 +50,8 @@ export function areasOf(answers, { last, round } = {}) {
   const sure = (k) => answers[k]?.noul ?? 0, on = Object.keys(AREAS).filter((k) => sure(k) > (k === 'undo' ? 0.7 : 0.5));
   if (on.includes('week') && on.includes('habits')) on.splice(on.indexOf(sure('week') >= sure('habits') ? 'habits' : 'week'), 1); // the two are easily mixed up
   const drop = (k) => on.includes(k) && on.splice(on.indexOf(k), 1);
+  if (on.includes('open') && on.includes('habits')) drop(sure('open') > sure('habits') ? 'habits' : 'open'); // "start a walk for twenty minutes" starts it now and changes no habit
+  if (sure('habits') >= 0.85 && sure('habits') > sure('excuse')) drop('excuse');
   if (on.includes('meal')) { drop('undo'); drop('week'); drop('did'); drop(sure('food') > sure('meal') ? 'meal' : 'food'); }
   if (on.includes('excuse')) { // "no exercise today" is an excuse, not a new week and not an undo; "move leg day to Friday" is a new week, not an excuse
     if (on.includes('week')) drop(sure('plan') > 0.5 ? 'excuse' : 'week');
@@ -77,25 +79,55 @@ const shapeOf = (names) => Object.fromEntries(names.map((n) => [n, number]));
 const DAY = pick(['today', 'yesterday']);
 // Each part is asked on its own, all at the same time, with its list last: short questions are answered best.
 const WORK = {
-  did: (about) => [`did: each useful thing they did, matched by meaning to their habits: ${JSON.stringify(about.habits.map(({ id, name, unit }) => ({ id, name, unit })))}. amount in that habit's own unit; half an hour is 30 minutes; for unit "time" the amount is 1. If none of these habits fits, use id none, with a name of at most three English words and the amount they said. Leave out food, sleep and gym exercises.`,
-    { day: DAY, did: many(shape({ id: pick([...about.habits.map((h) => h.id), 'none']), name: text, amount: number, unit: pick(UNITS) })) }],
+  did: (about) => [`did: everything they did, one entry each; three things are three entries. name: at most three English words, such as Drink water, Read, Walk or Clean. amount and unit: as they said it; half an hour is 30 minute, an hour is 60 minute; 1 time only if they gave no amount. kind: food for eating and for drinks other than water; sleep for sleeping; gym only for exercises such as squats or push-ups; else other. Water, walking, running, cycling, yoga, reading and housework are always other. habit: the one in their list that means the same, else new.`,
+    { day: DAY, did: many(shape({ name: text, amount: number, unit: pick(UNITS), kind: pick(['other', 'food', 'sleep', 'gym']), habit: pick([...new Set([...about.habits.map((h) => h.name), 'new'])]) })) }],
   food: () => ['food: each food they ate. name in simple English. count and unit: pieces, bowls, plates, cups or glasses; one normal portion when they do not say. grams, protein_g and kcal are for the whole amount, using a normal Indian home portion. group: grain (rice, roti, idli, dosa, bread), protein (dal, sambar, beans, egg, meat, fish, nuts, paneer), vegetable, fruit, dairy (curd, milk, buttermilk) or other (tea, sweets, fried snacks). Leave out plain water. meal: the meal they call it in their own words: "I had a late breakfast, two idlis" is Breakfast for the idlis; "not said" only when they name no meal at all. time: 24-hour clock like 09:30, only if they said at what time they ate it, else empty.', { day: DAY, food: foodShape }],
   meal: (about) => [`meal: food that is already noted goes to another meal or gets another time. Their meals today: ${JSON.stringify(about.meals)}. from: the meal where it is now, "not said" if unclear. to: the meal where it belongs, "as it is" when only the time changes. food: empty when they speak of the whole meal, as in "move lunch to breakfast"; one food name from the list only when they say the name of that food themselves. time: 24-hour clock like 09:30, only if they said at what time they ate, else empty.`,
     { meal: shape({ from: pick([...EATEN, 'not said']), to: pick([...MEALS, 'as it is']), food: text, time: text }) }],
   // One box for each value and no list: with a list the model kept adding empty values until its space ran out.
-  numbers: () => ['Each value they gave about their sleep, weight, steps, blood pressure or fasting sugar, as a number such as 7.5 or 68. Use 0 for everything they did not say. Asleep from 11 to 6 is 7 hours. Hours of walking or work are not sleep.', shapeOf(['sleep_hours', 'weight_kg', 'steps', 'pressure_upper', 'pressure_lower', 'fasting_sugar'])],
+  numbers: () => ['Each value they gave about their sleep, weight, steps, blood pressure or fasting sugar, as a number such as 7.5 or 68. Use 0 for everything they did not say. Asleep from 11 to 6 is 7 hours; slept 6:30 hours is 6.5. Hours of walking or work are not sleep.', shapeOf(['sleep_hours', 'weight_kg', 'steps', 'pressure_upper', 'pressure_lower', 'fasting_sugar'])],
   moves: (about) => [`moves: each exercise they finished.${about.todo.length ? ` Planned for today: ${about.todo.join(', ')}.` : ''} Each exercise only once. count and unit: ten squats is 10 times, three sets of squats is 3 sets, a one minute plank is 1 minutes; 1 sets if they do not say how many. Leave out walking, food and sleep.`, { day: DAY, moves: many(shape({ move: pick([...ALL, 'not in the list']), count: number, unit: pick(['times', 'seconds', 'minutes', 'sets']) })) }],
   habits: (about) => [`habits: each daily habit to add, change or stop. Their habits now: ${JSON.stringify(about.habits)}. Use id new only for add. For a change or stop, fill in only what they asked to change and leave the rest empty, with amount 0. name: at most three English words without the amount, such as Walk or Read. amount and unit: how much each day, such as 20 minute, 10 page or 8 glass; 1 time if they do not say. time: 24-hour clock like 21:30, only if they said an exact time, else empty. part: the part of the day they said, else any. days: only if they said which days: "every day" or the English names, like "Monday, Thursday"; else empty.`,
     { habits: many(shape({ do: pick(['add', 'change', 'stop']), id: pick([...about.habits.map((h) => h.id), 'new']), name: text, amount: number, unit: pick(UNITS), time: text, part: pick([...SLOTS, '']), days: text })) }],
-  week: (about) => [`week: the one change to their exercise week. Today is ${about.weekday}. Exercise days now: ${about.week.filter((d) => d.training !== 'rest').map((d) => `${d.day}: ${d.training}${d.time ? ` at ${d.time}` : ''}`).join('; ') || 'none chosen yet'}. do: "move a day" puts the training of one day on another day, from and to; "choose the whole week" when they say on which days they exercise; "change some days" for a new time, another training or rest on some days. days: the English names of the days that are meant, like "Monday, Thursday", or "every exercise day". training: "as it is" when they did not name one. time: 24-hour clock like 18:30, only if they said a time, else empty.`,
-    { week: shape({ do: pick(['move a day', 'choose the whole week', 'change some days']), from: pick([...WEEK, 'none']), to: pick([...WEEK, 'none']), days: text, training: pick([...Object.keys(TRAINING), 'as it is']), time: text }) }],
+  week: (about) => [`week: the one change to their exercise week. Today is ${about.weekday}. Exercise days now: ${about.week.filter((d) => d.training !== 'rest').map((d) => `${d.day}: ${d.training}${d.time ? ` at ${d.time}` : ''}`).join('; ') || 'none chosen yet'}. do: "move a day" puts the training of one day on another day, from and to; "choose the whole week" when they say on which days they exercise; "change some days" for a new time, another training or rest on some days. training: the kind of day, only if they say its name in any language, such as push day, leg day, core or rest; "as it is" when they only say days or times. to: the day it should be on. from: the day it is on now, none if it is on no day. days: the English names of the days that are meant, like "Monday, Thursday", or "every exercise day". time: 24-hour clock like 18:30, only if they said a time, else empty.`,
+    { week: shape({ training: pick([...Object.keys(TRAINING), 'as it is']), do: pick(['move a day', 'choose the whole week', 'change some days']), from: pick([...WEEK, 'none']), to: pick([...WEEK, 'none']), days: text, time: text }) }],
   // One plain box for each thing. With one list of everything the model kept opening a page when it should start a walk.
   open: () => ['start: the activity they want to begin now: walk, run, cycle, mix (several of these three), or exercise for a body exercise such as squats or push-ups. nothing if they want to see, open or look at something instead, also when it is about past walks or runs.\nminutes, km, times: the number they said for it, else 0. Half an hour is 30 minutes; ten squats is 10 times.\nexercise: the body exercise, none for everything else.\nlook_at: the page they want to see, none if they want to start something.',
     { start: pick(['walk', 'run', 'cycle', 'mix', 'exercise', 'nothing']), minutes: number, km: number, times: number, exercise: pick(['none', ...ALL]), look_at: pick(['none', ...Object.keys(PAGES)]) }],
 };
+// A long message is understood best in pieces: things that come as a list are asked for sentence by sentence, the rest from all its sentences at once.
+export function sentences(said) {
+  const out = [];
+  for (const s of String(said).split(/(?<=[.?!।])\s+/).map((x) => x.trim()).filter(Boolean)) { if (out.length && (s.split(/\s+/).length < 3 || out.length === 8)) out[out.length - 1] += ` ${s}`; else out.push(s); }
+  return out;
+}
+const LISTS = ['did', 'food', 'moves', 'habits'];
+export function pieces(said, whole, parts) { // parts: [{ text, areas }], one for each sentence
+  if (parts.length < 2 || whole.includes('danger')) return { areas: whole, work: whole.map((area) => ({ area, text: said })) };
+  const hurt = whole.includes('unwell'), areas = [...whole.filter((k) => !WRITES.includes(k)), ...WRITES.filter((k) => (parts.some((p) => p.areas.includes(k)) || (whole.includes(k) && !LISTS.includes(k))) && !(hurt && ['habits', 'week', 'moves'].includes(k)))];
+  const work = areas.flatMap((area) => {
+    const some = parts.filter((p) => p.areas.includes(area)).map((p) => p.text), mine = WRITES.includes(area) && some.length ? some : [said];
+    return LISTS.includes(area) ? mine.map((text) => ({ area, text })) : [{ area, text: mine.join(' ') }];
+  });
+  return { areas, work };
+}
+// A day the person never said is never written: the days are checked against their words in English.
+export function saidDays(week, english) {
+  const said = WEEK.filter((d) => new RegExp(`\\b(${d}s?|${d.slice(0, 3)})\\b`, 'i').test(english));
+  if (!week || !said.length || /week ?(day|end)/i.test(english)) return week;
+  const named = days(week.days).map((d) => WEEK[d]), kept = named.filter((d) => said.includes(d));
+  return { ...week, to: week.to === 'none' || said.includes(week.to) ? week.to : said.length === 1 ? said[0] : 'none', days: !named.length ? week.days : (kept.length ? kept : said).join(', ') };
+}
+export function together(parts) {
+  const out = Object.assign({}, ...parts);
+  for (const k of LISTS) { const all = parts.flatMap((p) => p[k] ?? []); if (all.length) out[k] = all; }
+  if (parts.some((p) => p.day === 'yesterday')) out.day = 'yesterday';
+  return out;
+}
+
 export const jobs = (areas, about) => areas.filter((k) => WORK[k]).map((k) => {
   const [how, parts] = WORK[k](about), talk = about.turns.length ? `\nThe talk so far: ${JSON.stringify(about.turns.slice(-2))}` : '';
-  return { system: `A person talks to the coach of their habit and exercise app. Fill in the form from their last words only. Write down only what they really said; an empty list is fine.${parts.day ? ' day: yesterday only if they clearly say yesterday or last night, else today.' : ''}${talk}\n${how}`, schema: shape(parts), area: k, tokens: ['did', 'moves', 'numbers'].includes(k) ? 450 : 900, list: k === 'food' ? k : undefined };
+  return { system: `A person talks to the coach of their habit and exercise app. Fill in the form from their last words only. Write down only what they really said; an empty list is fine.${parts.day ? ' day: yesterday only if they clearly say yesterday or last night, else today.' : ''}${talk}\n${how}`, schema: shape(parts), area: k, tokens: ['did', 'moves', 'numbers'].includes(k) ? 450 : 900, list: ['food', 'did'].includes(k) ? k : undefined };
 });
 export const LOST = { did: 'what you did', food: 'the food', meal: 'the meal to move', numbers: 'the sleep or health number', moves: 'the exercise', habits: 'the change to your habits', week: 'the change to your week', open: 'the page you want' };
 
@@ -123,10 +155,11 @@ export function answerTask(areas, language, about, found) {
   else if (offers.length) {
     talk.push(`The person is trying to get out of exercising. Give a really funny, clever comeback to exactly what they said. ${any(ANGLES, 1)[0]} Tease the excuse, never their body, looks or weight.${about.round ? ` This is push-back number ${about.round + 1}: a completely new joke, no words from before, and say that you now offer something different and smaller.` : ''}${about.excuses.length ? ` Excuses from earlier days: ${JSON.stringify(about.excuses)}. Mention one only if it is the same excuse again.` : ''} End by asking for exactly ${count} of the move you chose: ${offers.map((m) => `${m} is "${OFFERS[m]}"`).join(', ')}. Two short, punchy sentences, at most 28 words in all.\nreason: why they want to skip. move: the one of these that suits this excuse best.`);
     Object.assign(want, { reason: pick(REASONS), move: pick(offers) });
-  } else if (notes) talk.push(`${has('undo') ? 'You took back your last note and corrected it.' : 'You did what they asked.'} You wrote down exactly this: ${notes}. Tell them so as the coach who did it ("I wrote down", "I moved"), in one short, lively sentence, the way a friend says it, a little different each time. What they did is always "you" ("you ate", "you walked"), never "I ate". ${found.lost ? `You did not catch ${found.lost.map((k) => LOST[k]).join(' and ')}: ask them to say that part once more. ` : ''}Never read your notes out like a form, and never say the names of the notes. ${found.did?.some((d) => !d.id) ? `Then ask: do they want "${found.did.find((d) => !d.id).name}" as a daily habit?` : 'Then at most one short tip or cheer.'} You wrote, but the person ate, drank, slept and moved. Talk to them, never about them as "they". Never comment on their body or weight, never guess an illness, never claim anything else was done.`);
+  } else if (notes) talk.push(`${has('undo') ? 'You took back your last note and corrected it.' : 'You did what they asked.'} You wrote down exactly this: ${notes}. Tell them so as the coach who did it ("I wrote down", "I moved"), in one short, lively sentence, the way a friend says it, a little different each time. What they did is always "you" ("you ate", "you walked"), never "I ate". ${found.lost ? `You did not catch ${found.lost.map((k) => LOST[k]).join(' and ')}: ask them to say that part once more. ` : ''}${found.still ? `Their exercise week was NOT changed: ${found.still}. Say that plainly, and never say that you moved a day. ` : ''}Never read your notes out like a form, and never say the names of the notes. ${found.did?.some((d) => !d.id) ? `Then ask: do they want "${found.did.find((d) => !d.id).name}" as a daily habit?` : 'Then at most one short tip or cheer.'} You wrote, but the person ate, drank, slept and moved. Talk to them, never about them as "they". Never comment on their body or weight, never guess an illness, never claim anything else was done.`);
   else if (has('undo')) talk.push(about.last ? `You are taking back your last note: "${about.last}". Say so in one short sentence.` : 'There is nothing to take back today. Say so in one short sentence.');
   else if (has('agree')) talk.push('They agreed to do the exercise. One short, proud sentence that sends them off to start right now.');
   else if (found.open) talk.push('What they want to open is ready below. Say so in a few words.');
+  else if (found.still) talk.push(`Their exercise week was not changed: ${found.still}. Say so in one short, friendly sentence, and that they can choose their days by telling you.`);
   else if (found.gone) talk.push(`Nothing was moved: ${found.gone}. Say so in one short, friendly sentence.`);
   else if (found.same) talk.push(`Nothing to change: ${found.same} is already like that. Say so in one short, friendly sentence.`);
   else if (areas.some((k) => WRITES.includes(k))) talk.push('You could not work out what to write down, or it is already like that. Ask them in one short sentence to say it once more, with how much or which day.');
@@ -159,8 +192,10 @@ function weekAfter({ do: what, from, to, days: named, training, time: said }, no
   // "Make Friday leg day", with leg day on Wednesday, moves it.
   const same = kind && !['rest', 'coach picks'].includes(kind) ? now.filter((d) => d.training === kind).map((d) => d.day) : [], moved = what === 'change some days' && asked.length === 1 && same.length === 1 && !asked.includes(same[0]);
   const swap = kind && from !== to && WEEK.includes(to) && WEEK.includes(from) && at(from).training === kind; // it said so itself, whatever it called it
+  const real = kind && !['rest', 'coach picks'].includes(kind); // "make Thursday push day" does not move leg day
   if (what === 'move a day' || moved || swap) {
-    const old = !moved && WEEK.includes(from) && at(from).training !== 'rest' ? from : same[0], target = WEEK.includes(to) ? to : asked.find((d) => d !== old);
+    const old = !moved && WEEK.includes(from) && at(from).training !== 'rest' && (!real || at(from).training === kind) ? from : same[0], target = WEEK.includes(to) ? to : asked.find((d) => d !== old);
+    if (!old && target && real && !same.length) return [{ day: (WEEK.indexOf(target) + 6) % 7, kind: TRAINING[kind], time: time || at(target).time }].filter((n) => kind !== at(target).training || n.time !== at(target).time); // it was on no day yet, so it starts there
     if (!old || !target || old === target) return [];
     next[old] = at(target).training === 'rest' ? { training: 'rest', time: '' } : at(target); // two exercise days change places
     next[target] = { training: at(old).training, time: time || at(old).time };
@@ -176,11 +211,16 @@ export function tidy(a, about, past = true) {
   const out = {}, put = (k, list) => { if (list?.length) out[k] = list; };
   // The amount must be in the habit's own unit; hours and minutes are changed into each other, anything else is not believed.
   const fits = (h, { amount, unit }) => (h.unit === 'time' ? 1 : unit === h.unit ? amount : h.unit === 'minute' && unit === 'hour' ? amount * 60 : h.unit === 'hour' && unit === 'minute' ? amount / 60 : 0);
-  put('did', once((a.did ?? []).filter((d) => d.amount > 0).map((d) => {
-    const h = about.habits.find((x) => x.id === d.id), amount = Math.round(clamp(h ? fits(h, d) : d.amount, 0, 1000) * 2) / 2;
+  // The same words, or the habit the model named when the amount fits it.
+  const stems = (s) => s.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 2 && w !== 'drink').map((w) => w.replace(/(ing|ed|es|s)$/, ''));
+  const habitOf = (d) => about.habits.find((h) => h.id === d.id) ?? about.habits.find((h) => fits(h, d) > 0 && stems(h.name).some((w) => stems(word(d.name)).includes(w))) ?? about.habits.find((h) => h.name === d.habit && fits(h, d) > 0);
+  put('did', once((a.did ?? []).filter((d) => d.amount > 0 && ((d.kind ?? 'other') === 'other' || (d.kind === 'gym' && /yoga|walk|run|cycl|medita|swim|danc/i.test(d.name)))).map((d) => {
+    const h = habitOf(d), amount = Math.round(clamp(h ? fits(h, d) : d.amount, 0, 1000) * 2) / 2;
     return h ? { id: h.id, name: h.name, amount, unit: h.unit } : { id: null, name: word(d.name), amount: amount > 300 ? 1 : amount || 1, unit: UNITS.includes(d.unit) ? d.unit : 'time' };
   }).filter((d) => d.name && d.amount > 0 && !(!d.id && /^(no|not|skip\w*|miss\w*) /i.test(d.name)) && (d.id || !(a.moves ?? []).some((m) => NAME[m.move] && d.name.toLowerCase().includes(NAME[m.move].split(/[ -]/)[0])))), 'name'));
   put('food', tidyFood(a.food));
+  const stem = (s) => s.toLowerCase().replace(/e?s$/, '');
+  if (out.food && out.did) { out.did = out.did.filter((d) => d.id || !out.food.some((f) => stem(f.name) === stem(d.name))); if (!out.did.length) delete out.did; } // a food is not a habit as well
   if (a.meal) {
     const { from, to } = a.meal, noted = about.meals, time = clock(a.meal.time), next = MEALS.includes(to) ? to : '', only = word(a.meal.food).toLowerCase();
     const old = EATEN.includes(from) && from !== next ? from : '', here = noted.filter((m) => !old || m.meal === old), some = only && here.some((m) => m.foods.some((f) => f.toLowerCase() === only)) && here.some((m) => m.foods.length > 1) ? only : '';
@@ -201,7 +241,11 @@ export function tidy(a, about, past = true) {
     const before = { name: old.name, amount: old.amount, unit: old.unit, time: old.time, slot: old.part, days: days(old.days).length ? days(old.days) : EVERY };
     return Object.keys(before).every((k) => String(before[k]) === String(next[k])) ? void (out.same = `the habit "${old.name}"`) : next; // nothing would be different
   }).filter(Boolean));
-  if (a.week) put('week', weekAfter(a.week, about.week ?? []));
+  if (a.week) { // nothing to change is said out loud, or the coach would repeat the wish as if it were done
+    put('week', weekAfter(a.week, about.week ?? []));
+    const { training: t, do: what } = a.week, named = (k) => Object.hasOwn(TRAINING, k) && !['rest', 'coach picks'].includes(k), has = (about.week ?? []).some((d) => (named(t) ? d.training === t : d.training !== 'rest'));
+    if (!out.week) out.still = what === 'move a day' && !has ? `there is no ${named(t) ? `${t} day` : 'exercise day'} in your week yet` : 'your week is already like that, or the day was not clear';
+  }
   if ((out.did || out.food || out.moves) && a.day === 'yesterday' && past) out.yesterday = true;
   if (a.start) out.open = opened(a);
   return out;

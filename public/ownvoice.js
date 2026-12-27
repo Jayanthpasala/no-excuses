@@ -16,7 +16,7 @@ async function shelf(mode, work) {
 const under = (lang) => IDBKeyRange.bound(`${lang}/`, `${lang}/\uffff`);
 export const own = () => { try { return JSON.parse(localStorage.getItem(FLAG)); } catch { return null; } }; // { on, name, ready: ['te-IN'] }
 // The words of the link to the voice page: who is speaking now.
-export const whose = () => { const mine = own(); return !mine?.on ? 'Use a voice you know' : mine.name ? `In ${mine.name}’s voice` : 'In the voice you recorded'; };
+export const whose = (off = 'Use a voice you know') => { const mine = own(); return !mine?.on ? off : mine.name ? `In ${mine.name}’s voice` : 'In the voice you recorded'; };
 export const change = (more) => localStorage.setItem(FLAG, JSON.stringify({ on: false, name: '', ready: [], ...own(), ...more }));
 export const recording = () => shelf('readonly', (s) => s.get('voice')); // { wav, pass }
 export async function keep(wav, pass) {

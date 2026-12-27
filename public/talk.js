@@ -13,7 +13,7 @@ let turns = [], push = { offered: [], round: 0, count: 0 }, busy = false, open =
 
 for (const [k, l] of LANGS) $('lang').add(new Option(l, k));
 $('lang').value = lang();
-$('whose').textContent = whose();
+$('whose').textContent = whose('Coach’s voice');
 $('lang').onchange = () => { localStorage.setItem('lang', $('lang').value); hint(); };
 
 // ---- The voice band: pen strokes that move with the voice ----
@@ -27,7 +27,8 @@ function level(n) {
 function mood(name) { $('mouth').dataset.mood = name; if (name !== 'hear') { heights.fill(0); level(0); } }
 function mic(label) { $('mic').innerHTML = MIC; $('mic').setAttribute('aria-label', label); $('mic').disabled = busy; }
 const hint = (words) => { $('hint').textContent = words ?? (lang() === 'en-IN' ? 'Tap and talk' : `Tap and talk in ${langName()} or English`); };
-function idle(words) { mood('rest'); mic('Tap and talk'); hint(words); }
+const writing = () => !$('form').hidden; // what is said goes into the box first, not to the coach
+function idle(words) { mood('rest'); mic(writing() ? 'Say the note' : 'Tap and talk'); hint(words ?? (writing() ? ($('typed').value ? 'Check it and send it, or tap and say more' : 'Tap and take your time, up to 28 seconds') : undefined)); }
 
 // ---- What the coach says ----
 const LOST = { did: 'what you did', food: 'the food', numbers: 'the sleep or health number', moves: 'the exercise', meal: 'the meal to move', habits: 'the change to your habits', week: 'the change to your week', open: 'the page you want' };
@@ -54,21 +55,44 @@ function hello() {
 async function record(words) {
   if (busy) return;
   if (open) return stopListening();
+  const note = writing();
+  if (note && kept) return write(kept);
   wake();
   try {
     open = true;
-    const heard = listen({ level });
+    const heard = listen(note ? { level, max: 28, pause: 3000 } : { level });
     mood('hear');
-    mic('Stop and send');
+    mic(note ? 'Stop' : 'Stop and send');
     hint(words ? `Say it your way: ${words}` : 'Listening. Tap when you are done');
     const wav = await heard;
     open = false;
-    if (wav) await send({ audio: wav }); else idle();
+    if (wav) await (note ? write(wav) : send({ audio: wav })); else if (!busy) idle();
   } catch (error) {
     open = false;
-    idle(error.name === 'NotAllowedError' ? 'I need your microphone. Allow it in the browser, or type instead.' : error.name === 'NotFoundError' ? 'No microphone found. Type instead.' : !navigator.mediaDevices ? 'This link cannot use the microphone. Type instead.' : 'I could not hear that. Try again, or type instead.');
+    idle(error.name === 'NotAllowedError' ? 'I need your microphone. Allow it in the browser, or type a note.' : error.name === 'NotFoundError' ? 'No microphone found. Type a note.' : !navigator.mediaDevices ? 'This link cannot use the microphone. Type a note.' : 'I could not hear that. Try again, or type a note.');
     console.error(error);
   }
+}
+
+// A long note becomes clean text in the box, after what is already there. The coach only gets it when the person sends it.
+let kept; // a note that could not be sent: one tap sends it again
+async function write(audio) {
+  busy = true;
+  kept = undefined;
+  $('form').inert = true;
+  mood('think');
+  mic('One moment');
+  hint('Writing it down…');
+  const form = new FormData();
+  form.append('lang', lang());
+  form.append('audio', audio, 'note.wav');
+  form.append('words', JSON.stringify(everything().book.habits.filter((h) => !h.until).map((h) => h.name)));
+  let wrong;
+  try { const { text } = await post('/api/note', form); $('typed').value = `${$('typed').value.trim()} ${text}`.trim().slice(0, 800); } catch (error) { wrong = error.message; if (!(error.status < 500)) { kept = audio; wrong = 'No connection just now. Your note is kept. Tap to send it again.'; } }
+  busy = false;
+  $('form').inert = false;
+  idle(wrong);
+  if (kept) mic('Send the note again');
 }
 
 async function send({ audio, text }) {
@@ -90,7 +114,7 @@ async function send({ audio, text }) {
   } catch (error) {
     busy = false;
     idle(error.message);
-    if (text) { typing(true); $('typed').value = text; }
+    if (text) { typing(true); $('typed').value = text; hint(error.message); }
   }
 }
 
@@ -105,7 +129,7 @@ function show(a, all) {
   if (e) acts.push(`<a class="btn" href="/live.html#${e.move}:${e.count}">Fine, ${e.count} ${esc(e.moveName)}</a><button type="button" class="btn open" data-say="Not that one. Give me something else.">Something else</button>`);
   if (found.open) acts.push(`<a class="btn" href="${esc(found.open.href)}">${esc(found.open.name)}</a>`);
   if (a.kind === 'danger') acts.push('<a class="btn" href="tel:112">Call 112</a>');
-  const no = [...wrong, ...failed, ...(found.lost ?? []).map((k) => `${LOST[k]}. Say that part once more.`)];
+  const no = [...wrong, ...failed, ...(found.still ? [`${found.still[0].toUpperCase()}${found.still.slice(1)}.`] : []), ...(found.lost ?? []).map((k) => `${LOST[k]}. Say that part once more.`)];
   says({ heard: a.heard, heardEnglish: a.heardEnglish, words: a.reply, english: a.replyEnglish, code, acts: acts.join(''), move: e?.move, look: e ? 'push' : '',
     extra: `${e && push.round > 1 ? `<p class="score">${tally(push.round, push.round, true)}<span>${push.round} excuses in a row</span></p>` : ''}${no.length ? `<p class="no">Not written: ${esc(no.join(' '))}</p>` : ''}` });
   turns = [...turns, { who: 'person', said: a.heard }, { who: 'coach', said: a.reply }].slice(-6);
@@ -124,17 +148,18 @@ function desk() {
   $('ask').innerHTML = [...ASK, EXCUSES[new Date().getDate() % 3]].map((s) => `<li><button type="button" data-say="${s}">${s}</button></li>`).join('');
 }
 
-function typing(on) { $('form').hidden = !on; $('type').setAttribute('aria-expanded', String(on)); $('type').textContent = on ? 'Close the keyboard' : 'Type instead'; if (on) $('typed').focus(); }
+function typing(on) { $('form').hidden = !on; $('type').setAttribute('aria-expanded', String(on)); $('type').textContent = on ? 'Close note' : 'Write a note'; kept = undefined; if (!busy) { if (open) dropListening(); idle(); } }
 $('mic').onclick = () => record();
 $('type').onclick = () => typing($('form').hidden);
-$('form').onsubmit = (e) => { e.preventDefault(); const text = $('typed').value.trim(); if (!text || busy) return; wake(); if (open) dropListening(); $('typed').value = ''; $('typed').blur(); send({ text }); };
+$('form').onsubmit = (e) => { e.preventDefault(); const text = $('typed').value.trim(); if (!text || busy) return; wake(); if (open) dropListening(); $('typed').value = ''; $('typed').blur(); typing(false); send({ text }); };
+$('typed').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('form').requestSubmit(); } };
 document.addEventListener('click', (e) => {
   if (e.target.closest('.nav .speak')) { e.preventDefault(); scrollTo({ top: 0 }); return record(); }
   const b = e.target.closest('[data-say], [data-hint], [data-undo], [data-offer]');
   if (!b || busy) return;
   const { say, hint: words, undo: row, offer } = b.dataset, today = everything().today;
   if (say) { wake(); if (open) dropListening(); send({ text: say }); }
-  if (words) { scrollTo({ top: 0 }); if (!open) record(words); } // the person says their own amount; nothing is written from the example
+  if (words) { scrollTo({ top: 0 }); if (!open) { typing(false); record(words); } } // the person says their own amount; nothing is written from the example
   if (row) { const wrong = undo(today, ...row.split(' ').map(Number)); fresh = -1; desk(); if (wrong.length) hint(wrong[0]); }
   if (offer) { takeOffer(today, ...offer.split(' ').map(Number)); desk(); }
 });

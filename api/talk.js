@@ -2,7 +2,7 @@
 // The answer holds a list of things to write down; the page writes them on the person's own device. Nothing is stored here.
 // The Sarvam key stays on the server and never reaches the browser.
 import LINES, { WRITTEN } from './_lines.js';
-import { agreed, answering, answerTask, areasOf, excuseOf, jobs, questions, readAbout, tidy, wrote } from './_agent.js';
+import { agreed, answering, answerTask, areasOf, excuseOf, jobs, pieces, questions, readAbout, saidDays, sentences, tidy, together, wrote } from './_agent.js';
 import { pay, PRICE } from './_meter.js';
 import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
@@ -10,10 +10,12 @@ import { ask, fail, guard, inEnglish, LANGUAGES, sarvam, speak } from './_sarvam
 
 const MAX_BYTES = 800_000;       // about 20 seconds of 16 kHz speech
 
-async function sort(heard, about) {
+async function sort(heard, about) { // the whole message, and each of its sentences
   const said = about.turns.findLast((t) => t.who === 'coach')?.said;
-  const { answers } = await sarvam('/v2/systemone', { model: 'sarvam-prism', state: said ? `The coach said: "${said}"\nThe person answers: "${heard}"` : `The person says to their coach: "${heard}"`, questions });
-  return { areas: answering(areasOf(answers, about), heard, said), past: answers.past?.noul > 0.5 };
+  const list = sentences(heard), look = (state) => sarvam('/v2/systemone', { model: 'sarvam-prism', state, questions });
+  const [{ answers }, ...each] = await Promise.all([look(said ? `The coach said: "${said}"\nThe person answers: "${heard}"` : `The person says to their coach: "${heard}"`), ...(list.length > 1 ? list.map((s) => look(`The person says to their coach: "${s}"`)) : [])]);
+  const whole = answering(areasOf(answers, about), heard, said), parts = each.map((e, i) => ({ text: list[i], areas: areasOf(e.answers, { ...about, round: 0 }) }));
+  return { ...pieces(heard, parts.some((p) => p.areas.includes('danger')) ? ['danger'] : whole, parts), long: parts.length > 1, past: answers.past?.noul > 0.5 };
 }
 const clean = (s) => String(s ?? '').replaceAll('_', ' ').trim().slice(0, 600);
 
@@ -25,7 +27,7 @@ export async function POST(request) {
 
   let form;
   try { form = await request.formData(); } catch { return fail(400, 'I did not hear anything. Try again.'); }
-  const lang = form.get('lang'), typed = String(form.get('text') ?? '').trim().slice(0, 400), said = form.get('audio');
+  const lang = form.get('lang'), typed = String(form.get('text') ?? '').trim().slice(0, 800), said = form.get('audio');
   if (!Object.hasOwn(LANGUAGES, lang)) return fail(400, 'Please pick a language.');
   if (!typed && !(said?.size > 4_000)) return fail(400, 'I did not hear anything. Try again.');
   if (said?.size > MAX_BYTES) return fail(413, 'That was too long. Keep it under 20 seconds.');
@@ -45,21 +47,33 @@ export async function POST(request) {
       if (!heard) return fail(400, 'I did not catch that. Try again a little louder.');
     }
 
-    const english = inEnglish(heard, lang), { areas, past } = await sort(heard, about), language = LANGUAGES[lang];
+    const english = inEnglish(heard, lang), { areas, work, long, past } = await sort(heard, about), language = LANGUAGES[lang];
     let reply, replyEnglish = null, found = {}, asked = 0, kind = ['danger', 'unwell', 'excuse'].find((k) => areas.includes(k)) ?? 'fine';
     if (kind === 'danger') {
       reply = LINES.danger[lang];
       if (lang !== 'en-IN') replyEnglish = LINES.danger['en-IN'];
     } else {
       // first do the work, then speak: the coach is told what was really written down
-      const work = jobs(areas, about), lost = [];
-      const parts = (await Promise.all(work.map(({ system, schema, tokens, area, list }) => { asked++; return ask(system, heard, schema, { tokens, list }).catch((error) => { console.error(area, error.message); lost.push(area); }); }))).filter(Boolean);
-      if (work.length && !parts.length) throw new Error('no part was understood');
-      found = tidy(Object.assign({}, ...parts, ...parts.filter((x) => x.day === 'yesterday').map(() => ({ day: 'yesterday' }))), about, past);
-      if (lost.length) found.lost = lost; // one part that failed does not take the others with it
+      const lost = new Set();
+      const week = work.find((w) => w.area === 'week'), inEn = week ? await english : null;
+      if (inEn) week.text += `\n(In English: ${inEn})`; // names of days are surest in English
+      const parts = (await Promise.all(work.flatMap(({ area, text }) => jobs([area], about).map((j) => ({ ...j, text }))).map(({ system, schema, tokens, area, list, text }) => { asked++; return ask(system, text, schema, { tokens, list }).catch((error) => { console.error(area, error.message); lost.add(area); }); }))).filter(Boolean);
+      if (lost.size && !parts.length) throw new Error('no part was understood');
+      const all = together(parts), checked = (a) => (a.week ? { ...a, week: saidDays(a.week, inEn ?? heard) } : a);
+      found = tidy(checked(all), about, past);
+      if (found.still) { // a change to the week that came to nothing is asked once more, a little freer
+        const { text } = week, [{ system, schema }] = jobs(['week'], about);
+        asked++;
+        const { week: next, still } = tidy(checked(await ask(system, text, schema, { temperature: 0.5 }).catch(() => ({}))), about);
+        if (next) { found.week = next; delete found.still; } else if (still) found.still = still;
+      }
+      if (lost.size) found.lost = [...lost]; // one part that failed does not take the others with it
       if (areas.includes('agree')) found.open = agreed(about, about.count);
       const { system, schema, count } = answerTask(areas, language, about, found);
-      const talk = () => ask(system, heard, schema, { tokens: 500, temperature: kind === 'excuse' ? 0.8 : 0.4 });
+      // after a long message or a wish that changed nothing, the coach speaks from its notes only, so it cannot repeat what it did not write
+      const asks = long ? sentences(heard).filter((s) => s.endsWith('?')).join(' ') : '', notes = kind === 'fine' && (long || found.still) && wrote(found, about);
+      const words = !notes ? heard : `Tell me what you wrote down for me.${asks ? ` Then answer my question in one short sentence: ${asks} Only for that answer, my day so far, which you did not write down now: ${about.now || 'nothing yet'}` : ''}`;
+      const talk = () => ask(system, words, schema, { tokens: 500, temperature: kind === 'excuse' ? 0.8 : 0.4 });
       let answer = await talk().catch((error) => { // the notes are done; they are not lost when only the words fail
         if (kind === 'excuse' || !wrote(found, about)) throw error;
         console.error('reply', error.message);

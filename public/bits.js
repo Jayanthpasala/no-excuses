@@ -30,6 +30,6 @@ export async function post(path, body) {
   let res;
   try { res = await fetch(path, { method: 'POST', headers: { ...(pass && { authorization: `Bearer ${pass}` }), ...(!(body instanceof FormData) && { 'content-type': 'application/json' }) }, body: body instanceof FormData ? body : JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? 'That did not work. Try again.');
+  if (!res.ok) throw Object.assign(new Error(data.error ?? 'That did not work. Try again.'), { status: res.status });
   return data;
 }

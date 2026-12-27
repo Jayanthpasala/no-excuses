@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import LINES from '../api/_lines.js';
-import { AREAS, OFFERS, agreed, answerTask, answering, areasOf, excuseOf, jobs, offersFor, readAbout, tidy, tidyFood, wrote } from '../api/_agent.js';
+import { AREAS, OFFERS, agreed, answerTask, answering, areasOf, excuseOf, jobs, offersFor, pieces, readAbout, saidDays, sentences, tidy, tidyFood, together, wrote } from '../api/_agent.js';
 import { LANGUAGES } from '../api/_sarvam.js';
 
 const about = (more) => readAbout(JSON.stringify({ habits: [{ id: 'h1', name: 'Walk', unit: 'minute', amount: 30, time: '18:30', part: 'evening', days: [0, 1, 2, 3, 4, 5, 6] }, { id: 'h2', name: 'Drink water', unit: 'glass', amount: 8, part: 'any', days: [0, 1, 2, 3, 4, 5, 6] }], week: [{ day: 0, kind: 'push', time: '18:30' }, { day: 2, kind: 'legs', time: '18:30' }, { day: 5, kind: 'whole', time: '08:00' }], weekday: 6, ...more }));
@@ -117,4 +117,58 @@ test('food goes to the meal they named, and noted food can be moved', () => {
   assert.deepEqual([move({ from: 'Dinner' }).meal, move({ from: 'Dinner' }).gone], [undefined, 'dinner is empty today']);
   assert.equal(move({}, {}).meal, undefined);
   assert.deepEqual(areasOf({ ...sure('meal', 'undo', 'week'), food: { noul: 0.6 } }, { last: 'x' }), ['meal']);
+});
+test('a wish that changed nothing is never told as done, and food is not a habit as well', () => {
+  const move = { do: 'move a day', from: 'none', to: 'Friday', days: '', training: 'as it is', time: '' }, empty = about({ week: [] });
+  const none = tidy({ week: move }, empty);
+  assert.ok(!none.week); assert.match(none.still, /no exercise day/);
+  assert.match(answerTask(['week', 'numbers'], 'English', empty, { ...none, numbers: [{ key: 'sleep', value: '6.5' }] }).system, /NOT changed: there is no exercise day/);
+  assert.match(answerTask(['week'], 'English', empty, none).system, /was not changed/);
+  assert.ok(!wrote(none, empty));
+  assert.deepEqual(tidy({ week: { ...move, training: 'legs' } }, empty).week, [{ day: 4, kind: 'legs', time: '' }]); // it was on no day yet
+  const idli = { name: 'Idli', count: 3, unit: 'piece', grams: 120, group: 'grain' }, did = (name) => ({ id: 'none', name, amount: 3, unit: 'serving' });
+  assert.ok(!('did' in tidy({ food: [idli], did: [did('idlis')] }, about())));
+  assert.deepEqual(tidy({ food: [idli], did: [did('idlis'), did('Cleaning')] }, about()).did.map((d) => d.name), ['Cleaning']);
+});
+test('a long message is taken sentence by sentence', () => {
+  assert.deepEqual(sentences('I slept 6.5 hours. Then I walked home! OK. आज पानी पिया। दस पेज पढ़े'), ['I slept 6.5 hours.', 'Then I walked home! OK.', 'आज पानी पिया।', 'दस पेज पढ़े']);
+  assert.deepEqual(sentences(''), []);
+  assert.equal(sentences('One two three. '.repeat(40)).length, 8);
+  const parts = [{ text: 'A', areas: ['food'] }, { text: 'B', areas: ['did', 'food'] }, { text: 'C', areas: ['week'] }, { text: 'D', areas: ['week'] }];
+  const { areas, work } = pieces('A B C D', ['food', 'week', 'open'], parts);
+  assert.deepEqual(areas.sort(), ['did', 'food', 'open', 'week']);
+  assert.deepEqual(work.map((w) => `${w.area}:${w.text}`).sort(), ['did:B', 'food:A', 'food:B', 'open:A B C D', 'week:C D']);
+  assert.deepEqual(pieces('A', ['food'], []).work, [{ area: 'food', text: 'A' }]);
+  assert.deepEqual(pieces('A B', ['danger'], parts).areas, ['danger']);
+  assert.ok(!pieces('A B C D', ['unwell', 'food'], parts).areas.includes('week'));
+  assert.ok(pieces('A B', ['numbers'], [{ text: 'A', areas: [] }, { text: 'B', areas: [] }]).work.some((w) => w.area === 'numbers' && w.text === 'A B'));
+  assert.deepEqual(together([{ day: 'today', food: [1] }, { day: 'yesterday', food: [2] }, { day: 'today', did: [3] }, { sleep_hours: 7 }]), { day: 'yesterday', food: [1, 2], did: [3], sleep_hours: 7 });
+});
+test('a day the person never said is never written', () => {
+  const w = { do: 'move a day', training: 'legs', from: 'none', to: 'Thursday', days: 'Thursday', time: '' };
+  assert.deepEqual(tidy({ week: saidDays(w, 'Change the leg day to Friday.') }, about({ week: [] })).week, [{ day: 4, kind: 'legs', time: '' }]);
+  assert.deepEqual(saidDays({ ...w, to: 'Friday', days: 'Thursday, Friday' }, 'Move it to Friday'), { ...w, to: 'Friday', days: 'Friday' });
+  assert.deepEqual(saidDays({ ...w, to: 'none', days: 'every exercise day' }, 'Not on Friday'), { ...w, to: 'none', days: 'every exercise day' });
+  assert.deepEqual(saidDays(w, 'Move it to tomorrow'), w);
+  assert.equal(saidDays(undefined, 'Friday'), undefined);
+  assert.deepEqual(saidDays(w, 'This month, move it'), w);
+  assert.deepEqual(saidDays({ ...w, to: 'none', days: 'Monday, Tuesday' }, 'On weekdays, not Sunday').days, 'Monday, Tuesday');
+});
+test('starting a walk now is not a change to the walking habit', () => {
+  const sure = (o) => areasOf(Object.fromEntries(Object.entries(o).map(([k, noul]) => [k, { noul }])));
+  assert.deepEqual(sure({ habits: 0.55, open: 0.98 }), ['open']);
+  assert.deepEqual(sure({ habits: 0.92, open: 0.63 }), ['habits']);
+  assert.deepEqual(sure({ habits: 0.95, excuse: 0.91 }), ['habits']);
+});
+test('what they did goes to the right habit', () => {
+  const did = (name, amount, unit, more) => tidy({ did: [{ name, amount, unit, kind: 'other', habit: 'new', ...more }] }, about()).did?.map((d) => [d.id, d.amount, d.unit]);
+  assert.deepEqual(did('Walk', 0.5, 'hour'), [['h1', 30, 'minute']]);
+  assert.deepEqual(did('Drink water', 4, 'glass'), [['h2', 4, 'glass']]);
+  assert.deepEqual(did('Hydrate', 4, 'glass', { habit: 'Drink water' }), [['h2', 4, 'glass']]);
+  assert.deepEqual(did('Read', 10, 'page', { habit: 'Walk' }), [[null, 10, 'page']]); // pages are never minutes of walking
+  assert.deepEqual(did('Drink milk', 1, 'glass'), [[null, 1, 'glass']]);
+  assert.equal(did('Squats', 20, 'time', { kind: 'gym' }), undefined);
+  assert.deepEqual(did('Yoga', 60, 'minute', { kind: 'gym' }), [[null, 60, 'minute']]);
+  const legs = about({ week: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, kind: day === 2 ? 'legs' : 'rest', time: '' })) });
+  assert.deepEqual(tidy({ week: { do: 'move a day', from: 'Wednesday', to: 'Thursday', days: 'Thursday', training: 'push', time: '' } }, legs).week, [{ day: 3, kind: 'push', time: '' }]);
 });

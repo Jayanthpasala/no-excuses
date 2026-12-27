@@ -18,6 +18,8 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 
 **Speak, and it is done.** One coach does everything by voice. Say "I drank four glasses of water, had two idlis with sambar and slept seven hours" and it writes down all three. Say "move leg day to Friday", "add ten pages of reading every night" or "change my walk to 45 minutes" and it changes your plan. Everything it did today is on one page, and each thing has its own undo.
 
+**Say it messily.** Tap "Write a note" and talk for up to 28 seconds. "Two idlis, no sorry, three" comes back as "3 idlis". You check the text, fix it if you like, and only then send it to the coach.
+
 **Walk, run, cycle, or all three.** Say "start a walk for twenty minutes" and go. The phone measures distance, time and pace, and works out from your speed and step rhythm whether you are walking, running or cycling. If it guesses wrong, one tap corrects that part. The coach speaks at each kilometre in Telugu, Hindi or English. The drawing of your route stays on your phone; distance and time follow your login. Keep the page open: a web page gets no location while the phone is locked, so those stretches are shown as gaps and never guessed.
 
 **Try an excuse.** Say you are tired and it teases you, then offers something small, like six wall push-ups. Refuse, and it offers a different exercise, never the same one twice in a row, and fewer of them. If you say you are ill or hurt, it stops joking and never pushes. If it sounds like an emergency, it gives you 112.
@@ -43,6 +45,7 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 | Pull out the details, answer back, explain reports, tell the week | Sarvam 105B | `sarvam-105b-conversations` |
 | Speak, both live and in the recorded coach lines | Text to speech | `bulbul:v4-flash` |
 | Coach you in a voice you recorded, with every line listened to and trimmed before it is used | Instant voice cloning, checked by speech to text | `saaras:v4` for the check |
+| Turn a long spoken note into clean text you can check first, keeping only the corrected version | Dictate | `dictate-v1` |
 | Show English under what you said | Translate | `sarvam-translate:v1` |
 | Read a lab report | Document AI | |
 | Recognise food in a photo | Token Factory | `glm5.3-flash` |

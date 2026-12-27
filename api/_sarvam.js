@@ -36,12 +36,17 @@ export function guard(request, maxBytes, cost = 1) {
 
 export async function sarvam(path, body, { wait = 15_000 } = {}, again = 3) {
   const isForm = body instanceof FormData;
-  const res = await fetch(API + path, {
+  let res;
+  try { res = await fetch(API + path, {
     method: body ? 'POST' : 'GET',
     signal: AbortSignal.timeout(wait),
     headers: { 'api-subscription-key': process.env.SARVAM_API_KEY, ...(body && !isForm ? { 'content-type': 'application/json' } : {}) },
     body: !body || isForm ? body : JSON.stringify(body),
-  });
+  }); } catch (error) { // the line dropped before an answer came: once more, then give up
+    console.error('sarvam', path.replace(/job\/[^/]+/, 'job'), error.name, error.cause?.code ?? '');
+    if (!(error instanceof TypeError) || again < 3) throw error;
+    return sarvam(path, body, { wait }, again - 1);
+  }
   if (res.status === 429 && again) { // Sarvam is busy: a breath, longer each time
     await new Promise((done) => setTimeout(done, 600 * 2 ** (3 - again) + Math.random() * 600));
     return sarvam(path, body, { wait }, again - 1);
