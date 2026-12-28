@@ -16,7 +16,7 @@ const MOST = 10; // lines in one go
 export async function POST(request) {
   const no = guard(request, MAX_VOICE + 5_000);
   if (no) return no;
-  const who = await person(request);
+  const who = await person(request, { members: true }); // a recorded voice belongs to someone we know
   if (who.no) return who.no;
   let form;
   try { form = await request.formData(); } catch { return fail(400, 'The recording did not arrive. Try again.'); }

@@ -1,10 +1,11 @@
 // The front page: argue with the coach first, log in after. The answers here were written and spoken by the same coach as in the app, and saved.
 import { esc, LANGS, tally, thali } from '/bits.js';
-import { account, logIn, open, sync } from '/cloud.js';
+import { account, clear, guest, logIn, open, sync } from '/cloud.js';
+import { CHECKED } from '/checked.js';
 import { showDrawing } from '/drawing.js';
 import { G, words } from '/google.js';
 
-if (account()) location.replace('/');
+if (account() && !guest()) location.replace('/');
 const $ = (id) => document.getElementById(id), { lines, order } = await (await fetch('/voice/front/lines.json')).json();
 const TONGUES = [['en', 'English'], ['hi', 'हिन्दी'], ['te', 'తెలుగు']];
 let excuse = null, tongue = 'en', sound = null, figure = null, turn = 0;
@@ -16,6 +17,11 @@ function draw() {
   const line = lines[excuse][tongue];
   $('reply').lang = tongue; $('reply').className = `reply ${tongue === 'en' ? '' : 'in'}`; $('reply').textContent = line.say;
   $('also').textContent = line.english ?? '';
+  // Five of what the coach just asked for, if the camera can count it; squats otherwise.
+  const move = CHECKED.has(line.move) ? line.move : 'squat';
+  $('doit').hidden = false;
+  $('doit').innerHTML = `<a class="btn" href="/live#${move}:5">${move === line.move ? 'Fine. Count me' : 'Make it 5 squats. Count me'}</a><small>With your camera, no login. The picture stays on this device.</small>`;
+  sessionStorage.setItem('tongue', { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' }[tongue]);
 }
 async function show(move) {
   const mine = ++turn, next = await showDrawing($('fig'), `man_${move}_a`, move === 'march', () => mine === turn).catch(() => null);
@@ -45,6 +51,8 @@ $('langs').innerHTML = LANGS.map(([k, name]) => `<span lang="${k.slice(0, 2)}">$
 const buttons = [...document.querySelectorAll('[data-in]')], oops = (text) => { for (const p of document.querySelectorAll('.oops')) p.textContent = text; };
 const ready = (label) => { for (const b of buttons) { b.innerHTML = label; b.disabled = false; } };
 let off = false;
+const why = { '#in': 'Log in, and your own notes start today.', '#own': 'That part is yours alone, so it needs a login.' }[location.hash];
+if (why) oops(why);
 ready(`${G}Continue with Google`);
 // Get ready before the tap, or the browser may stop the Google window.
 open().catch((error) => { if (error.off) { off = true; ready('Use it on this computer'); } });
@@ -53,7 +61,7 @@ for (const b of buttons) b.onclick = async () => {
   oops('');
   for (const x of buttons) x.disabled = true;
   try {
-    if (off) localStorage.setItem('account', JSON.stringify({ uid: 'local', name: '', email: '' }));
+    if (off) { if (guest()) clear(); localStorage.setItem('account', JSON.stringify({ uid: 'local', name: '', email: '' })); }
     else {
       await logIn();
       oops('Opening your notes.');

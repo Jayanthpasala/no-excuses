@@ -2,5 +2,5 @@
 try { sessionStorage.setItem(`read${location.pathname}`, '1'); } catch { /* only the tick is missing */ }
 let me = null;
 try { me = JSON.parse(localStorage.getItem('account')); } catch { /* not logged in */ }
-const to = !me?.uid ? '/welcome' : /^1 /.test(localStorage.getItem('agreed') ?? '') ? '/account' : '/start';
+const to = document.referrer === `${location.origin}/tour` ? '/tour' : !me?.uid ? '/welcome' : me.uid === 'tour' ? '/' : /^1 /.test(localStorage.getItem('agreed') ?? '') ? '/account' : '/start';
 for (const a of document.querySelectorAll('[data-back]')) a.href = to;

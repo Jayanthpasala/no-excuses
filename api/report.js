@@ -1,6 +1,7 @@
 // A lab report: Sarvam's document AI reads the numbers, our own rules compare them with the printed range,
 // and Sarvam 105B explains them in simple words. It explains; it never names an illness or a medicine.
 import { ask, fail, guard, jot, LANGUAGES, many, sarvam, shape, speak, text } from './_sarvam.js';
+import { createHash } from 'node:crypto';
 import { PDFDocument } from 'pdf-lib';
 import { pay, PRICE } from './_meter.js';
 import { person } from './_who.js';
@@ -66,6 +67,9 @@ async function read(bytes, type) {
   throw new Error('report not read');
 }
 
+// The made-up report in public/sample-report.png. It is the only one read without a login: a real one belongs to someone who has read the privacy page.
+export const SAMPLE = '344068cebbfe0859ddf945a22be76da4dc0b617a9eace8d0f399a5872cd1cfd3';
+
 export async function POST(request) {
   const no = guard(request, MAX_BYTES, 5);
   if (no) return no;
@@ -76,6 +80,7 @@ export async function POST(request) {
   if (!Object.hasOwn(LANGUAGES, lang)) return fail(400, 'Please pick a language.');
   if (!(file?.size > 500) || !TYPES[file.type]) return fail(400, 'Choose a photo or a PDF of the report.');
   let bytes = new Uint8Array(await file.arrayBuffer()), pages = 1;
+  if (who.guest && createHash('sha256').update(bytes).digest('hex') !== SAMPLE) return fail(401, 'Your own report needs a login. Without one, try the made-up report.');
   if (!Buffer.from(bytes.subarray(0, 4)).toString('hex').startsWith(STARTS[file.type])) return fail(400, 'Choose a photo or a PDF of the report.');
   if (TYPES[file.type] === 'pdf') {
     try { ({ bytes, pages } = await firstPages(bytes)); } catch { return fail(400, 'That PDF is locked or damaged. Take a photo of the page with the numbers.'); }

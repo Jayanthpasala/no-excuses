@@ -11,7 +11,9 @@ import { hush, play, wake } from '/sound.js';
 
 const main = document.getElementById('main'), NAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'], up = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const PLAY = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i>';
-let back = 0, told = {}, note = '';
+// On a Monday or Tuesday with nothing in it yet, the week that has just ended says more.
+const fresh = () => { const all = everything(), monday = addDays(all.today, -weekdayOf(all.today)); return weekdayOf(all.today) < 2 && !weekOf(all, monday).done && weekOf(all, addDays(monday, -7)).done > 0; };
+let back = fresh() ? 1 : 0, told = {}, note = '';
 
 function draw() {
   const all = everything(), monday = addDays(all.today, -weekdayOf(all.today) - back * 7), w = weekOf(all, monday), before = weekOf(all, addDays(monday, -7)), better = back ? null : betterDay(all), key = `${monday}${lang()}`;

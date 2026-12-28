@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 const [{ moves }, lines] = await Promise.all(['/moves.json', '/voice/lines.json'].map(async (f) => (await fetch(f)).json()));
 const by = Object.fromEntries(moves.map((m) => [m.id, m])), today = dayKey(), plan = loadPlan(today) ?? freshPlan(today), kind = plan.days[weekdayOf(today)];
 const video = $('video'), canvas = $('lines'), ctx = canvas.getContext('2d');
+const GUEST = !localStorage.getItem('account'); // came straight from the front page: the exercise works, and nothing is written down
 const REST = 20, PACE = 3200; // seconds between exercises, and the time of one rep when only counting along
 // On this computer or the home network only: the points are kept (no picture), so a wrong count can be replayed and fixed.
 const KEEPS = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
@@ -39,7 +40,8 @@ if (alone) showDrawing(document.querySelector('.only .fig'), `man_${queue[0]}_a`
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
 $('whose').textContent = whose();
-$('lang').value = localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
+if (GUEST) { $('whose').hidden = true; for (const a of document.querySelectorAll('[data-out]')) a.href = '/welcome'; }
+$('lang').value = (GUEST && sessionStorage.getItem('tongue')) || localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
 if (!$('lang').value) $('lang').value = 'en-IN'; // the exercise voice is recorded in three languages
 if (watched.length) getTracker().then(() => note(`tracker ready, processor only: ${localStorage.getItem('nogpu') === '1'}`), (error) => { note(`tracker failed ${error}`); console.error(error); }); // gets ready while the person is still reading
 
@@ -113,7 +115,7 @@ async function begin() {
     return;
   } finally { $('go').disabled = false; }
   $('status').textContent = '';
-  localStorage.setItem('coachlang', $('lang').value);
+  if (!GUEST) localStorage.setItem('coachlang', $('lang').value);
   $('say').lang = $('lang').value.slice(0, 2);
   $('view').classList.toggle('mirror', stream?.getVideoTracks()[0].getSettings().facingMode !== 'environment');
   $('setup').hidden = $('result').hidden = true;
@@ -167,8 +169,9 @@ function endSet() {
     r.short = short;
     r.fault = Object.entries(faults).sort((a, b) => b[1] - a[1])[0]?.[0];
     keepTape();
-    if (r.done) changePlan((p) => { r.fixed = keepTip(p, today, r.id, checker.total, r.done >= r.want); }, today);
+    if (r.done && !GUEST) changePlan((p) => { r.fixed = keepTip(p, today, r.id, checker.total, r.done >= r.want); }, today);
   }
+  if (GUEST) return;
   const whole = r.done >= r.want, set = setOf(by[r.id]), full = whole && (easy || !few[r.id] || !set.goal || r.done >= set.goal);
   if (full) changePlan((p) => markDone(p, today, r.id, r.done), today);
   else if (!r.unit && (whole || (r.watched && r.done > 2))) { r.small = true; changePlan((p) => markSmall(p, today, r.id, r.done), today); }
@@ -289,7 +292,12 @@ function result(note) {
   $('note').hidden = !note;
   $('room').hidden = true;
   $('result').hidden = false;
-  if (note) $('then').hidden = true; else import('/then.js').then((m) => m.showNext($('then'), leftOn(loadPlan(today) ?? plan, today, moves).length ? '' : 'exercise')).catch(console.error);
+  if (note) $('then').hidden = true; else if (GUEST) invite(results.some((r) => r.done)); else import('/then.js').then((m) => m.showNext($('then'), leftOn(loadPlan(today) ?? plan, today, moves).length ? '' : 'exercise')).catch(console.error);
+}
+function invite(did) {
+  $('then').className = 'then';
+  $('then').hidden = false;
+  $('then').innerHTML = `<div><h2>${did ? 'That one is on me.' : 'Not today? I have more.'}</h2><p>You are not logged in, so this set is not written down. Look at a whole week first, or log in and start your own.</p></div><div class="two"><a class="btn" href="/tour">Look around first</a><a class="btn open" href="/welcome#in">Continue with Google</a></div>`;
 }
 function stopNow(note = '') { if (!running) return; if (state === 'watch' || state === 'guide') endSet(); voice?.node.stop(); close(); result(note); }
 

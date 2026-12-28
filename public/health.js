@@ -1,6 +1,7 @@
 // Health: a lab report in simple words, and the few numbers worth writing down.
 import { everything, keepFresh } from '/all.js';
 import { esc, lang, langName, post, scale } from '/bits.js';
+import { guest } from '/cloud.js';
 import { dayKey } from '/habits.js';
 import { addNumber, health, latest, NUMBERS } from '/keep.js';
 import { hush, play, wake } from '/sound.js';
@@ -30,12 +31,14 @@ $('cancel').onclick = () => $('sheet').close();
 let file = null, sample = false;
 $('report').onclick = async (e) => {
   const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'add' && guest()) return sheet('Your own report needs a login', '<p>A real report is private, so it goes to an account that only you can open. Without a login you can try the made-up one.</p><a class="btn" href="/welcome#in">Continue with Google</a><button type="button" class="link" data-go="sample">Try the made-up report</button>');
   if (act === 'add') { sample = false; $('file').click(); }
-  if (act === 'sample') { sample = true; file = new File([await (await fetch('/sample-report.png')).blob()], 'sample.png', { type: 'image/png' }); consent(); }
+  if (act === 'sample') trySample();
   if (act === 'hear') hear(e.target.closest('button'));
   if (act === 'forget') sheet('Remove this report?', '<p>It is deleted here and, if you are logged in, from your account. Your numbers below stay.</p><button type="button" class="btn" data-go="forget">Remove it</button>');
 };
 $('file').onchange = () => { file = $('file').files[0]; $('file').value = ''; if (file) consent(); };
+async function trySample() { sample = true; file = new File([await (await fetch('/sample-report.png')).blob()], 'sample.png', { type: 'image/png' }); consent(); }
 function consent() {
   if (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)) return sheet('That file will not work', '<p>Choose a JPG or PNG photo, or a PDF.</p>');
   sheet(sample ? 'Send the made-up report?' : 'Send this report?', `<ul><li>The file goes to Sarvam, an Indian AI company, to be read.</li>${file.type === 'application/pdf' ? '<li>Only the first 5 pages are read.</li>' : ''}<li>Sarvam keeps files for up to 45 days. We could not find a way to delete them sooner.</li><li>${sample ? 'This page is made up. It is nobody’s report.' : 'To keep your name private, cover it or cut it out of the photo first.'}</li><li>The result is kept on this phone, and in your account if you log in. Other users cannot open it.</li></ul><button type="button" class="btn" data-go="send">Yes, read it</button><p class="busy" id="busy" role="status"></p>`);
@@ -51,13 +54,14 @@ async function smaller(f) {
 $('inside').onclick = async (e) => {
   const go = e.target.closest('[data-go]');
   if (go?.dataset.go === 'forget') { health.change((b) => { b.report = null; }); hush(); voice = null; $('sheet').close(); draw(); }
+  if (go?.dataset.go === 'sample') return trySample();
   if (go?.dataset.go !== 'send') return;
   wake();
   go.disabled = true;
   $('busy').className = 'busy';
   $('busy').textContent = 'Reading the report. This takes about ten seconds.';
   try {
-    const small = await smaller(file).catch(() => { throw new Error('This phone cannot open that photo. Try another one.'); });
+    const small = await (sample ? Promise.resolve(file) : smaller(file)).catch(() => { throw new Error('This phone cannot open that photo. Try another one.'); });
     if (small.size > 3_900_000) throw new Error('That file is too big. Take a photo of the page with the numbers.');
     const form = new FormData();
     form.append('lang', lang());

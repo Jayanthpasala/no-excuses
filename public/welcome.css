@@ -48,3 +48,8 @@ footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; pad
   .speaks, .last { padding: 4.5rem 3rem; } .speaks h2 { font-size: 3.4rem; } .speaks p { font-size: 2.8rem; max-width: 60rem; }
   .last { display: flex; align-items: end; justify-content: space-between; } .last h2 { font-size: 8rem; margin: 0; } footer { padding: 1.5rem 3rem 2.5rem; } footer span { margin-left: auto; }
 }
+.doit { margin: 1rem 0 .4rem; position: relative; z-index: 1; display: grid; gap: .5rem; justify-items: start; } .doit .btn { font-size: 1.15rem; padding: 0 1.1rem; line-height: 1.1; min-height: 3.4rem; } .doit small { font-size: 1rem; line-height: 1.25; }
+.enter .link { min-height: 2.75rem; } .last .enter p:last-child { padding-top: .4rem; }
+@media (min-width: 60rem) {
+  .argue .enter { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.6rem; } .argue .enter .oops:not(:empty) { flex-basis: 100%; } .argue .enter > p:last-child { padding: 0; }
+}

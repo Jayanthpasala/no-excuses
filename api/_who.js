@@ -1,4 +1,4 @@
-// The parts that cost money answer only people who logged in with Google.
+// The parts that cost money answer people who logged in with Google, and for a small part of the day's money people who are only trying the app.
 // The phone sends the short-lived pass Google's Firebase gave it. We check Google's signature, that it was made for this app, and that it is still good.
 import { createPublicKey, verify } from 'node:crypto';
 import { fail } from './_sarvam.js';
@@ -35,10 +35,24 @@ export async function check(pass, project, { find = keyFor, now = Date.now() / 1
   return good ? b.sub : null;
 }
 
-// Returns { id } for a logged-in person, or { no } with the refusal.
-export async function person(request) {
+// Someone trying the app without a login is known only by their internet address, which our web host fills in, so the page cannot make one up.
+// It is never kept: _meter.js turns it into a code that changes every day. A home's newer kind of address (IPv6) changes at the end, so only its first half counts.
+export function placeOf(ip) {
+  if (!ip) return null;
+  if (!ip.includes(':') || /^::ffff:[\d.]+$/i.test(ip)) return ip.replace(/^.*:/, '');
+  const [front, back] = ip.toLowerCase().split('::'), a = front ? front.split(':') : [], b = back ? back.split(':') : [];
+  return [...a, ...(back === undefined ? [] : Array(Math.max(0, 8 - a.length - b.length)).fill('0')), ...b].slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
+}
+const LOGIN = 'This part needs a login. Continue with Google first.';
+
+// Returns { id } for a logged-in person, { id, guest } for someone trying the app, or { no } with the refusal. members: only people with a login.
+export async function person(request, { members = false } = {}) {
   const { FIREBASE_PROJECT: project, FIREBASE_EMULATOR: emulator, VERCEL: web } = process.env;
   if (!project) return web ? { no: fail(503, 'Login is not set up on this copy of the app.') } : { id: 'local' }; // your own computer, without Firebase
+  if (request.headers.get('x-guest') === '1' && !request.headers.has('authorization')) {
+    const place = placeOf(request.headers.get('x-forwarded-for')?.split(',')[0].trim());
+    return members || !place ? { no: fail(401, LOGIN) } : { id: `guest ${place}`, guest: true };
+  }
   try {
     const id = await check(/^Bearer (\S+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '', project, { test: !!emulator && !web });
     return id ? { id } : { no: fail(401, 'Please log in again. Open your account from Home.') };

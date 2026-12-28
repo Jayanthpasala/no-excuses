@@ -6,11 +6,13 @@ const FIREBASE = 'https://www.gstatic.com/firebasejs/12.7.0', PREFS = ['lang', '
 const get = (k) => localStorage.getItem(k), put = (k, v) => (v === null || v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v));
 export const account = () => { try { return JSON.parse(get('account')); } catch { return null; } };
 
+export const guest = () => account()?.uid === 'tour'; // looking around without a login (tour.js)
+
 // ---- The copy on this phone ----
 const read = (name) => (name !== 'prefs' ? get(name) : PREFS.some((k) => get(k)) ? JSON.stringify(Object.fromEntries(PREFS.filter((k) => get(k)).map((k) => [k, get(k)]))) : null);
 function write(name, text) { if (name !== 'prefs') return put(name, text); const p = JSON.parse(text); for (const k of PREFS) if (typeof p[k] === 'string') put(k, p[k]); }
 const changed = () => BOOKS.filter((n) => read(n) !== null && read(n) !== get(`sync.${n}`));
-function clear() { for (const k of [...BOOKS, ...PREFS, 'sync.at', 'account', 'coach', 'coach.broken', 'routes', 'going', 'trial', 'ownvoice', 'called', ...BOOKS.flatMap((n) => [`sync.${n}`, `${n}.broken`])]) localStorage.removeItem(k); indexedDB.deleteDatabase('coachvoice'); }
+export function clear() { for (const k of [...BOOKS, ...PREFS, 'sync.at', 'account', 'coach', 'coach.broken', 'routes', 'going', 'trial', 'ownvoice', 'called', ...BOOKS.flatMap((n) => [`sync.${n}`, `${n}.broken`])]) localStorage.removeItem(k); indexedDB.deleteDatabase('coachvoice'); }
 
 // ---- Firebase, fetched when it is first needed ----
 let opened;
@@ -28,7 +30,7 @@ async function start() {
 
 // The pass that shows our own services who is asking. Firebase renews it every hour.
 export async function pass() {
-  if (account()?.uid === 'local') return null; // a copy without login, on your own computer
+  if (guest() || account()?.uid === 'local') return null; // the second is a copy without login, on your own computer
   let cloud;
   try { cloud = await open(); } catch { throw new Error('No connection. Check your internet and try again.'); }
   if (!cloud.auth.currentUser) throw new Error('Please log in again. Open your account from Home.');
@@ -74,7 +76,7 @@ async function carry({ F, auth, db }) {
 }
 let failed = 0;
 export async function sync() {
-  if (!account() || account().uid === 'local') return false;
+  if (!account() || guest() || account().uid === 'local') return false;
   say('saving');
   try {
     const cloud = await open(), done = await navigator.locks.request('sync', () => carry(cloud));

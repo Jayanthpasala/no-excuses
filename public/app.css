@@ -190,3 +190,11 @@ p { margin: 0; }
 :root { --push: #1f3fae; --pull: #0c7f74; --legs: #15202b; }
 .push, .pull, .legs, .upper, .whole { --on: #fff; } .push { --c: var(--push); } .pull { --c: var(--pull); } .legs { --c: var(--legs); } .upper { --c: #5a3d9a; } .whole { --c: #7a2f52; }
 .core, .cardio, .stretch { --on: var(--ink); } .core { --c: #92a8ec; } .cardio { --c: #f3a58d; } .stretch { --c: #a5d3c4; }
+
+/* ---- Looking around without a login ---- */
+.example { background: var(--ink); color: #fff; padding: .15rem var(--edge); font-size: 1rem; line-height: 1.25; display: flex; align-items: center; justify-content: space-between; gap: 0 .8rem; } .example a { font-weight: 650; min-height: 2.75rem; display: inline-flex; align-items: center; color: var(--sun); text-underline-offset: .25em; }
+.popin { position: fixed; z-index: 6; inset: auto 0 0; border-top: .4rem solid var(--sun); background: var(--ink); color: #fff; padding: 1.2rem var(--edge) calc(1.1rem + env(safe-area-inset-bottom)); display: grid; gap: 1rem; animation: rise .25s ease-out; } .popin b { display: block; font-size: 1.7rem; font-weight: 750; font-stretch: 80%; line-height: 1.05; margin-bottom: .4rem; }
+.two { display: flex; flex-wrap: wrap; gap: .6rem; } .two .btn { padding: 0 1.1rem; } .two .link { padding: 0 .4rem; }
+@keyframes rise { from { transform: translateY(100%); } }
+@media (min-width: 60rem) { .popin { inset: auto 2rem 2rem auto; width: 27rem; padding: 1.5rem 1.6rem 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .popin { animation: none; } }

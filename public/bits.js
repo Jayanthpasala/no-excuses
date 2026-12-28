@@ -26,10 +26,11 @@ export const langName = () => LANGS.find(([k]) => k === lang())[1];
 
 // Sends to our own service. Errors come back as words a person can act on.
 export async function post(path, body) {
-  const pass = await import('/cloud.js').then((cloud) => cloud.pass()); // shows our service who is asking
+  const cloud = await import('/cloud.js'), guest = cloud.guest(), pass = await cloud.pass(); // shows our service who is asking
   let res;
-  try { res = await fetch(path, { method: 'POST', headers: { ...(pass && { authorization: `Bearer ${pass}` }), ...(!(body instanceof FormData) && { 'content-type': 'application/json' }) }, body: body instanceof FormData ? body : JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
+  try { res = await fetch(path, { method: 'POST', headers: { ...(guest && { 'x-guest': '1' }), ...(pass && { authorization: `Bearer ${pass}` }), ...(!(body instanceof FormData) && { 'content-type': 'application/json' }) }, body: body instanceof FormData ? body : JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   const data = await res.json().catch(() => ({}));
+  if (guest && res.status === 429) import('/tour.js').then((tour) => tour.remind('spent'));
   if (!res.ok) throw Object.assign(new Error(data.error ?? 'That did not work. Try again.'), { status: res.status });
   return data;
 }
