@@ -1,8 +1,9 @@
 // Food: a tiffin carrier with a tier for each meal, filled by voice or photo.
 import { everything, keepFresh } from '/all.js';
 import { esc, post, thali } from '/bits.js';
-import { addHabit, change, dayKey, habitsOn, timeText } from '/habits.js';
-import { addMeal, dropMeal, eaten, eatenAt, food, habitFor, helpWith, latest, mealName, mealOf, MEALS, missing, moveBack, moveMeal } from '/keep.js';
+import { addHabit, change, dayKey, habitsOn, stroke, timeText } from '/habits.js';
+import { addMeal, dropMeal, eaten, eatenAt, fedBy, food, habitFor, helpWith, latest, mealName, mealOf, MEALS, missing, moveBack, moveMeal } from '/keep.js';
+import { showNext } from '/then.js';
 
 const $ = (id) => document.getElementById(id), count = (f) => (f.unit === 'g' ? `${f.grams} g` : `${+f.count.toFixed(1)} ${f.unit}${f.count > 1 && /^(piece|bowl|glass|plate|cup|slice|spoon)$/.test(f.unit) ? (f.unit === 'glass' ? 'es' : 's') : ''}`);
 const clockNow = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -24,8 +25,14 @@ function draw() {
   $('low').textContent = !plate.any ? 'Your plate fills up as the day goes on' : key ? `${helpWith(low).replace(/^./, (c) => c.toUpperCase())} will help` : 'Your plate looks good';
   $('plate').innerHTML = thali(plate.bowls);
   $('help').innerHTML = plate.any && key ? (have ? `<p>“${name}” is in your habits. <a class="link" href="/today">See your habits</a></p>` : `<p>Want to be reminded every day?</p><button type="button" class="btn sun" data-habit="${name}">Make it a habit</button>`) : '';
+  showNext($('then'), 'food');
 }
 const tell = (words) => { $('said').innerHTML = words; };
+// Food from a photo keeps habits too; what is said out loud does that on Speak (agent.js).
+function kept() {
+  const today = dayKey(), names = change((b) => fedBy(b, found, mealName(new Date().getHours()), today).map(([h, n]) => { stroke(b, h.id, today, n); return h.name; }));
+  tell(names.length ? `Also marked in your <a class="link" href="/today">habits</a>: ${esc(names.join(', '))}.` : '');
+}
 $('main').onclick = (e) => {
   const b = e.target.closest('[data-off], [data-habit], [data-back], [data-move]');
   if (!b) return;
@@ -107,7 +114,7 @@ function guess() {
 }
 $('found').onclick = (e) => {
   const b = e.target.closest('button');
-  if (b?.id === 'keep') { food.change((k) => { fresh = addMeal(k, dayKey(), found, new Date().getHours(), { time: clockNow() }); k.days[dayKey()].find((m) => m.id === fresh).photo = true; }); $('sheet').close(); draw(); return; }
+  if (b?.id === 'keep') { food.change((k) => { fresh = addMeal(k, dayKey(), found, new Date().getHours(), { time: clockNow() }); k.days[dayKey()].find((m) => m.id === fresh).photo = true; }); kept(); $('sheet').close(); draw(); return; }
   if (!b) return;
   const i = +b.dataset.i, f = found[i], step = f.unit === 'g' ? 25 : f.count % 1 ? 0.5 : 1, now = f.count + step * b.dataset.by;
   if (now < Math.min(step, 1)) found.splice(i, 1); else { const k = now / f.count; Object.assign(f, { count: now, grams: Math.round(f.grams * k), protein: Math.round(f.protein * k), kcal: Math.round(f.kcal * k) }); }

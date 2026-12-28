@@ -72,6 +72,7 @@ function draw() {
   if (none) { $('first').querySelector('div')?.remove(); $('begin').before(readyList()); }
   $('begin').hidden = !choosing || !book.habits.some((h) => !h.until);
   past();
+  if (isToday && !none) import('/then.js').then((m) => m.showNext($('then'), 'habit')).catch(console.error); else $('then').hidden = true;
 }
 
 function go(key) {

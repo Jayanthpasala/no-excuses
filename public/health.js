@@ -4,6 +4,7 @@ import { esc, lang, langName, post, scale } from '/bits.js';
 import { dayKey } from '/habits.js';
 import { addNumber, health, latest, NUMBERS } from '/keep.js';
 import { hush, play, wake } from '/sound.js';
+import { showNext } from '/then.js';
 
 const $ = (id) => document.getElementById(id), PLAY = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i>';
 const date = (k, year) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', ...(year && { year: 'numeric' }), timeZone: 'UTC' }).format(new Date(`${k}T00:00Z`));
@@ -19,6 +20,7 @@ function draw() {
     ${off.length && r.questions.length ? `<div class="askdoc"><h3>Ask your doctor</h3><ul lang="${esc(r.code.slice(0, 2))}">${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
     <button type="button" class="btn wide" data-act="add">Add another report</button><button type="button" class="link" data-act="forget">Remove this report</button>`;
   $('nums').innerHTML = Object.entries(NUMBERS).map(([k, [name, unit]]) => { const n = latest(book, k); return `<button type="button" data-num="${k}"><span>${name}</span>${n ? `<span class="big">${typeof n.value === 'number' ? n.value.toLocaleString('en-IN') : esc(n.value)} <small>${unit}</small></span><span class="quiet">${n.day === today ? 'Today' : date(n.day)}</span>` : '<span class="big addit">Add</span>'}</button>`; }).join('');
+  showNext($('then'));
 }
 
 function sheet(title, html) { $('sheetname').textContent = title; $('inside').innerHTML = html; if (!$('sheet').open) $('sheet').showModal(); }

@@ -1,9 +1,9 @@
 // The week, told like a story: what went well, what stopped you, one change for next week.
-import { everything, keepFresh } from '/all.js';
+import { by, everything, keepFresh } from '/all.js';
 import { esc, lang, langName, post, tally } from '/bits.js';
 import { addDays, dayKey } from '/habits.js';
 import { REASON } from '/keep.js';
-import { betterDay, weekOf } from '/next.js';
+import { betterDay, namesOf, tipsOf, weekOf } from '/next.js';
 import { kmText } from '/outing.js';
 import { changePlan, DAYS, swapDays, weekdayOf } from '/plan.js';
 import { ownVoice } from '/ownvoice.js';
@@ -25,9 +25,12 @@ function draw() {
   if (w.missed.length) lines.push(`${up(w.missed.map((k) => NAME[weekdayOf(k)]).slice(0, 2).join(' and '))} got away.`);
   if (empty) lines.push(back ? 'Nothing was noted that week.' : 'Your week starts now. Do one thing today, and it shows up here.');
   const day = (k) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${k}T00:00Z`));
-  main.innerHTML = `<section class="story"><h1 class="hide">My report</h1><p>${day(monday)} to ${day(addDays(monday, 6))}</p><div class="gap">${lines.map((l) => `<p class="big">${l}</p>`).join('')}</div>${empty ? '<a class="btn sun gap" href="/">Go to today</a>' : `<button type="button" class="play" id="hear">${PLAY}<span>Hear my week<br>in ${esc(langName())}</span></button><p class="lead" id="said" lang="${lang().slice(0, 2)}" role="status">${esc(told[key]?.say ?? '')}</p>`}</section>
+  const tips = tipsOf(all.plan).filter((t) => by[t.id]).slice(0, 3);
+  main.innerHTML = `<section class="story"><h1 class="hide">My report</h1><p>${day(monday)} to ${day(addDays(monday, 6))}</p><div class="gap">${lines.map((l) => `<p class="big">${l}</p>`).join('')}</div>${empty ? '<a class="btn sun gap" href="/">Go to today</a>' : `<button type="button" class="play" id="hear">${PLAY}<span>Hear my week<br>in ${esc(langName())}</span></button><a class="link" href="/talk#call">Talk it over: call the coach</a><p class="lead" id="said" lang="${lang().slice(0, 2)}" role="status">${esc(told[key]?.say ?? '')}</p>`}</section>
   <section class="pad">${w.why.length ? `<h2 class="gap">What stopped you</h2><dl class="why gap">${w.why.slice(0, 5).map(([k, n]) => `<dt>${REASON[k] ?? 'Something else'}</dt><dd>${tally(Math.min(n, 25), Math.min(n, 25), 1)}</dd>`).join('')}</dl>` : '<h2>Nothing stopped you</h2><p class="lead">When you argue with the coach, your excuses are counted here.</p>'}
     ${w.protein !== null ? `<p class="lead">About ${w.protein} g protein on the days you noted your food. You need about ${all.need} g.</p>` : ''}
+    ${Object.keys(w.small).length ? `<h2 class="more">Small sets still count</h2><p class="lead">${up(namesOf(w.small, all.moves))}.</p>` : ''}
+    ${!back && tips.length ? `<h2 class="more">What the camera saw</h2><ul class="rows gap">${tips.map((t) => `<li><span><b>${by[t.id].name}</b>${t.tip}</span><a class="link" href="/live#${t.id}">Try again</a></li>`).join('')}</ul>` : ''}
     ${note ? `<div class="next"><p class="big">${note}</p><a class="btn" href="/myweek">See my week plan</a></div>` : better ? `<div class="next"><p class="big">${NAME[better.hard]} was missed ${WORD[better.times]} times in four weeks.</p>${better.rest === null ? '<a class="btn" href="/myweek">Change my week</a>' : `<button type="button" class="btn" id="swap" data-a="${better.hard}" data-b="${better.rest}">Rest on ${NAME[better.hard]}, move it to ${NAME[better.rest]}</button>`}</div>` : ''}
     <div class="links"><button type="button" class="link" data-back="1">The week before</button>${back ? '<button type="button" class="link" data-back="-1">The week after</button>' : ''}</div></section>`;
 

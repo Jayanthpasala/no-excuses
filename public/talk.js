@@ -1,15 +1,17 @@
 // Speak: one coach for everything. Say it, and it is written down, changed or opened for you.
 import { aboutText, act, dayLines, keepRows, takeOffer, todays, undo } from '/agent.js';
 import { by, everything, keepFresh, moves } from '/all.js';
-import { notesFor, openLine, toldIn } from '/call.js';
+import { agreedIn, notesFor, openLine, toldIn } from '/call.js';
 import { esc, lang, LANGS, langName, MIC, post, tally, tick } from '/bits.js';
 import { showDrawing } from '/drawing.js';
 import { timeText } from '/habits.js';
+import { leftOn } from '/plan.js';
 import { ownVoice, whose } from '/ownvoice.js';
 import { dropListening, hush, listen, play, stopListening, wake } from '/sound.js';
 
 const $ = (id) => document.getElementById(id), skipping = location.hash === '#excuse', about = { '#food': ['What did you eat?', 'Say it like you would tell a friend: two idlis, a bowl of sambar.', 'squat'], '#habits': ['What did you do?', 'Four glasses of water, a walk, ten pages. Say it all in one go.', 'march'] }[location.hash];
 const ASK = ['What should I do now?', 'What should I eat next?', 'How was my week?'], EXCUSES = ['I am too tired today.', 'I have no time.', 'Guests are at home.'];
+let asked = location.hash === '#call'; // another page asked for a call: show its button first
 let turns = [], push = { offered: [], round: 0, count: 0 }, busy = false, open = false, player, turn = 0, fresh = -1;
 
 for (const [k, l] of LANGS) $('lang').add(new Option(l, k));
@@ -48,6 +50,7 @@ function says({ heard, heardEnglish, words, english, code = 'en', extra = '', ac
   figure(move);
 }
 function hello() {
+  if (asked) { asked = false; idle(); return ready(); }
   if (skipping) says({ words: 'Go on. What is it this time?', acts: EXCUSES.map((s) => `<button type="button" class="btn open" data-say="${s}">${s}</button>`).join(''), move: 'squat', look: 'first' });
   else { const [words, more, move] = about ?? ['Tell me. I\u00a0do the rest.', 'Food, habits, sleep, exercise, changes to your week. Say it all in one go.', 'march']; says({ words, extra: `<p class="en">${more}</p>`, move, look: 'first' }); }
   idle();
@@ -133,7 +136,10 @@ function show(a, all, called) {
   else if (!called && (Object.keys(found).length || a.kind !== 'fine')) push = { ...push, round: 0 };
   if (e) acts.push(`<a class="btn" href="/live#${e.move}:${e.count}">Fine, ${e.count} ${esc(e.moveName)}</a><button type="button" class="btn open" data-say="Not that one. Give me something else.">Something else</button>`);
   if (found.open) acts.push(`<a class="btn" href="${esc(found.open.href)}">${esc(found.open.name)}</a>`);
-  if (called && !danger) acts.push('<a class="btn" href="/move">Do the exercise</a>'); // the coach had its say on the phone
+  if (called && !danger && !/^\/(live|move)/.test(found.open?.href ?? '')) { // the coach had its say on the phone; now the exercise both agreed on
+    const left = leftOn(all.plan, today, moves), { id, count } = called.id ? called : { id: found.excuse?.move, count: found.excuse?.count };
+    acts.push(by[id] ? `<a class="btn" href="/live#${id}${count ? `:${count}` : ''}">Start: ${esc(by[id].name.toLowerCase())}${count ? `, ${count} times` : ''}</a>` : left.length ? `<a class="btn" href="/live#${left.join(',')}">Start today’s exercise</a>` : '<a class="btn" href="/live#squat">Start with squats</a>');
+  }
   if (danger) acts.push('<a class="btn" href="tel:112">Call 112</a>');
   const no = [...wrong, ...failed, ...(found.still ? [`${found.still[0].toUpperCase()}${found.still.slice(1)}.`] : []), ...(found.lost ?? []).map((k) => `${LOST[k]}. Say that part once more.`)];
   says({ ...(called && !danger ? { heard: cut(a.heard), words: rows.length ? 'All written down.' : 'Good talk.', english: rows.length ? 'Check the list. Every line has an undo.' : 'There was nothing to write down this time.' } : { heard: a.heard, heardEnglish: a.heardEnglish, words: a.reply, english: a.replyEnglish }), code, acts: acts.join(''), move: e?.move, look: e ? 'push' : '',
@@ -189,7 +195,7 @@ async function call() {
   oncall(false);
   if (error) console.error(error);
   const told = toldIn(lines);
-  if (told) { says({ words: why === 'time' ? 'Time is up. Writing it down.' : 'Call over. Writing it down.' }); return send({ text: told, called: true }); }
+  if (told) { says({ words: why === 'time' ? 'Time is up. Writing it down.' : 'Call over. Writing it down.' }); return send({ text: told, called: agreedIn(lines) ?? true }); }
   if (why === 'lost') { hello(); return idle(error?.name === 'NotAllowedError' ? 'I need your microphone for a call. Allow it in the browser.' : error?.name === 'NotFoundError' ? 'No microphone found, so no call. Type a note.' : error?.status ? error.message : 'The line did not hold. Try again, or tap and talk.'); }
   says({ words: 'Short call. I heard nothing to write down.', move: 'march' });
   idle();

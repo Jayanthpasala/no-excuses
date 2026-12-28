@@ -38,6 +38,8 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 
 **Hear your week.** What you did, which excuse you used most, and one change for next week.
 
+**It all works together.** Hang up a call and the exercise you agreed on opens with the camera coach. The camera's last correction comes back before your next set, and the coach knows it on the next call. Note a banana and "Eat a fruit" is marked. Sleep under six hours and the app offers half sets. After every set, meal or habit, one button shows what comes next.
+
 ## Where Sarvam is used
 
 | Job | Sarvam product | Model |

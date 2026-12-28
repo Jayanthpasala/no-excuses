@@ -18,6 +18,7 @@ function joinList(base, mine, theirs, keyOf, clash) {
   const table = (list = []) => { const seen = {}, out = {}; for (const x of list) { const k = keyOf(x); seen[k] = (seen[k] ?? 0) + 1; out[`#${k}#${seen[k]}`] = x; } return out; };
   return Object.values(join(table(base), table(mine), table(theirs), clash) ?? {});
 }
+const most = (a, c) => (typeof a === 'number' && typeof c === 'number' ? Math.max(a, c) : a);
 const lastNumber = (ids) => Math.max(0, ...ids.map((id) => +String(id).slice(1) || 0));
 
 const JOIN = {
@@ -52,9 +53,9 @@ const JOIN = {
   excuses: (base, mine, theirs, clash) => ({ ...theirs, list: joinList(base?.list, mine.list, theirs.list, (e) => `${e.day} ${e.reason}`, clash).sort((a, b) => a.day.localeCompare(b.day)).slice(-300) }),
   // The days, times, place and level belong together, so the week is taken whole from one side.
   plan(base, mine, theirs, clash) {
-    const week = (p) => (p ? { ...p, done: 0, outings: 0 } : undefined), [b, m, t] = [base, mine, theirs].map(week);
+    const week = (p) => (p ? { ...p, done: 0, small: 0, tips: 0, outings: 0 } : undefined), [b, m, t] = [base, mine, theirs].map(week);
     const chosen = same(m, b) ? t : same(t, b) ? m : !m.set ? t : !t.set ? m : clash(m, t);
-    return { ...chosen, done: join(base?.done, mine.done, theirs.done, (a, c) => (typeof a === 'number' && typeof c === 'number' ? Math.max(a, c) : a)) ?? {}, outings: join(base?.outings ?? {}, mine.outings ?? {}, theirs.outings ?? {}, clash) ?? {} };
+    return { ...chosen, done: join(base?.done, mine.done, theirs.done, most) ?? {}, small: join(base?.small ?? {}, mine.small ?? {}, theirs.small ?? {}, most) ?? {}, tips: join(base?.tips ?? {}, mine.tips ?? {}, theirs.tips ?? {}, (a, c) => (a > c ? a : c)) ?? {}, outings: join(base?.outings ?? {}, mine.outings ?? {}, theirs.outings ?? {}, clash) ?? {} };
   },
   prefs: (base, mine, theirs, clash) => join(base, mine, theirs, clash),
 };

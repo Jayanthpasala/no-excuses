@@ -1,5 +1,5 @@
 // "Hear my week": the app sends only the week's counts, the coach says them kindly out loud.
-import { ask, clamp, fail, guard, jot, LANGUAGES, shape, speak, text } from './_sarvam.js';
+import { ask, clamp, fail, guard, jot, LANGUAGES, shape, speak, text, WOMAN } from './_sarvam.js';
 import { pay, PRICE } from './_meter.js';
 import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
@@ -25,7 +25,7 @@ export async function POST(request) {
   const spent = await pay(who.id, PRICE.think);
   if (spent) return spent;
   try {
-    const { say } = await ask(`You are a warm, funny exercise coach. Tell the person about their week from these counts only; do not invent anything and do not do new sums. Praise one true thing, tease the main excuse if there is one (never mention their body), then give one small plan for next week.\nsay: spoken words in casual, everyday ${LANGUAGES[lang]}, written in its own script; common English words are fine. Four short sentences with at most two numbers in all. No lists or symbols.`, JSON.stringify(readWeek(body)), shape({ say: text }), { temperature: 0.6 });
+    const { say } = await ask(`You are a warm, funny exercise coach. Tell the person about their week from these counts only; do not invent anything and do not do new sums. Praise one true thing, tease the main excuse if there is one (never mention their body), then give one small plan for next week.\nsay: spoken words in casual, everyday ${LANGUAGES[lang]}, written in its own script; common English words are fine. Four short sentences with at most two numbers in all. No lists or symbols.${own ? '' : WOMAN}`, JSON.stringify(readWeek(body)), shape({ say: text }), { temperature: 0.6 });
     const words = String(say ?? '').trim().slice(0, 800);
     if (!words) throw new Error('empty reply');
     const [audio] = await Promise.all([own ? speakAs(own, words, lang).then((a) => a ?? speak(words, lang)) : speak(words, lang), pay(who.id, words.length * PRICE.letter)]);

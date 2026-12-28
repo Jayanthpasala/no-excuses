@@ -1,6 +1,7 @@
 // Checks the form of one known exercise: counts full reps, and says what is wrong and how to fix it.
 // The app says which exercise it is, so only its rules are used. Plain geometry: no AI, no network.
 import { readBody } from '/body.js';
+import { FIX } from '/checked.js';
 
 // joint: the angle that makes the rep. bend or open: how far it must close or open, in degrees.
 // place: how the body should be. checks: what else is watched.
@@ -58,28 +59,8 @@ const EITHER = new Set(['squat', 'jump_squat', 'back_squat', 'front_squat', 'gob
 // but the shoulders clearly sink towards the hands, so that is measured. The line of the back cannot be seen from there.
 const HEAD_ON = new Set(['push_up', 'wide_push_up', 'decline_push_up', 'diamond_push_up', 'knee_push_up']);
 export const backNeedsSide = (id) => HEAD_ON.has(id);
-export const sayFix = (key) => FIX[key];
 export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) || HEAD_ON.has(id) ? 'any' : 'side');
 
-const FIX = {
-  turn_side: 'Turn sideways to the camera.',
-  turn_front: 'Turn to face the camera.',
-  tall: 'Chest up. The weight in front needs an upright back.',
-  chest: 'Chest up. You are leaning too far forward.',
-  upright: 'Keep your back upright.',
-  knees: 'Push your knees out. They are falling in.',
-  sag: 'Lift your hips. Your back is sagging.',
-  pike: 'Lower your hips. They are too high.',
-  hinge: 'Push your hips back and bend your knees less.',
-  legs: 'Keep your legs straighter.',
-  swing: 'Keep your body still. You are swinging.',
-  elbows: 'Keep your elbows by your sides.',
-  high: 'Stop at shoulder height.',
-  up: 'Stand up straight to start.',
-  down: 'Get down on the floor, face down, on your hands.',
-  back: 'Lie on your back to start.',
-  side: 'Lie on your side, on one arm.',
-};
 const PLACES = {
   any: () => true,
   up: (b) => b.tilt < 62,
@@ -89,7 +70,7 @@ const PLACES = {
 };
 const PARTS = { knee: 'legs', hip: 'legs', elbow: 'arms', shoulder: 'arms' };
 const LEG = new Set(['knee', 'hip']);
-export { CHECKED } from '/checked.js';
+export { CHECKED, sayFix } from '/checked.js';
 
 const leanBetween = (a, b) => (Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 180) / Math.PI;
 const span = (list) => Math.max(...list) - Math.min(...list);

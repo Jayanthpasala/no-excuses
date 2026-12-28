@@ -1,10 +1,11 @@
 // The live coach: camera -> body points (on this device) -> checker.js -> coach.js -> recorded voice.
 // Runs every exercise of the day one after the other, so nobody has to walk back to the phone.
-import { backNeedsSide, CHECKED, createChecker, sayFix, viewFor } from '/checker.js';
+import { tipText } from '/checked.js';
+import { backNeedsSide, CHECKED, createChecker, viewFor } from '/checker.js';
 import { createTalker } from '/coach.js';
 import { showDrawing } from '/drawing.js';
 import { dayKey, setDone } from '/habits.js';
-import { amountOf, changePlan, DAYS, freshPlan, idsFor, loadPlan, markDone, setOf, weekdayOf } from '/plan.js';
+import { amountOf, changePlan, DAYS, freshPlan, idsFor, keepTip, leftOn, loadPlan, markDone, markSmall, setOf, tipOf, weekdayOf } from '/plan.js';
 import { ownSounds, whose } from '/ownvoice.js';
 import { drawStills, stillHtml } from '/still.js';
 import { getLighter, getTracker, look, onProgress } from '/tracker.js';
@@ -23,15 +24,17 @@ note(`opened ${navigator.userAgent}`);
 addEventListener('error', (e) => note(`error ${e.message}`));
 addEventListener('unhandledrejection', (e) => note(`error ${e.reason}`));
 
-// The coach may ask for a small number: #squat:3
+// The coach may ask for a small number: #squat:3. After a short night Home asks for half sets, and those finish the day: #easy,squat:5
+const easy = /^#easy\b/.test(location.hash);
 const few = {}, asked = location.hash.slice(1).split(',').map((x) => { const [id, n] = x.split(':'); if (n > 0 && n <= 50) few[id] = Math.round(n); return id; }).filter((id) => by[id]);
+const tipFor = (id) => tipText(tipOf(plan, id)), remember = (id) => (CHECKED.has(id) && tipFor(id) ? `<span class="last">Last time: ${tipFor(id)}</span>` : '');
 const setFor = (id) => { const set = setOf(by[id]); return few[id] && set.goal ? { goal: few[id] } : set; };
 const queue = asked.length ? asked : idsFor(plan, weekdayOf(today), moves).length ? idsFor(plan, weekdayOf(today), moves) : ['squat'];
 const watched = queue.filter((id) => CHECKED.has(id));
 const PLACE = { side: 'Put the phone at your <b>side</b>', front: 'Put the phone in <b>front</b> of you', any: 'Put the phone in front of you or at your side' };
 $('title').textContent = queue.length > 1 ? (kind === 'rest' ? `${queue.length} exercises` : `${DAYS[kind].name} day`) : by[queue[0]].name;
 const alone = queue.length === 1;
-$('set').innerHTML = alone ? `<div class="only"><div class="fig" aria-hidden="true"></div><p><b>${few[queue[0]] && setOf(by[queue[0]]).goal ? `${few[queue[0]]} times` : amountOf(by[queue[0]])}</b>${CHECKED.has(queue[0]) ? 'The camera counts and checks your form' : 'The coach counts with you'}</p></div>` : queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span></div></div>`).join('');
+$('set').innerHTML = alone ? `<div class="only"><div class="fig" aria-hidden="true"></div><p><b>${few[queue[0]] && setOf(by[queue[0]]).goal ? `${few[queue[0]]} times` : amountOf(by[queue[0]])}</b>${CHECKED.has(queue[0]) ? 'The camera counts and checks your form' : 'The coach counts with you'}${remember(queue[0])}</p></div>` : queue.map((id, i) => `<div class="ex">${stillHtml(id, i)}<div><b>${by[id].name}</b><span class="quiet">${few[id] && setOf(by[id]).goal ? `${few[id]} times` : amountOf(by[id])}. ${CHECKED.has(id) ? 'The camera checks your form' : 'The coach counts with you'}</span>${remember(id)}</div></div>`).join('');
 if (alone) showDrawing(document.querySelector('.only .fig'), `man_${queue[0]}_a`, by[queue[0]].loops).catch(() => {}); else drawStills();
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
@@ -141,7 +144,7 @@ function startSet() {
     look_('watch');
     checker = createChecker(id);
     if (!at) speak([{ key: `name_${id}`, kind: 'word' }]);
-    write(by[id].tips[0]);
+    write(tipFor(id) ? `Remember: ${tipFor(id)}` : by[id].tips[0]);
   } else {
     look_('guide');
     checker = null;
@@ -164,8 +167,12 @@ function endSet() {
     r.short = short;
     r.fault = Object.entries(faults).sort((a, b) => b[1] - a[1])[0]?.[0];
     keepTape();
+    if (r.done) changePlan((p) => { r.fixed = keepTip(p, today, r.id, checker.total, r.done >= r.want); }, today);
   }
-  if (r.done >= r.want) { if (!few[r.id]) changePlan((p) => markDone(p, today, r.id, r.done), today); setDone(); }
+  const whole = r.done >= r.want, set = setOf(by[r.id]), full = whole && (easy || !few[r.id] || !set.goal || r.done >= set.goal);
+  if (full) changePlan((p) => markDone(p, today, r.id, r.done), today);
+  else if (!r.unit && (whole || (r.watched && r.done > 2))) { r.small = true; changePlan((p) => markSmall(p, today, r.id, r.done), today); }
+  if (whole) setDone();
 }
 
 function next(wait) {
@@ -276,12 +283,13 @@ function finish(all, wait) {
 function result(note) {
   const did = results.filter((r) => r.done >= r.want).length;
   $('score').textContent = queue.length > 1 ? `${did} of ${queue.length} done` : did ? 'Done' : 'Not finished';
-  $('sum').innerHTML = results.map((r, i) => `<div class="ex">${stillHtml(r.id, i)}<div><b>${by[r.id].name}: ${r.done}${r.unit}</b><span class="quiet">${!r.watched ? 'Not checked by the camera.' : r.fault && sayFix(r.fault) ? `Next time: ${sayFix(r.fault)}` : r.fault === 'even' ? 'Next time: do both sides the same.' : r.short ? `${r.short} did not go far enough.` : r.done ? 'Clean form.' : 'No full one seen yet.'}</span></div></div>`).join('');
+  $('sum').innerHTML = results.map((r, i) => `<div class="ex">${stillHtml(r.id, i)}<div><b>${by[r.id].name}: ${r.done}${r.unit}</b><span class="quiet">${!r.watched ? 'Not checked by the camera.' : r.fault && tipText(r.fault) ? `Next time: ${tipText(r.fault)}` : r.short ? `${r.short} did not go far enough.` : r.done ? 'Clean form.' : 'No full one seen yet.'}</span>${r.fixed ? `<span class="did">Fixed since last time: ${tipText(r.fixed)}</span>` : ''}${r.small ? '<span class="did">Noted as a small set. It counts for today.</span>' : ''}</div></div>`).join('');
   drawStills($('sum'));
   $('note').textContent = note;
   $('note').hidden = !note;
   $('room').hidden = true;
   $('result').hidden = false;
+  if (note) $('then').hidden = true; else import('/then.js').then((m) => m.showNext($('then'), leftOn(loadPlan(today) ?? plan, today, moves).length ? '' : 'exercise')).catch(console.error);
 }
 function stopNow(note = '') { if (!running) return; if (state === 'watch' || state === 'guide') endSet(); voice?.node.stop(); close(); result(note); }
 

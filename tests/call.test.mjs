@@ -5,7 +5,7 @@ import { lineOf, linkOf, MINUTES, POST } from '../api/call.js';
 import { PRICE } from '../api/_meter.js';
 // the page's own part, with the three things it takes from the browser left out
 const code = fs.readFileSync('public/call.js', 'utf8').replace(/^import .*$/gm, '').replace('const plain', "const amount = (n, unit) => `${n} ${unit}`;\nconst plain");
-const { addWords, notesFor, toldIn } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
+const { addWords, agreedIn, notesFor, toldIn } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
 const talk = (...said) => said.reduce((lines, [who, text, answered]) => addWords(lines, who, text, answered), []);
 
 test('a sentence that grows takes the place of its shorter self and of the answer that was cut off', () => {
@@ -44,4 +44,13 @@ test('the key stays on the server, the whole call is counted before it starts, a
   } finally { globalThis.fetch = real; process.env = keep; }
   assert.equal(MINUTES, 2); assert.ok(PRICE.call >= 413); assert.match(fs.readFileSync('api/call.js', 'utf8'), /PRICE\.call \* MINUTES/);
   assert.match(fs.readFileSync('vercel.json', 'utf8'), /connect-src 'self' wss:\/\/apps\.sarvam\.ai https/);
+});
+test('the exercise both agreed on is found, also in other letters', () => {
+  const coach = (...said) => agreedIn(said.map((x) => ({ who: 'coach', said: x })));
+  assert.deepEqual(coach('Ten squats? Or 8 chair squats?', 'Deal: 5 chair squats. Go!'), { id: 'chair_squat', count: 5 });
+  assert.deepEqual(coach('बस 10 स्क्वाट्स। चलो!'), { id: 'squat', count: 10 });
+  assert.deepEqual(coach('ఒక నిమిషం మార్చ్ చేయి.'), { id: 'march', count: 0 });
+  assert.deepEqual(coach('Do ten wall push-ups.', 'Well done, bye.'), { id: 'wall_push_up', count: 10 });
+  assert.deepEqual(coach('दस स्क्वाट करो।', 'काफी अच्छा!'), { id: 'squat', count: 10 });
+  assert.equal(coach('Sleep well.'), null);
 });

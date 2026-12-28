@@ -14,7 +14,8 @@
 .core .body .main, .cardio .body .main, .stretch .body .main { fill: var(--pen); }
 .todo { padding: .2rem var(--edge) 0; }
 .ex { display: grid; grid-template-columns: 4.7rem 1fr auto; gap: .8rem; align-items: center; min-height: 5.5rem; border-top: 1px solid var(--rule); } .ex:first-child { border: 0; }
-.ex > a { display: contents; text-decoration: none; } .ex b { display: block; font-size: 1.2rem; font-weight: 650; line-height: 1.1; } .ex .did { color: var(--pen); font-weight: 600; }
+.ex > a { display: contents; text-decoration: none; } .ex b { display: block; font-size: 1.2rem; font-weight: 650; line-height: 1.1; } .ex .did, p.did { color: var(--pen); font-weight: 600; } p.did { padding: .8rem 0; } .ex .last, .only .last, .ex div > .did { display: block; margin-top: .15rem; line-height: 1.25; } .todo > .btn + .link { margin-top: .3rem; }
+@media (min-width: 60rem) { .todo > .btn + .link { margin-left: 1.5rem; } }
 .todo > .btn { width: 100%; margin-top: .5rem; } .links { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: .6rem; }
 /* ---- the day bands ---- */
 .lead2 { display: flex; align-items: center; justify-content: space-between; padding: 1.3rem var(--edge) .6rem; }

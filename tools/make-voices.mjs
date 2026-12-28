@@ -5,17 +5,23 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { VOICE } from '../api/_sarvam.js';
 
 for (const path of ['.env', '../.env']) if (!process.env.SARVAM_API_KEY && existsSync(path)) process.loadEnvFile(path);
 const [indoor, outdoor] = ['lines', 'out'].map((f) => JSON.parse(readFileSync(`public/voice/${f}.json`, 'utf8'))), all = Object.fromEntries(Object.keys(indoor).map((lang) => [lang, { ...indoor[lang], ...outdoor[lang] }]));
 const again = process.argv.includes('--again'), wanted = process.argv.slice(2).filter((a) => a !== '--again');
 const langs = wanted.length ? wanted : Object.keys(all);
-// A gym coach must sound awake: lively voices, a little faster than normal.
-const VOICE = { 'te-IN': 'ratan_hi_sports', 'hi-IN': 'ratan_hi_sports', 'en-IN': 'simran_hi_social_energetic' }, PACE = 1.15;
+// A gym coach must sound awake: a little faster than normal.
+const PACE = 1.15;
 
 // Every exercise is also called by its name. People say these names in English, in every language.
 const names = Object.fromEntries(JSON.parse(readFileSync('public/moves.json', 'utf8')).moves.map((m) => [`name_${m.id}`, [`${m.name}!`]]));
 const jobs = langs.flatMap((lang) => Object.entries({ ...all[lang], ...names }).flatMap(([key, lines]) => lines.map((text, i) => ({ lang, text, file: `public/voice/${lang}/${key}-${i}.mp3` })))).filter((j) => again || !existsSync(j.file));
+// the coach's answers on the front page
+for (const [key, said] of Object.entries(JSON.parse(readFileSync('public/voice/front/lines.json', 'utf8')).lines)) for (const lang of langs) {
+  const short = lang.slice(0, 2), file = `public/voice/front/${key}-${short}.mp3`;
+  if (said[short] && (again || !existsSync(file))) jobs.push({ lang, text: said[short].say, file });
+}
 langs.forEach((lang) => mkdirSync(`public/voice/${lang}`, { recursive: true }));
 let letters = 0, failed = 0;
 
@@ -24,7 +30,7 @@ async function record({ lang, text, file }) {
     const res = await fetch('https://api.sarvam.ai/text-to-speech', {
       method: 'POST', signal: AbortSignal.timeout(20_000),
       headers: { 'api-subscription-key': process.env.SARVAM_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ text, target_language_code: lang, model: 'bulbul:v4-flash', speaker: VOICE[lang], pace: PACE }),
+      body: JSON.stringify({ text, target_language_code: lang, model: 'bulbul:v4-flash', speaker: VOICE, pace: PACE }),
     });
     if (res.status === 429 && go < 9) { await new Promise((r) => setTimeout(r, 2000 * (go + 1))); continue; }
     if (!res.ok) throw new Error(`${file}: ${res.status} ${(await res.text()).slice(0, 200)}`);

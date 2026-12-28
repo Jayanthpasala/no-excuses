@@ -98,9 +98,11 @@ export async function ask(system, content, schema, { model = 'sarvam-105b-conver
   }
 }
 
+// The coach's voice, the same one in every language. The recorded lines use it too (tools/make-voices.mjs).
+export const VOICE = 'sravani_te_companion', WOMAN = ' You are a woman: where the language shows it, speak about yourself the way a woman does.';
 // The words still show if the voice or the translation fails.
 export const speak = (words, lang) => sarvam('/text-to-speech', {
   text: words, target_language_code: lang, model: 'bulbul:v4-flash', pace: 1.1,
-  speaker: lang === 'en-IN' ? 'simran_hi_social_energetic' : 'ratan_hi_sports',
+  speaker: VOICE,
 }).then((v) => v.audios?.[0] ?? null, () => null);
 export const inEnglish = (words, lang) => (lang === 'en-IN' ? null : sarvam('/translate', { input: words.slice(0, 900), source_language_code: lang, target_language_code: 'en-IN', model: 'sarvam-translate:v1' }).then((t) => t.translated_text ?? null, () => null));

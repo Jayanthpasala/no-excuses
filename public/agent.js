@@ -1,7 +1,7 @@
 // The coach's hands: writes down what was said, keeps today's list, and can take each thing back. Plain rules, no screen, so they can be tested.
 import { addDays, addHabit, amountText, change, daysOf, editHabit, goalOf, habitsOn, isOn, load, removeHabit, setDone, SLOTS, slotAt, stateOn, strokeOf, strokes, timeText, weekday, words } from './habits.js';
-import { addExcuse, addMeal, addNumber, dropMeal, eaten, eatenAt, excuses, food, health, latest, mealOf, moveBack, moveMeal, notebook, NUMBERS, onDay, REASON } from './keep.js';
-import { nowText, weekOf } from './next.js';
+import { addExcuse, addMeal, addNumber, dropMeal, eaten, eatenAt, excuses, fedBy, food, health, latest, mealOf, moveBack, moveMeal, notebook, NUMBERS, onDay, REASON } from './keep.js';
+import { nowText, tipsOf, weekOf } from './next.js';
 import { sumText } from './outing.js';
 import { changePlan, DAYS, distances, idsFor, leftOn, loadPlan, startWeek, wentOut, weekdayOf } from './plan.js';
 
@@ -13,7 +13,7 @@ export const todays = (today, store) => { const b = diary.load(store); return b.
 // ---- What the coach may know before it answers ----
 export function aboutText(all, turns = [], push = {}) {
   const { today, book, plan, moves } = all, list = todays(today), week = weekOf(all, addDays(today, -weekdayOf(today))), sleep = latest(all.health, 'sleep'), weight = latest(all.health, 'weight'), last = lastOf(list);
-  const facts = [nowText(all), `This week so far: exercised on ${week.done} of ${week.planned} planned days, ${week.kept} of ${week.all} habits done.`, week.protein ? `Protein on an average day this week: ${week.protein} of ${all.need} g.` : '', sleep ? `Last sleep noted: ${sleep.value} hours${sleep.day === today ? '' : ` on ${sleep.day}`}.` : '', weight ? `Last weight noted: ${weight.value} kg.` : ''];
+  const facts = [nowText(all), `This week so far: exercised on ${week.done} of ${week.planned} planned days, ${week.kept} of ${week.all} habits done.`, week.protein ? `Protein on an average day this week: ${week.protein} of ${all.need} g.` : '', sleep ? `Last sleep noted: ${sleep.value} hours${sleep.day === today ? '' : ` on ${sleep.day}`}.` : '', weight ? `Last weight noted: ${weight.value} kg.` : '', tipsOf(plan).length ? `The camera's last corrections: ${tipsOf(plan).slice(0, 3).map((t) => `${moves.find((m) => m.id === t.id)?.name}: ${t.tip}`).join(' ')}` : ''];
   return {
     habits: book.habits.filter((h) => !h.until).map((h) => ({ id: h.id, name: h.name, amount: h.amount, unit: h.unit, time: h.time ?? '', part: h.slot, days: daysOf(h, today) })),
     week: plan.set ? plan.days.map((kind, day) => ({ day, kind, time: plan.times[day] })) : [], weekday: weekday(today), todo: idsFor(plan, weekdayOf(today), moves), meals: (all.food.days[today] ?? []).map((m) => ({ meal: mealOf(m), time: eatenAt(m), foods: m.items.map((f) => f.name) })),
@@ -45,6 +45,7 @@ export function act(found, { today, hour, time, moves, heard = '' }, store = loc
   for (const { meal, time: ate, items } of Object.values(groups)) {
     const id = food.change((b) => addMeal(b, day, items, hour, { time: ate, meal }), store), protein = items.reduce((n, f) => n + f.protein, 0), noted = food.load(store).days[day].find((m) => m.id === id);
     row('food', items.map((f) => `${+f.count.toFixed(1)} ${f.unit === 'g' ? 'g ' : ''}${f.name}${/^(piece|egg)s?$/.test(f.unit) && f.count > 1 && /(egg|banana|apple|orange|biscuit|samosa|almond|date|guava)$/i.test(f.name) ? 's' : ''}`).join(', '), note(`${mealOf(noted)} at ${timeText(eatenAt(noted))}`, `${protein} g protein`, late), { do: 'meal', id, day }, { href: '/food' });
+    change((b) => { for (const [h, n] of fedBy(b, items, mealOf(noted), day, (found.did ?? []).map((d) => d.id))) { const now = strokes(b, h, day) + n; (b.log[day] ??= {})[h.id] = [now, goalOf(h)]; row('habits', h.name, note(h.amount === 1 ? 'done' : `${now * strokeOf(h.amount)} of ${words(h.amount, h.unit)}`, 'from your food', late), { do: 'mark', id: h.id, day, by: n }, { href: '/today' }); } }, store);
   }
   if (found.meal) food.change((b) => {
     const { from, to, time: ate, food: only } = found.meal, list = (b.days[today] ?? []).filter((m) => !from || mealOf(m) === from), chosen = from || only ? list : list.slice(-1), back = [], like = (f) => f.name.toLowerCase().includes(only) || only.includes(f.name.toLowerCase());

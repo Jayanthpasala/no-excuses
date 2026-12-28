@@ -6,7 +6,7 @@ import { agreed, answering, answerTask, areasOf, excuseOf, jobs, pieces, questio
 import { pay, PRICE } from './_meter.js';
 import { MAX_VOICE, speakAs, voiceOf } from './_voice.js';
 import { person } from './_who.js';
-import { ask, fail, guard, inEnglish, jot, LANGUAGES, sarvam, speak } from './_sarvam.js';
+import { ask, fail, guard, inEnglish, jot, LANGUAGES, sarvam, speak, WOMAN } from './_sarvam.js';
 
 const MAX_BYTES = 800_000;       // about 20 seconds of 16 kHz speech
 
@@ -73,7 +73,7 @@ export async function POST(request) {
       // after a long message or a wish that changed nothing, the coach speaks from its notes only, so it cannot repeat what it did not write
       const asks = long ? sentences(heard).filter((s) => s.endsWith('?')).join(' ') : '', notes = kind === 'fine' && (long || found.still) && wrote(found, about);
       const words = !notes ? heard : `Tell me what you wrote down for me.${asks ? ` Then answer my question in one short sentence: ${asks} Only for that answer, my day so far, which you did not write down now: ${about.now || 'nothing yet'}` : ''}`;
-      const talk = () => ask(system, words, schema, { tokens: 500, temperature: kind === 'excuse' ? 0.8 : 0.4 });
+      const talk = () => ask(system + (own ? '' : WOMAN), words, schema, { tokens: 500, temperature: kind === 'excuse' ? 0.8 : 0.4 });
       let answer = await talk().catch((error) => { // the notes are done; they are not lost when only the words fail
         if (kind === 'excuse' || !wrote(found, about)) throw error;
         jot(error, 'reply');

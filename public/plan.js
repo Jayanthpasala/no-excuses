@@ -73,7 +73,7 @@ export const amountOf = (m) => { const { seconds, goal } = setOf(m); return seco
 // place: home, gym or mix; where: for a mix, home or gym for each day.
 const KEY = 'plan';
 export const weekdayOf = (key) => (new Date(`${key}T00:00Z`).getUTCDay() + 6) % 7;
-export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', where: Array(7).fill(''), gear: [], level: 0, own: {}, done: {}, outings: {} });
+export const freshPlan = (today) => ({ v: 1, from: today, days: Array(7).fill('rest'), times: Array(7).fill(''), set: false, place: '', where: Array(7).fill(''), gear: [], level: 0, own: {}, done: {}, small: {}, tips: {}, outings: {} });
 
 export function loadPlan(today, store = localStorage) {
   const text = store.getItem(KEY);
@@ -82,7 +82,7 @@ export function loadPlan(today, store = localStorage) {
     const p = JSON.parse(text);
     if (p?.v === 1 && p.days?.length === 7 && p.days.every((k) => DAYS[k])) {
       // A week from before people set their own times: what was done is kept, the week itself is asked again.
-      return p.set ? { ...freshPlan(today), ...p } : { ...freshPlan(today), gear: p.gear ?? [], done: p.done ?? {}, outings: p.outings ?? {} };
+      return p.set ? { ...freshPlan(today), ...p } : { ...freshPlan(today), gear: p.gear ?? [], done: p.done ?? {}, small: p.small ?? {}, tips: p.tips ?? {}, outings: p.outings ?? {} };
     }
   } catch { /* kept below */ }
   store.setItem(`${KEY}.broken`, text); // never throw away what we cannot read
@@ -139,6 +139,17 @@ export function swapsFor(id, p, moves, without = []) {
 }
 
 export function markDone(p, key, id, n) { ((p.done[key] ??= {})[id] = Math.max(p.done[key][id] ?? 0, n)); }
+// A few reps instead of nothing (a deal with the coach, or a set cut short). They count for the day, but the planned set stays open.
+export function markSmall(p, key, id, n) { ((p.small[key] ??= {})[id] = (p.small[key][id] ?? 0) + n); }
+// The camera's last correction, as "2026-12-28 knees". faults: { knees: 3 }. Returns the old one when it is gone after a whole set.
+export const tipOf = (p, id) => p.tips?.[id]?.slice(11) ?? '';
+export function keepTip(p, key, id, { faults = {}, short = 0 }, whole) {
+  const was = tipOf(p, id), now = Object.entries(faults).sort((a, b) => b[1] - a[1])[0]?.[0] ?? (short > 1 ? 'short' : ''), fixed = whole && was && !(was === 'short' ? short > 1 : faults[was]);
+  if (now) p.tips[id] = `${key} ${now}`; else if (fixed) delete p.tips[id];
+  return fixed ? was : '';
+}
+// Half of every set, for a day after a short night. Done like this, the day is done.
+export const halfOf = (ids, moves) => `easy,${ids.map((id) => { const { goal } = setOf(moves.find((m) => m.id === id)); return goal ? `${id}:${goal / 2}` : id; }).join(',')}`;
 // ---- Walks, runs and rides (outing.js) ----
 export const outingsOn = (p, key) => Object.values(p.outings ?? {}).filter((o) => o.day === key).sort((a, b) => a.id.localeCompare(b.id));
 // Ten minutes outside is exercise. On a cardio day it is the exercise.
@@ -156,7 +167,7 @@ export function distances(p, keys) {
 
 // rest, done, some, missed or open
 export function stateOf(p, key, today, moves) {
-  const did = Object.keys(p.done[key] ?? {}), out = wentOut(p, key), ids = idsFor(p, weekdayOf(key), moves);
+  const did = [...Object.keys(p.done[key] ?? {}), ...Object.keys(p.small?.[key] ?? {})], out = wentOut(p, key), ids = idsFor(p, weekdayOf(key), moves);
   if ((did.length || out) && !leftOn(p, key, moves).length) return 'done';
   if (did.length || out) return 'some';
   if (!ids.length) return 'rest';

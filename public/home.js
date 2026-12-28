@@ -5,7 +5,7 @@ import { showDrawing } from '/drawing.js';
 import { addDays, change, dayKey, goalOf, habitsOn, stateOn, stroke, strokeOf, strokes, timeText, words } from '/habits.js';
 import { eaten, helpWith, missing, onDay } from '/keep.js';
 import { nextThing, weekOf } from '/next.js';
-import { distances, weekdayOf } from '/plan.js';
+import { distances, halfOf, weekdayOf } from '/plan.js';
 
 const main = document.getElementById('main');
 let fresh = '';
@@ -77,7 +77,7 @@ function draw() {
   if (!localStorage.getItem('lang')) return start();
   const all = everything(), { today, book } = all, next = nextThing(all), on = habitsOn(book, today), kept = on.filter((h) => stateOn(book, h, today, today) === 'full').length;
   const plate = eaten(all.food, today), low = missing(plate, all.need);
-  const go = { plan: () => '<a class="btn" href="/myweek">Set my week</a><a class="link" href="/live#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live#${next.ids.join(',')}">Start</a><a class="link" href="/talk#excuse">I have an excuse</a>`, habit: () => `${next.go ? `<a class="btn" href="${next.go}">${next.goText}</a>` : ''}<button type="button" class="${next.go ? 'link' : 'btn'}" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today">All habits</a>`, food: () => '<a class="btn" href="/talk">Say what you ate</a>', rest: () => '<a class="link" href="/week">See my week</a>' }[next.type]();
+  const go = { plan: () => '<a class="btn" href="/myweek">Set my week</a><a class="link" href="/live#squat">Try one exercise first</a>', exercise: () => `<a class="btn" href="/live#${next.ids.join(',')}">Start</a>${next.easy ? `<a class="link" href="/live#${halfOf(next.ids, all.moves)}">Start with half sets</a>` : ''}<a class="link" href="/talk#excuse">I have an excuse</a>${next.easy ? '' : '<a class="link" href="/talk#call">Call the coach</a>'}`, habit: () => `${next.go ? `<a class="btn" href="${next.go}">${next.goText}</a>` : ''}<button type="button" class="${next.go ? 'link' : 'btn'}" data-do="${next.habit.id}">${goalOf(next.habit) === 1 ? 'Mark it done' : `Add ${words(strokeOf(next.habit.amount), next.habit.unit)}`}</button><a class="link" href="/today">All habits</a>`, food: () => '<a class="btn" href="/talk">Say what you ate</a>', rest: () => '<a class="link" href="/week">See my week</a>' }[next.type]();
   main.className = 'home';
   main.onclick = tap;
   main.innerHTML = `

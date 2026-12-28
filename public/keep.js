@@ -1,5 +1,5 @@
 // Small notebooks kept on this device only: food, health numbers and excuses.
-import { addDays, minutesOf } from './habits.js';
+import { addDays, goalOf, habitsOn, minutesOf, strokes } from './habits.js';
 
 export function notebook(KEY, empty, good) {
   const load = (store = localStorage) => {
@@ -56,6 +56,15 @@ export function missing({ bowls, protein }, need) {
 }
 export const helpWith = (keys) => keys.map((k) => HELP[k][0]).join(' and ');
 export const habitFor = (key) => HELP[key][1];
+
+// Food that also keeps a habit: a banana is "Eat a fruit". Returns [[habit, strokes]] still open that day.
+const FEEDS = { 'eat curd': (f) => f.group === 'dairy', 'eat vegetables': (f) => f.group === 'vegetable', 'eat a fruit': (f) => f.group === 'fruit', dal: (f) => /\bdal\b/i.test(f.name), 'fruit and vegetables': (f) => ['fruit', 'vegetable'].includes(f.group) };
+export function fedBy(book, items, meal, day, skip = []) {
+  return habitsOn(book, day).filter((h) => !skip.includes(h.id)).map((h) => {
+    const name = h.name.toLowerCase(), open = goalOf(h) - strokes(book, h, day), n = name === 'eat breakfast' ? +(meal === 'Breakfast') : FEEDS[name] ? items.filter(FEEDS[name]).length : 0;
+    return [h, Math.max(0, Math.min(open, n))];
+  }).filter(([, n]) => n);
+}
 
 // ---- Health numbers and the last report ----
 export const NUMBERS = { weight: ['Weight', 'kg', 20, 300], sleep: ['Sleep', 'hours', 0, 24], steps: ['Steps', '', 0, 100000], pressure: ['Blood pressure', '', 0, 0], sugar: ['Fasting sugar', 'mg/dL', 20, 600] };

@@ -60,4 +60,4 @@ button.play { text-align: left; } .play:disabled { opacity: .7; } .wide { width:
   .inbox { padding: 1.2rem 1.5rem 1.8rem; } .askdoc { margin-inline: 0; padding: 1.4rem 1.6rem; }
   .nav { gap: 1.6rem; }
 }
-.key { margin-top: .7rem; }
+.key { margin-top: .7rem; } .weekly h2.more { margin-top: 1.7rem; }

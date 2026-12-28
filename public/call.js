@@ -30,6 +30,16 @@ export function toldIn(lines, most = 800) {
   for (const { said } of lines.filter((l) => l.who === 'person')) { const next = `${told} ${/[.?!।]$/.test(said) ? said : `${said}.`}`.trim(); if (next.length > most) break; told = next; }
   return told;
 }
+// The exercise both agreed on: the last one the coach named, with its number. Other languages say most of these names in their own letters.
+const AGREED = [['chair_squat', 8, /chair|चेयर|कुर्सी|చైర్|కుర్చీ/i], ['wall_push_up', 8, /\bwall|वॉल|दीवार|వాల్|గోడ/i], ['calf_raise', 10, /calf|calves|काफ़? ?रे|పిక్క|కాఫ్/i], ['glute_bridge', 10, /bridge|ब्रिज|బ్రిడ్జ్/i], ['march', 0, /march|मार्च|మార్చ్/i], ['squat', 10, /squat|स्क्वा|స్క్వా/i]];
+const NUMBER = [[5, /\bfive\b|पाँच|पांच|ఐదు/i], [6, /\bsix\b/i], [8, /\beight\b|आठ|ఎనిమిది/i], [10, /\bten\b|दस|పది/i], [12, /\btwelve\b|बारह/i], [15, /\bfifteen\b|पंद्रह/i], [20, /\btwenty\b|बीस|ఇరవై/i]];
+export function agreedIn(lines) {
+  for (const { said } of lines.filter((l) => l.who === 'coach').reverse()) for (const part of said.split(/[.?!।]+/).reverse()) {
+    const found = AGREED.find(([, , name]) => name.test(part));
+    if (found) { const n = +(/\d+/.exec(part)?.[0] ?? NUMBER.find(([, word]) => word.test(part))?.[0] ?? found[1]); return { id: found[0], count: found[1] && (n > 0 && n <= 30 ? n : found[1]) }; }
+  }
+  return null;
+}
 const OFFERS = ['March in place for one minute', '10 calf raises', '8 chair squats', '8 wall push-ups', '10 squats', '10 glute bridges'];
 // What the coach may know during the call. The same facts Speak uses, as a short text.
 export const notesFor = (about) => [about.now, about.habits?.length ? `Their habits: ${about.habits.slice(0, 15).map((h) => (h.amount > 1 ? `${h.name} (${amount(h.amount, h.unit)})` : h.name)).join(', ')}.` : '', about.meals?.length ? `Eaten today: ${about.meals.map((m) => `${m.foods.join(', ')} for ${m.meal.toLowerCase()}`).join('; ')}.` : '', about.excuses?.length ? `Excuses from earlier days: ${about.excuses.map((e) => e.said).join('; ')}.` : '', `Exercises you may offer: ${OFFERS.join(', ')}.`].filter(Boolean).join(' ').slice(0, 1800);
