@@ -81,7 +81,7 @@ function draw() {
   main.className = 'home';
   main.onclick = tap;
   main.innerHTML = `
-    <section class="now"><a class="me" href="/account">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say)}</p>${go}</div></div></section>
+    <section class="now"><a class="me" href="/account">${esc((me()?.name || me()?.email || 'Account').split(/[ @]/)[0])}</a><p class="date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p><h1>${esc(next.title)}</h1><div class="low"><div class="say"><p>${esc(next.say.replace(/ (?=[AP]M)/g, '\u00a0'))}</p>${go}</div></div></section>
     ${reports(all)}
     <section class="pad today"><div class="head"><h2>Today</h2><a class="link" href="/today">${on.length ? `${kept} of ${on.length} done` : 'Habits'}</a></div>${on.length ? `<div class="five">${five(all)}</div>` : '<p class="lead">Water, a walk, ten pages. Pick two or three small things and mark them here every day.</p><a class="btn gap" href="/today">Choose habits</a>'}</section>
     <section class="pad eat"><a class="plate" href="/food">${thali(plate.bowls, false)}<div><h2>${!plate.any ? 'Your plate is empty' : low.length ? `Add ${helpWith(low)}` : 'A good plate today'}</h2><p class="quiet gap">${plate.any ? `${plate.protein} of about ${all.need} g protein so far.` : 'Say what you ate, or take a photo.'}</p></div></a></section>

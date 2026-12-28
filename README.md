@@ -18,6 +18,8 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 
 **Speak, and it is done.** One coach does everything by voice. Say "I drank four glasses of water, had two idlis with sambar and slept seven hours" and it writes down all three. Say "move leg day to Friday", "add ten pages of reading every night" or "change my walk to 45 minutes" and it changes your plan. Everything it did today is on one page, and each thing has its own undo.
 
+**Call the coach.** Tap the button and it is a phone call: you talk, it answers in about half a second, and you can cut in while it speaks. It knows your day, argues with your excuse and hangs up when you say bye. Then the app writes down what you told it, with an undo for each line. A call lasts two minutes at most.
+
 **Say it messily.** Tap "Write a note" and talk for up to 28 seconds. "Two idlis, no sorry, three" comes back as "3 idlis". You check the text, fix it if you like, and only then send it to the coach.
 
 **Walk, run, cycle, or all three.** Say "start a walk for twenty minutes" and go. The phone measures distance, time and pace, and works out from your speed and step rhythm whether you are walking, running or cycling. If it guesses wrong, one tap corrects that part. The coach speaks at each kilometre in Telugu, Hindi or English. The drawing of your route stays on your phone; distance and time follow your login. Keep the page open: a web page gets no location while the phone is locked, so those stretches are shown as gaps and never guessed.
@@ -44,6 +46,7 @@ The app is still changing every day. Try it at the [live link](https://no-excuse
 | Sort one sentence into eleven kinds of things, from food to a new exercise day to an emergency | Prism | `sarvam-prism` |
 | Pull out the details, answer back, explain reports, tell the week | Sarvam 105B | `sarvam-105b-conversations` |
 | Speak, both live and in the recorded coach lines | Text to speech | `bulbul:v4-flash` |
+| Hold a live phone call with the coach, where either side can cut in | Voice Agents | |
 | Coach you in a voice you recorded, with every line listened to and trimmed before it is used | Instant voice cloning, checked by speech to text | `saaras:v4` for the check |
 | Turn a long spoken note into clean text you can check first, keeping only the corrected version | Dictate | `dictate-v1` |
 | Show English under what you said | Translate | `sarvam-translate:v1` |
@@ -68,7 +71,7 @@ You need a Google login to use the hosted app, because every sentence and photo 
 
 Your notes are kept in your browser and in a Firebase database in Mumbai, so they are there on your next phone. `firestore.rules` lets each person open only their own; the maker of the app, who runs the database, could technically see them. The app keeps working without a connection, and when two phones changed something at the same time, both changes are joined (`public/merge.js`). Logging out empties the phone. "Delete my account and data" removes everything.
 
-The camera picture never leaves your device while you exercise. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
+The camera picture never leaves your device while you exercise. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Live calls are the exception: Sarvam keeps their sound and words in our account, without your name, and the app says so before the first call. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
 
 ## Set it up
 

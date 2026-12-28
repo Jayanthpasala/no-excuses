@@ -20,7 +20,9 @@
     <section class="mouth" id="mouth">
       <div class="voice"><span class="marks" aria-hidden="true"></span><button type="button" id="mic"></button><span class="marks" aria-hidden="true"></span></div>
       <p id="hint" role="status"></p>
-      <div class="under"><button type="button" class="link" id="type" aria-expanded="false" aria-controls="form">Write a note</button><a class="link" id="whose" href="/voice"></a><label><span class="hide">I speak</span><select id="lang"></select></label></div>
+      <button type="button" class="btn open" id="call">Call the coach</button>
+      <div class="under" id="online" hidden><button type="button" class="link" id="mute" aria-pressed="false">Mute me</button><span id="left"></span></div>
+      <div class="under" id="offline"><button type="button" class="link" id="type" aria-expanded="false" aria-controls="form">Write a note</button><a class="link" id="whose" href="/voice"></a><label><span class="hide">I speak</span><select id="lang"></select></label></div>
       <form id="form" hidden><textarea id="typed" rows="4" maxlength="800" autocomplete="off" aria-label="Your note" placeholder="Talk or type. Changed your mind halfway? Only the last version is kept."></textarea><button class="btn sun">Send to the coach</button></form>
     </section>
   </div>

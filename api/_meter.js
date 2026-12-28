@@ -2,7 +2,7 @@
 // The count lives in our Firebase database at an address only the server knows (METER_KEY); firestore.rules holds just its fingerprint.
 import { createHmac } from 'node:crypto';
 
-export const PRICE = { hear: 24, note: 1, letter: 0.24, page: 118, photo: 36, think: 6, part: 2 }; // paise with GST, from Sarvam's price list of December 2026, rounded up; note is for each second
+export const PRICE = { hear: 24, note: 1, letter: 0.24, page: 118, photo: 36, think: 6, part: 2, call: 413 }; // paise with GST, from Sarvam's price list of December 2026, rounded up; note is for each second, call for each minute
 const FULL = 'The coach has talked enough for today. Talking, food photos and lab reports are back tomorrow. Everything else still works.';
 let closed = '', full = new Set(); // the day this server already knows is spent, and the people who used their share that day, so it stops asking
 

@@ -1,6 +1,7 @@
 // Speak: one coach for everything. Say it, and it is written down, changed or opened for you.
 import { aboutText, act, dayLines, keepRows, takeOffer, todays, undo } from '/agent.js';
 import { by, everything, keepFresh, moves } from '/all.js';
+import { notesFor, openLine, toldIn } from '/call.js';
 import { esc, lang, LANGS, langName, MIC, post, tally, tick } from '/bits.js';
 import { showDrawing } from '/drawing.js';
 import { timeText } from '/habits.js';
@@ -41,6 +42,7 @@ async function figure(id) {
 }
 function says({ heard, heardEnglish, words, english, code = 'en', extra = '', acts = '', move, look = '' }) {
   $('says').className = `says ${look} ${words.length > 110 ? 'long' : ''}`;
+  $('call').hidden = busy || acts.includes('data-call');
   if (heardEnglish === heard) heardEnglish = '';
   $('says').innerHTML = `${heard ? `<p class="heard" lang="${code}">${esc(heard)}${heardEnglish ? `<small lang="en">${esc(heardEnglish)}</small>` : ''}</p>` : ''}<p class="big" lang="${code}">${esc(words)}</p>${english ? `<p class="en">${esc(english)}</p>` : ''}${extra}${acts ? `<div class="acts">${acts}</div>` : ''}${move ? '<div class="fig" aria-hidden="true"></div>' : ''}`;
   figure(move);
@@ -53,6 +55,7 @@ function hello() {
 
 // ---- One turn ----
 async function record(words) {
+  if (line) return line.hang();
   if (busy) return;
   if (open) return stopListening();
   const note = writing();
@@ -95,7 +98,7 @@ async function write(audio) {
   if (kept) mic('Send the note again');
 }
 
-async function send({ audio, text }) {
+async function send({ audio, text, called }) {
   busy = true;
   hush();
   const all = everything(), form = new FormData();
@@ -104,13 +107,14 @@ async function send({ audio, text }) {
   hint('One moment…');
   form.append('lang', lang());
   if (text) form.append('text', text); else form.append('audio', audio, 'speech.wav');
-  form.append('about', JSON.stringify(aboutText(all, turns.slice(-6), push)));
+  form.append('about', JSON.stringify(aboutText(all, called ? [] : turns.slice(-6), push)));
+  if (called) form.append('quiet', '1'); // the coach has just talked for two minutes
   try {
-    const mine = await ownVoice(); // the coach answers in the voice this person recorded
+    const mine = called ? null : await ownVoice(); // the coach answers in the voice this person recorded
     if (mine) { form.append('voice', mine.file, 'voice.wav'); form.append('pass', mine.pass); }
     const a = await post('/api/talk', form);
     busy = false;
-    show(a, all);
+    show(a, all, called);
   } catch (error) {
     busy = false;
     idle(error.message);
@@ -118,26 +122,80 @@ async function send({ audio, text }) {
   }
 }
 
-function show(a, all) {
-  const found = a.found ?? {}, { today } = all, code = lang().slice(0, 2), now = new Date(), e = found.excuse, acts = [];
+function show(a, all, called) {
+  const found = a.found ?? {}, { today } = all, code = lang().slice(0, 2), now = new Date(), e = !called && found.excuse, danger = a.kind === 'danger', acts = [];
   const wrong = found.undo ? undo(today).filter((w) => found.did || found.food ? !w.startsWith('There is nothing') : true) : [];
   const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, { rows, failed } = act(found, { today, hour: now.getHours(), time: at, moves, heard: a.heard });
-  keepRows(rows, { today, at, heard: a.heardEnglish || a.heard });
+  const cut = (s) => (called && s?.length > 90 ? `${s.slice(0, 90).replace(/[\s.,]+\S*$/, '')}…` : s); // a whole call is too long to read back
+  keepRows(rows, { today, at, heard: cut(a.heardEnglish || a.heard) });
   fresh = rows.length ? todays(today).length - 1 : -1;
   if (e) push = { offered: [...push.offered, e.move], round: push.round + 1, count: e.count };
-  else if (Object.keys(found).length || a.kind !== 'fine') push = { ...push, round: 0 };
+  else if (!called && (Object.keys(found).length || a.kind !== 'fine')) push = { ...push, round: 0 };
   if (e) acts.push(`<a class="btn" href="/live#${e.move}:${e.count}">Fine, ${e.count} ${esc(e.moveName)}</a><button type="button" class="btn open" data-say="Not that one. Give me something else.">Something else</button>`);
   if (found.open) acts.push(`<a class="btn" href="${esc(found.open.href)}">${esc(found.open.name)}</a>`);
-  if (a.kind === 'danger') acts.push('<a class="btn" href="tel:112">Call 112</a>');
+  if (called && !danger) acts.push('<a class="btn" href="/move">Do the exercise</a>'); // the coach had its say on the phone
+  if (danger) acts.push('<a class="btn" href="tel:112">Call 112</a>');
   const no = [...wrong, ...failed, ...(found.still ? [`${found.still[0].toUpperCase()}${found.still.slice(1)}.`] : []), ...(found.lost ?? []).map((k) => `${LOST[k]}. Say that part once more.`)];
-  says({ heard: a.heard, heardEnglish: a.heardEnglish, words: a.reply, english: a.replyEnglish, code, acts: acts.join(''), move: e?.move, look: e ? 'push' : '',
+  says({ ...(called && !danger ? { heard: cut(a.heard), words: rows.length ? 'All written down.' : 'Good talk.', english: rows.length ? 'Check the list. Every line has an undo.' : 'There was nothing to write down this time.' } : { heard: a.heard, heardEnglish: a.heardEnglish, words: a.reply, english: a.replyEnglish }), code, acts: acts.join(''), move: e?.move, look: e ? 'push' : '',
     extra: `${e && push.round > 1 ? `<p class="score">${tally(push.round, push.round, true)}<span>${push.round} excuses in a row</span></p>` : ''}${no.length ? `<p class="no">Not written: ${esc(no.join(' '))}</p>` : ''}` });
-  turns = [...turns, { who: 'person', said: a.heard }, { who: 'coach', said: a.reply }].slice(-6);
+  if (!called) turns = [...turns, { who: 'person', said: a.heard }, { who: 'coach', said: a.reply }].slice(-6);
   desk();
   scrollTo({ top: 0 });
   idle(e ? 'Tap and talk back' : undefined);
   if (a.audio) { mood('say'); play(a.audio, () => { if ($('mouth').dataset.mood === 'say') mood('rest'); }).catch(() => mood('rest')); }
 }
+
+// ---- A live call ----
+const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.5rem;fill:currentColor"><path d="M12 9c-1.600 0-3.150.25-4.600.72v3.100c0 .39-.23.74-.56.9-.98.49-1.870 1.120-2.660 1.850-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.080c-.18-.17-.29-.42-.29-.7s.11-.53.29-.71C3.340 8.780 7.460 7 12 7s8.660 1.780 11.710 4.670c.18.18.29.43.29.71s-.11.53-.29.7l-2.480 2.480c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.690-1.360-2.670-1.850-.33-.16-.56-.5-.56-.9v-3.100C15.150 9.250 13.600 9 12 9Z"/></svg>';
+let line; // the open call
+function ready() {
+  says({ words: 'Two minutes, live.', extra: '<p class="en">Talk like on the phone and cut in any time. When you hang up, what you told the coach is written down here.</p><p class="en fine">Sarvam AI runs the line. The sound and the words of the call are kept in our account there. <a href="/privacy">Privacy</a></p>', acts: '<button type="button" class="btn" data-call="start">Start the call</button><button type="button" class="link" data-call="no">Not now</button>' });
+  scrollTo({ top: 0 });
+}
+function oncall(on) {
+  busy = on;
+  $('says').ariaLive = on ? 'off' : 'polite'; // a screen reader would talk over the coach
+  for (const [id, hide] of [['call', on], ['offline', on], ['online', !on]]) $(id).hidden = hide;
+  $('mouth').toggleAttribute('data-call', on);
+  $('mute').ariaPressed = 'false'; $('mute').textContent = 'Mute me'; $('left').textContent = '';
+}
+async function call() {
+  if (busy || line) return;
+  if (open) dropListening();
+  if (writing()) typing(false);
+  hush();
+  localStorage.setItem('called', '1');
+  oncall(true);
+  mood('think');
+  $('mic').innerHTML = PHONE; $('mic').setAttribute('aria-label', 'Hang up'); $('mic').disabled = false;
+  hint('Calling the coach…');
+  says({ words: 'Calling the coach…', move: 'march', look: 'first oncall' });
+  scrollTo({ top: 0 });
+  const code = lang().slice(0, 2), about = aboutText(everything(), [], push);
+  line = openLine({ lang: lang(), notes: notesFor(about),
+    onUp() { hint('You are on the line'); $('says').querySelector('.big').textContent = 'The coach is here.'; },
+    onWords(lines) {
+      const said = lines.findLast((l) => l.who === 'person')?.said, answer = lines.at(-1).who === 'coach' ? lines.at(-1).said : '';
+      $('says').className = `says oncall ${answer.length > 110 ? 'long' : ''}`;
+      $('says').querySelectorAll('.heard, .en').forEach((p) => p.remove());
+      if (said) { const p = document.createElement('p'); p.className = 'heard'; p.lang = code; p.textContent = said; $('says').prepend(p); }
+      Object.assign($('says').querySelector('.big'), { lang: code, textContent: answer || '…' });
+    },
+    onSound(who, loud) { const now = who === 'coach' ? 'say' : 'hear'; if ($('mouth').dataset.mood !== now) { $('mouth').dataset.mood = now; hint(now === 'say' ? 'The coach is talking. Cut in any time' : 'Your turn'); } level(loud); },
+    onTime(left) { $('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left`; },
+  });
+  const { lines, why, error } = await line.done;
+  line = undefined;
+  oncall(false);
+  if (error) console.error(error);
+  const told = toldIn(lines);
+  if (told) { says({ words: why === 'time' ? 'Time is up. Writing it down.' : 'Call over. Writing it down.' }); return send({ text: told, called: true }); }
+  if (why === 'lost') { hello(); return idle(error?.name === 'NotAllowedError' ? 'I need your microphone for a call. Allow it in the browser.' : error?.name === 'NotFoundError' ? 'No microphone found, so no call. Type a note.' : error?.status ? error.message : 'The line did not hold. Try again, or tap and talk.'); }
+  says({ words: 'Short call. I heard nothing to write down.', move: 'march' });
+  idle();
+}
+$('call').onclick = () => (localStorage.getItem('called') ? call() : ready());
+$('mute').onclick = () => { const on = $('mute').ariaPressed !== 'true'; line?.mute(on); $('mute').ariaPressed = String(on); $('mute').textContent = on ? 'Unmute me' : 'Mute me'; };
 
 // ---- The desk: today's list, the day so far, and things to ask ----
 function desk() {
@@ -154,16 +212,18 @@ $('type').onclick = () => typing($('form').hidden);
 $('form').onsubmit = (e) => { e.preventDefault(); const text = $('typed').value.trim(); if (!text || busy) return; wake(); if (open) dropListening(); $('typed').value = ''; $('typed').blur(); typing(false); send({ text }); };
 $('typed').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('form').requestSubmit(); } };
 document.addEventListener('click', (e) => {
-  if (e.target.closest('.nav .speak')) { e.preventDefault(); scrollTo({ top: 0 }); return record(); }
-  const b = e.target.closest('[data-say], [data-hint], [data-undo], [data-offer]');
+  if (e.target.closest('.nav .speak')) { e.preventDefault(); scrollTo({ top: 0 }); return line ? undefined : record(); }
+  const b = e.target.closest('[data-say], [data-hint], [data-undo], [data-offer], [data-call]');
   if (!b || busy) return;
   const { say, hint: words, undo: row, offer } = b.dataset, today = everything().today;
+  if (b.dataset.call === 'start') call();
+  if (b.dataset.call === 'no') hello();
   if (say) { wake(); if (open) dropListening(); send({ text: say }); }
   if (words) { scrollTo({ top: 0 }); if (!open) { typing(false); record(words); } } // the person says their own amount; nothing is written from the example
   if (row) { const wrong = undo(today, ...row.split(' ').map(Number)); fresh = -1; desk(); if (wrong.length) hint(wrong[0]); }
   if (offer) { takeOffer(today, ...offer.split(' ').map(Number)); desk(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); dropListening(); mood('rest'); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (line) return line.hang(); hush(); dropListening(); mood('rest'); });
 hello();
 desk();
 keepFresh(desk);

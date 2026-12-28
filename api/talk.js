@@ -27,7 +27,7 @@ export async function POST(request) {
 
   let form;
   try { form = await request.formData(); } catch { return fail(400, 'I did not hear anything. Try again.'); }
-  const lang = form.get('lang'), typed = String(form.get('text') ?? '').trim().slice(0, 800), said = form.get('audio');
+  const lang = form.get('lang'), typed = String(form.get('text') ?? '').trim().slice(0, 800), said = form.get('audio'), quiet = Boolean(form.get('quiet')); // quiet: only words come back, no voice
   if (!Object.hasOwn(LANGUAGES, lang)) return fail(400, 'Please pick a language.');
   if (!typed && !(said?.size > 4_000)) return fail(400, 'I did not hear anything. Try again.');
   if (said?.size > MAX_BYTES) return fail(413, 'That was too long. Keep it under 20 seconds.');
@@ -89,8 +89,8 @@ export async function POST(request) {
       replyEnglish = clean(answer.say_english) || null;
       if (!reply) throw new Error('empty reply');
     }
-    const letters = reply.length + (lang === 'en-IN' ? 0 : Math.min(heard.length, 900));
-    const [audio, heardEnglish] = await Promise.all([own ? speakAs(own, reply, lang).then((a) => a ?? speak(reply, lang)) : speak(reply, lang), english, pay(who.id, letters * PRICE.letter + asked * PRICE.part)]);
+    const letters = (quiet ? 0 : reply.length) + (lang === 'en-IN' ? 0 : Math.min(heard.length, 900));
+    const [audio, heardEnglish] = await Promise.all([quiet ? null : own ? speakAs(own, reply, lang).then((a) => a ?? speak(reply, lang)) : speak(reply, lang), english, pay(who.id, letters * PRICE.letter + asked * PRICE.part)]);
     return Response.json({ heard, heardEnglish, kind, reply, replyEnglish, found, audio });
   } catch (error) {
     jot(error);

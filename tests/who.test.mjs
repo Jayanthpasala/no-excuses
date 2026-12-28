@@ -15,7 +15,7 @@ test('false, old, borrowed and changed passes are refused', async () => {
   for (const [name, p] of Object.entries(bad)) assert.equal(await ask(p), null, name);
 });
 test('every service that costs money asks who it is before it spends', () => {
-  for (const f of ['talk', 'photo', 'report', 'week']) { const t = fs.readFileSync(`api/${f}.js`, 'utf8'), at = (x) => { const i = t.indexOf(x, t.indexOf('async function POST')); assert.ok(i > 0, `${f}: ${x}`); return i; }; assert.ok(at('guard(') < at('person(request)') && at('person(request)') < at('pay(who.id')); }
+  for (const f of ['talk', 'photo', 'report', 'week', 'call']) { const t = fs.readFileSync(`api/${f}.js`, 'utf8'), at = (x) => { const i = t.indexOf(x, t.indexOf('async function POST')); assert.ok(i > 0, `${f}: ${x}`); return i; }; assert.ok(at('guard(') < at('person(request)') && at('person(request)') < at('pay(who.id')); }
 });
 test('every page of the app has the gate, before anything else runs', () => {
   const open = ['welcome.html', 'privacy.html', 'terms.html', 'credits.html', 'test.html'];
