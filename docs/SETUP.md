@@ -30,6 +30,8 @@ npm run dev
 
 Open http://localhost:3000 in Chrome or Edge, choose a language, and allow the microphone and camera when asked.
 
+For "Plan my next week", run `node tools/make-planner.mjs` once. It makes the planner agent in your Sarvam account and prints a `PLANNER_AGENT=` line for `.env`. Run it again after you change the agent's instructions.
+
 Without a key the exercise coach, library, week plan and habits still work.
 
 ## Google login (optional)

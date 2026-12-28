@@ -3,6 +3,7 @@ import { by, everything, keepFresh } from '/all.js';
 import { esc, lang, langName, post, tally } from '/bits.js';
 import { addDays, dayKey } from '/habits.js';
 import { REASON } from '/keep.js';
+import { plannerHtml, wirePlanner } from '/planner.js';
 import { betterDay, namesOf, tipsOf, weekOf } from '/next.js';
 import { kmText } from '/outing.js';
 import { changePlan, DAYS, swapDays, weekdayOf } from '/plan.js';
@@ -16,7 +17,7 @@ const fresh = () => { const all = everything(), monday = addDays(all.today, -wee
 let back = fresh() ? 1 : 0, told = {}, note = '';
 
 function draw() {
-  const all = everything(), monday = addDays(all.today, -weekdayOf(all.today) - back * 7), w = weekOf(all, monday), before = weekOf(all, addDays(monday, -7)), better = back ? null : betterDay(all), key = `${monday}${lang()}`;
+  const all = everything(), monday = addDays(all.today, -weekdayOf(all.today) - back * 7), w = weekOf(all, monday), before = weekOf(all, addDays(monday, -7)), better = betterDay(all), key = `${monday}${lang()}`;
   const empty = !w.done && !Object.keys(w.out).length && !w.kept && w.protein === null && !w.why.length;
   const lines = [];
   if (w.done) lines.push(`You exercised on ${WORD[w.done]} ${w.done === 1 ? 'day' : 'days'}${back ? '' : ' so far'}.${back || w.done >= before.done ? ` That is ${w.done === before.done ? 'the same as' : `${WORD[Math.abs(w.done - before.done)]} ${w.done > before.done ? 'more' : 'fewer'} than`} the week before.` : ''}`);
@@ -33,7 +34,7 @@ function draw() {
     ${w.protein !== null ? `<p class="lead">About ${w.protein} g protein on the days you noted your food. You need about ${all.need} g.</p>` : ''}
     ${Object.keys(w.small).length ? `<h2 class="more">Small sets still count</h2><p class="lead">${up(namesOf(w.small, all.moves))}.</p>` : ''}
     ${!back && tips.length ? `<h2 class="more">What the camera saw</h2><ul class="rows gap">${tips.map((t) => `<li><span><b>${by[t.id].name}</b>${t.tip}</span><a class="link" href="/live#${t.id}">Try again</a></li>`).join('')}</ul>` : ''}
-    ${note ? `<div class="next"><p class="big">${note}</p><a class="btn" href="/myweek">See my week plan</a></div>` : better ? `<div class="next"><p class="big">${NAME[better.hard]} was missed ${WORD[better.times]} times in four weeks.</p>${better.rest === null ? '<a class="btn" href="/myweek">Change my week</a>' : `<button type="button" class="btn" id="swap" data-a="${better.hard}" data-b="${better.rest}">Rest on ${NAME[better.hard]}, move it to ${NAME[better.rest]}</button>`}</div>` : ''}
+    ${note ? `<div class="next"><p class="big">${note}</p><a class="btn" href="/myweek">See my week plan</a></div>` : back < 2 ? plannerHtml(all, better) : ''}
     <div class="links"><button type="button" class="link" data-back="1">The week before</button>${back ? '<button type="button" class="link" data-back="-1">The week after</button>' : ''}</div></section>`;
 
   document.getElementById('hear')?.addEventListener('click', async (e) => {
@@ -52,6 +53,7 @@ function draw() {
     play(told[key].audio).catch(console.error);
   });
   document.getElementById('swap')?.addEventListener('click', (e) => { const { a, b } = e.currentTarget.dataset; changePlan((p) => swapDays(p, +a, +b), dayKey()); note = `Done. ${NAME[a]} is a rest day now, and ${NAME[b]} is ${DAYS[everything().plan.days[b]].name.toLowerCase()} day.`; draw(); });
+  wirePlanner(all, draw);
   for (const b of main.querySelectorAll('[data-back]')) b.onclick = () => { hush(); back = Math.max(0, back + +b.dataset.back); note = ''; draw(); scrollTo(0, 0); };
 }
 draw();

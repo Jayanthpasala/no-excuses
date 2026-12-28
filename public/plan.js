@@ -125,6 +125,16 @@ export function swapDays(p, a, b) {
   if (y) p.own[a] = y;
   if (x) p.own[b] = x;
 }
+// Takes over a whole new week. A kind that moves to another weekday takes its time, place and exercises along. Returns what the week was, for undo.
+export function useWeek(p, days) {
+  const before = structuredClone({ days: p.days, times: p.times, where: p.where, own: p.own });
+  for (let i = 0; i < 7; i++) {
+    if (p.days[i] === days[i]) continue;
+    const from = days.findIndex((k, j) => j !== i && p.days[j] !== k && p.days[j] === days[i]);
+    if (from >= 0) swapDays(p, i, from); else setKind(p, i, days[i]);
+  }
+  return before;
+}
 export function addTo(p, day, id, moves) {
   const now = p.days[day] === 'rest' ? [] : idsFor(p, day, moves);
   if (p.days[day] === 'rest') p.days[day] = dayOf(moves.find((m) => m.id === id));

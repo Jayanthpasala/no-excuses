@@ -50,6 +50,30 @@ export function weekOf({ today, book, plan, moves, food, excuses }, monday) {
   return { days, marks, exercise, done, planned: past.filter((k, i) => k >= plan.from && exercise[i] !== 'rest' && exercise[i] !== 'open').length, kept: marks.reduce((n, m) => n + m[0], 0), all: marks.reduce((n, m) => n + m[1], 0), protein: ate.length ? Math.round(ate.reduce((n, e) => n + e.protein, 0) / ate.length) : null, why, missed, small, out: distances(plan, past) };
 }
 
+// What the planner may know: kinds of days and counts for each weekday, Monday first. No names, no words of the person. Null until there is something to read.
+export function factsOf({ today, plan, moves, food, need, health, excuses }) {
+  const past = Array.from({ length: 28 }, (_, i) => addDays(today, -1 - i)), of = (k) => weekdayOf(k), marks = Array.from({ length: 7 }, () => ({ done: 0, some: 0, missed: 0 })), slept = Array.from({ length: 7 }, () => []), why = {};
+  for (const k of past) { const state = stateOf(plan, k, today, moves); if (state in marks[0] && plan.days[of(k)] !== 'rest') marks[of(k)][state]++; }
+  if (!plan.set || marks.reduce((n, m) => n + m.done + m.some + m.missed, 0) < 3) return null;
+  for (const { day, value } of health?.numbers?.sleep ?? []) if (past.includes(day) || day === today) slept[of(day)].push(+value);
+  for (const e of excuses.list) if (past.includes(e.day) || e.day === today) { const key = `${e.reason} ${of(e.day)}`; why[key] = [e.reason, of(e.day), (why[key]?.[2] ?? 0) + 1]; }
+  const ate = past.map((k) => eaten(food, k)).filter((e) => e.any);
+  return { today: of(today), keep: doneOn(plan, today), week: [...plan.days], marks, why: Object.values(why), sleep: slept.map((l) => (l.length ? Math.round((l.reduce((a, b) => a + b, 0) / l.length) * 10) / 10 : null)), ...(ate.length && { protein: Math.round(ate.reduce((n, e) => n + e.protein, 0) / ate.length), need }) };
+}
+// A changed week in one or two short sentences, from the days themselves.
+export function saysOf(was, days) {
+  const NAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], open = days.flatMap((k, i) => (k === was[i] ? [] : [i])), out = [];
+  for (const i of [...open]) {
+    const from = open.find((j) => j !== i && was[j] === days[i] && days[i] !== 'rest');
+    if (!open.includes(i) || from === undefined) continue;
+    out.push(`${DAYS[days[i]].name} moves from ${NAME[from]} to ${NAME[i]}.`);
+    open.splice(open.indexOf(i), 1);
+    if (days[from] === 'rest') open.splice(open.indexOf(from), 1);
+  }
+  for (const i of open) out.push(days[i] === 'rest' ? `Rest on ${NAME[i]}.` : `${DAYS[days[i]].name} on ${NAME[i]}.`);
+  return out.join(' ');
+}
+
 // The weekday that was missed most often in the last four weeks, and a rest day it could change places with.
 export function betterDay({ today, plan, moves }) {
   const count = Array(7).fill(0);

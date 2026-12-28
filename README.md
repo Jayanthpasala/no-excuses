@@ -47,6 +47,7 @@ Most fitness apps start when you start. The hard part comes before that, when yo
 | Sort one sentence into eleven kinds of things, from food to a new exercise day to an emergency | Prism | `sarvam-prism` |
 | Pull out the details, answer back, explain reports, tell the week | Sarvam 105B | `sarvam-105b-conversations` |
 | Speak, both live and in the recorded coach lines | Text to speech | `bulbul:v4-flash` |
+| Read four weeks of counts and suggest next week, then correct itself when our rules refuse the plan | Cowork, through Managed Agents | `sarvam-105b` |
 | Hold a live phone call with the coach, where either side can cut in | Voice Agents | |
 | Coach you in a voice you recorded, with every line listened to and trimmed before it is used | Instant voice cloning, checked by speech to text | `saaras:v4` for the check |
 | Turn a long spoken note into clean text you can check first, keeping only the corrected version | Dictate | `dictate-v1` |
@@ -64,6 +65,7 @@ Some answers should not depend on a language model's mood, so plain code decides
 - **High or low in a lab report.** `api/report.js` compares the number with the range printed on the report. If it cannot read the range, it says so.
 - **Protein and calories** of common foods, from a table in `api/_foods.js`.
 - **What gets written down.** The model only suggests. `api/_agent.js` drops impossible amounts, unknown habits and changes that change nothing, and `public/agent.js` writes the rest in a way that can always be undone. The coach is then told exactly what was written, so it cannot claim more.
+- **Next week's plan.** The planner agent only suggests. `api/plan.js` refuses a plan that touches a day that works, adds days, or gives a reason with a number the person never had. The agent gets one try to correct itself, and nothing changes until the person says so.
 - **The emergency message.** It is written in advance, word for word, in every language.
 
 ## Your data
@@ -72,7 +74,7 @@ You can look around with an example week and no login. Your own notes need a Goo
 
 Your notes are kept in your browser and in a Firebase database in Mumbai, so they are there on your next phone. `firestore.rules` lets each person open only their own; the maker of the app, who runs the database, could technically see them. The app keeps working without a connection, and when two phones changed something at the same time, both changes are joined (`public/merge.js`). Logging out empties the phone. "Delete my account and data" removes everything.
 
-The camera picture never leaves your device while you exercise. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Live calls are the exception: Sarvam keeps their sound and words in our account, without your name, and the app says so before the first call. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
+The camera picture never leaves your device while you exercise. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Live calls are the exception: Sarvam keeps their sound and words in our account, without your name, and the app says so before the first call. The weekly planner gets only counts and kinds of days, and its session at Sarvam is deleted once the plan arrives. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
 
 ## Set it up
 
@@ -94,12 +96,13 @@ It is plain JavaScript, HTML and CSS with no build step.
 
 | Place | What is there |
 |---|---|
-| `api/` | Small services that talk to Sarvam (`talk`, `call`, `note`, `photo`, `report`, `week`, `voice`), and `login`, which names the Firebase project |
+| `api/` | Small services that talk to Sarvam (`talk`, `call`, `note`, `photo`, `report`, `week`, `plan`, `voice`), and `login`, which names the Firebase project |
 | `public/checker.js` | Counts reps and checks form |
 | `public/coach.js` | Decides what the coach says, and when to stay quiet |
 | `public/live.js` | The camera page that joins the two |
 | `api/_agent.js`, `public/agent.js` | The coach that does everything: what was meant, what gets written, and undo |
 | `public/plan.js`, `habits.js`, `keep.js` | The week, the habits, and the notes on food and health |
+| `api/plan.js`, `public/planner.js` | The planner agent for next week, the rules it has to pass, and undo. `tools/make-planner.mjs` holds its instructions |
 | `public/gate.js`, `api/_who.js` | Who gets in, and to which part |
 | `public/tour.js` | The example week for people without a login |
 | `public/cloud.js`, `merge.js` | Google login, and joining the notes of two phones |

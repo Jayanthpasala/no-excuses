@@ -24,4 +24,6 @@
 
 **Hear your week.** What you did, which excuse you used most, and one change for next week.
 
+**Let a planner correct your week.** It reads your last four weeks: days kept and missed, excuses, sleep and food. Half a minute later the week comes back corrected with a pen, the old day struck out and the new one written in, with a reason for the change. A day that works is never touched. Use it, keep your own, or undo it.
+
 **It all works together.** Hang up a call and the exercise you agreed on opens with the camera coach. The camera's last correction comes back before your next set, and the coach knows it on the next call. Note a banana and "Eat a fruit" is marked. Sleep under six hours and the app offers half sets. After every set, meal or habit, one button shows what comes next.
