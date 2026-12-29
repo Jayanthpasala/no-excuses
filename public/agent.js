@@ -11,13 +11,18 @@ export const diary = notebook('coach', () => ({ v: 1, day: '', list: [] }), (b) 
 export const todays = (today, store) => { const b = diary.load(store); return b.day === today ? b.list : []; };
 
 // ---- What the coach may know before it answers ----
+// Days as a person says them: the coach reads these out loud.
+export function ago(day, today) {
+  const n = Math.round((Date.parse(today) - Date.parse(day)) / 864e5);
+  return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? `${n} days ago` : n < 14 ? 'last week' : n < 60 ? `${Math.floor(n / 7)} weeks ago` : 'long ago';
+}
 export function aboutText(all, turns = [], push = {}) {
   const { today, book, plan, moves } = all, list = todays(today), week = weekOf(all, addDays(today, -weekdayOf(today))), sleep = latest(all.health, 'sleep'), weight = latest(all.health, 'weight'), last = lastOf(list);
-  const facts = [nowText(all), `This week so far: exercised on ${week.done} of ${week.planned} planned days, ${week.kept} of ${week.all} habits done.`, week.protein ? `Protein on an average day this week: ${week.protein} of ${all.need} g.` : '', sleep ? `Last sleep noted: ${sleep.value} hours${sleep.day === today ? '' : ` on ${sleep.day}`}.` : '', weight ? `Last weight noted: ${weight.value} kg.` : '', tipsOf(plan).length ? `The camera's last corrections: ${tipsOf(plan).slice(0, 3).map((t) => `${moves.find((m) => m.id === t.id)?.name}: ${t.tip}`).join(' ')}` : ''];
+  const facts = [nowText(all), `This week so far: exercised on ${week.done} of ${week.planned} planned days, ${week.kept} of ${week.all} habits done.`, week.protein ? `Protein on an average day this week: ${week.protein} of ${all.need} g.` : '', sleep ? `Last sleep noted: ${sleep.value} hours${sleep.day === today ? '' : ` ${ago(sleep.day, today)}`}.` : '', weight ? `Last weight noted: ${weight.value} kg.` : '', tipsOf(plan).length ? `The camera's last corrections: ${tipsOf(plan).slice(0, 3).map((t) => `${moves.find((m) => m.id === t.id)?.name}: ${t.tip}`).join(' ')}` : ''];
   return {
     habits: book.habits.filter((h) => !h.until).map((h) => ({ id: h.id, name: h.name, amount: h.amount, unit: h.unit, time: h.time ?? '', part: h.slot, days: daysOf(h, today) })),
     week: plan.set ? plan.days.map((kind, day) => ({ day, kind, time: plan.times[day] })) : [], weekday: weekday(today), todo: idsFor(plan, weekdayOf(today), moves), meals: (all.food.days[today] ?? []).map((m) => ({ meal: mealOf(m), time: eatenAt(m), foods: m.items.map((f) => f.name) })),
-    excuses: all.excuses.list.slice(-5).map(({ day, said: text }) => ({ day, said: text })), last: last ? last.rows.filter((r) => !r.gone).map((r) => `${r.text}${r.note ? `, ${r.note}` : ''}`).join('; ') : '',
+    excuses: all.excuses.list.slice(-5).map(({ day, said: text }) => ({ day: ago(day, today), said: text })), last: last ? last.rows.filter((r) => !r.gone).map((r) => `${r.text}${r.note ? `, ${r.note}` : ''}`).join('; ') : '',
     now: facts.filter(Boolean).join(' '), turns, ...push,
   };
 }

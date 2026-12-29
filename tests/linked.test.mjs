@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { act, aboutText, undo, keepRows } from '../public/agent.js';
+import { act, aboutText, ago, undo, keepRows } from '../public/agent.js';
 import { addHabit, change, emptyBook, load, strokes } from '../public/habits.js';
 import { fedBy, food, health } from '../public/keep.js';
 import { mergeText } from '../public/merge.js';
@@ -77,4 +77,10 @@ test('two phones: small sets and corrections from both stay, the newest correcti
   assert.deepEqual(out.small[T], { push_up: 4, squat: 5 }); assert.deepEqual(out.tips, { squat: '2026-12-28 chest', plank: '2026-12-28 sag' });
   const old = structuredClone(base); delete old.small; delete old.tips; // a plan written by the version before
   assert.deepEqual(JSON.parse(mergeText('plan', JSON.stringify(old), JSON.stringify(a), JSON.stringify(old))).small[T], { squat: 5 });
+});
+
+test('the coach hears days the way a person says them, short enough for the server to keep whole', () => {
+  const said = ['2026-12-29', '2026-12-28', '2026-12-26', '2026-12-20', '2026-12-13', '2026-11-01', '2026-01-01'].map((d) => ago(d, '2026-12-29'));
+  assert.deepEqual(said, ['today', 'yesterday', '3 days ago', 'last week', '2 weeks ago', '8 weeks ago', 'long ago']);
+  assert.ok(said.every((s) => s.length <= 12));
 });
