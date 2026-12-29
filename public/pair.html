@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="/gate.js" data-open></script>
+<title>Big screen: No Excuses</title>
+<meta name="theme-color" content="#edf1f2">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/pair.css">
+</head>
+<body class="full">
+<main class="link2big">
+  <header><h1 id="title">Use a big screen</h1><a class="link" id="out" href="/train">Close</a></header>
+  <form id="ask">
+    <p>Open <b id="where"></b> in the browser of your TV or laptop. It shows a code. Scan it with this phone, or type it here.</p>
+    <label for="code">Code on the screen</label>
+    <input id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <button class="btn sun">Connect</button>
+  </form>
+  <section id="ready" hidden>
+    <p id="eye"></p>
+    <div class="go" id="go"></div>
+    <button type="button" class="link" id="leave">Disconnect the screen</button>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+<script type="module" src="/pair.js"></script>
+</body>
+</html>

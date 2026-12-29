@@ -2,6 +2,8 @@
 
 **Exercise with the camera.** Stand the phone against something and start. The coach counts out loud, corrects you during the rep, rests you, and moves on to the next exercise, so you never touch the screen. The camera can judge 27 exercises. For the rest, the coach counts along with you. The coach's voice during exercise is in Telugu, Hindi or English.
 
+**Use the TV as the big screen.** Open `/tv` in the browser of a TV or laptop. It checks whether it has a camera. If not, scan the code with your phone, or type it on a laptop, and that device is the camera. The big screen shows the count, the coach's words and a model that moves down and up with you, and speaks for the coach. No login is needed on the TV. If the two cannot reach each other over the home network, the count and the words still arrive, about a second later, and the model shows the exercise at its own pace. Do not want a camera? "Just follow along" shows the exercise and counts with it; nothing is checked or written down then.
+
 **Speak, and it is done.** One coach does everything by voice. Say "I drank four glasses of water, had two idlis with sambar and slept seven hours" and it writes down all three. Say "move leg day to Friday", "add ten pages of reading every night" or "change my walk to 45 minutes" and it changes your plan. Everything it did today is on one page, and each thing has its own undo.
 
 **Call the coach.** Tap the button and it is a phone call: you talk, it answers in about half a second, and you can cut in while it speaks. It knows your day, argues with your excuse and hangs up when you say bye. Then the app writes down what you told it, with an undo for each line. A call lasts two minutes at most.

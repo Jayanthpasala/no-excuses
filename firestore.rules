@@ -14,10 +14,17 @@ service cloud.firestore {
       allow create, update: if mine() && good();
     }
     // The app's daily spending count. Only the server knows the address (METER_KEY). This is its SHA-256 fingerprint; make your own for your copy. It can only grow, and nobody can read it from outside.
+    function ours(key) { return hashing.sha256(key).toHexString().lower() == '9d4f7ee4656ef35318c0d6559b48682001cf41e0d9d3d81ae99f632a32f8ca0a'; }
     match /meter/{key}/days/{day} {
-      function ours() { return hashing.sha256(key).toHexString().lower() == '9d4f7ee4656ef35318c0d6559b48682001cf41e0d9d3d81ae99f632a32f8ca0a'; }
-      allow create: if ours() && request.resource.data.keys().hasOnly(['paise']) && request.resource.data.paise is int && request.resource.data.paise > 0;
-      allow update: if ours() && request.resource.data.keys().hasOnly(['paise']) && request.resource.data.paise is int && request.resource.data.paise > resource.data.paise;
+      allow create: if ours(key) && request.resource.data.keys().hasOnly(['paise']) && request.resource.data.paise is int && request.resource.data.paise > 0;
+      allow update: if ours(key) && request.resource.data.keys().hasOnly(['paise']) && request.resource.data.paise is int && request.resource.data.paise > resource.data.paise;
+    }
+    // Short notes between a big screen and the phone whose camera watches (api/_rooms.js). Again only for the server, and gone after a few hours.
+    match /screens/{key}/rooms/{code} {
+      function small(name, most) { return !(name in request.resource.data) || (request.resource.data[name] is string && request.resource.data[name].size() <= most); }
+      allow read, delete: if ours(key);
+      allow create, update: if ours(key) && request.resource.data.keys().hasOnly(['at', 'joined', 'offer', 'offered', 'answer', 'answered', 'state', 'told'])
+        && request.resource.data.at is int && small('offer', 7000) && small('answer', 7000) && small('state', 4000);
     }
   }
 }

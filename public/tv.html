@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self'">
+<script src="/gate.js" data-open></script>
+<title>Big screen: No Excuses</title>
+<meta name="description" content="Exercise with the coach on your TV. Your phone or laptop is the camera.">
+<meta name="theme-color" content="#1f3fae">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icons/192.png">
+<link rel="stylesheet" href="/tv.css">
+</head>
+<body>
+<p id="small">This page is for a TV or laptop. Open <b>/tv</b> there, then <a href="/pair">connect this phone</a>.</p>
+<main id="wait" class="wait">
+  <div class="tell">
+    <h1 id="head">Exercise on the <span>big screen</span></h1>
+    <p id="cam" role="status">Looking for a camera…</p>
+    <ol id="steps">
+      <li>Scan the code with your phone. On a laptop, open <b id="where"></b> and type the code.</li>
+      <li>Pick an exercise there. That device is the camera.</li>
+      <li>Watch your count and your form here.</li>
+    </ol>
+    <div class="keys"><button type="button" id="alone">Just follow along</button><button type="button" id="sound">Turn on the coach’s voice</button><a id="here" href="/live#squat" hidden>Use this screen’s camera</a></div>
+  </div>
+  <div class="card"><div id="qr"></div><p id="code" aria-label="Code"></p><button type="button" id="again" hidden>Show a new code</button></div>
+</main>
+
+<main id="room" class="room" hidden>
+  <div class="floor" id="floor"><div id="guide" aria-hidden="true"></div></div>
+  <div class="side">
+    <p id="which"></p>
+    <output id="count" aria-label="Count">0</output>
+    <p id="goal"></p>
+    <p id="hint" hidden>With both devices on the same Wi-Fi, the model also moves with you.</p>
+    <div class="keys" id="press" hidden><button type="button" data-press="skip" id="skip">Next exercise</button><button type="button" data-press="stop">Stop</button><button type="button" data-press="pause" id="pause" hidden>Pause</button></div>
+  </div>
+  <p id="say" role="status"></p>
+  <button type="button" id="louder" hidden>Press OK for the coach’s voice</button>
+</main>
+
+<main id="pick" class="pick" hidden>
+  <div class="top"><h1>Follow along</h1><div class="keys" id="tongues"></div></div>
+  <div id="sets"></div>
+  <button type="button" id="back">Back</button>
+</main>
+
+<main id="done" class="done" hidden>
+  <h1 id="score"></h1>
+  <ul id="list"></ul>
+  <p id="more"></p>
+  <div class="keys"><button type="button" id="home">Pick another</button></div>
+</main>
+<script type="module" src="/tv.js"></script>
+</body>
+</html>

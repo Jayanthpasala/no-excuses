@@ -43,6 +43,16 @@ show('lat_pulldown'); // one from the gym, and below one for home: both calm dra
 showDrawing($('squat'), 'woman_push_up_a', false).catch(console.error);
 $('film').onerror = () => $('film').classList.add('gone'); // the film is not on GitHub
 $('film').onplay = () => sound?.pause();
+// The same film with the coach's Telugu voice. It goes on from where you were.
+$('dub').onclick = () => {
+  const film = $('film'), at = film.currentTime, other = film.dataset.te, telugu = $('dub').lang === 'te';
+  film.dataset.te = film.getAttribute('src');
+  film.src = other;
+  film.onloadedmetadata = () => { film.currentTime = at; };
+  film.play().catch(() => {}); // the person can press play
+  $('dub').lang = telugu ? 'en' : 'te';
+  $('dub').textContent = telugu ? 'Watch in English' : 'తెలుగులో చూడండి';
+};
 $('plate').innerHTML = thali({ grain: 1, protein: .35, vegetable: 0, dairy: .8, fruit: 0 });
 $('marks').innerHTML = tally(10, 7);
 $('langs').innerHTML = LANGS.map(([k, name]) => `<span lang="${k.slice(0, 2)}">${esc(name)}</span>`).join(' ');

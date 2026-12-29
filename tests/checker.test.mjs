@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 const here = new URL('../public', import.meta.url).href; // the browser's "/x.js" is public/x.js here
 register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => next(s.startsWith('/') ? ${JSON.stringify(here)} + s : s, c);`)}`);
-const { createChecker, RULES } = await import('../public/checker.js');
+const { createChecker, drawnBackwards, RULES } = await import('../public/checker.js');
 
 // Facing the camera, a push-up starts with a moment of holding still.
 const settled = (tape) => [...Array(15)].map((_, i) => [tape[0][0] - 1500 + i * 100, ...tape[0].slice(1)]).concat(tape);
@@ -122,4 +122,10 @@ test('moving the hands while facing the camera is not a push-up', async () => {
 
 test('every rule can start, and nobody in view says so', () => {
   for (const id in RULES) assert.equal(createChecker(id).feed(undefined, undefined, 1000).status, 'nobody');
+});
+
+test('the model on the big screen can follow every counted exercise, and we know which drawings start at the end', async () => {
+  const { moves } = JSON.parse(await readFile(new URL('../public/moves.json', import.meta.url), 'utf8')), by = Object.fromEntries(moves.map((m) => [m.id, m]));
+  for (const id in RULES) assert.ok(by[id]?.angles && (by[id].loops || RULES[id].hold || by[id].angles.length === 2), id);
+  assert.deepEqual(Object.keys(RULES).filter((id) => drawnBackwards(by[id])), ['jump_squat', 'step_up', 'box_step_up', 'kb_swing', 'leg_raise', 'bench_press']);
 });

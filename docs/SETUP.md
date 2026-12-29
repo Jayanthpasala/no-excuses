@@ -86,4 +86,6 @@ It runs on [Vercel](https://vercel.com/) as it is. Add `SARVAM_API_KEY` as a sen
 node -e "const c=require('crypto'),k=c.randomBytes(32).toString('hex');console.log('METER_KEY='+k+'\nfingerprint '+c.createHash('sha256').update(k).digest('hex'))"
 ```
 
+`METER_KEY` also hides the short notes a TV and a phone use to find each other (`/tv`).
+
 Put `METER_KEY` in the Vercel settings as a sensitive variable, put the fingerprint into `firestore.rules` in place of ours, and run `firebase deploy --only firestore:rules`.

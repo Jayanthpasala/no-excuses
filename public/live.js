@@ -1,12 +1,13 @@
 // The live coach: camera -> body points (on this device) -> checker.js -> coach.js -> recorded voice.
 // Runs every exercise of the day one after the other, so nobody has to walk back to the phone.
 import { tipText } from '/checked.js';
-import { backNeedsSide, CHECKED, createChecker, viewFor } from '/checker.js';
+import { backNeedsSide, CHECKED, createChecker, drawnBackwards, viewFor } from '/checker.js';
 import { createTalker } from '/coach.js';
 import { showDrawing } from '/drawing.js';
 import { dayKey, setDone } from '/habits.js';
 import { amountOf, changePlan, DAYS, freshPlan, idsFor, keepTip, leftOn, loadPlan, markDone, markSmall, setOf, tipOf, weekdayOf } from '/plan.js';
 import { ownSounds, whose } from '/ownvoice.js';
+import { createScreen, hasCamera } from '/screen.js';
 import { drawStills, stillHtml } from '/still.js';
 import { getLighter, getTracker, look, onProgress } from '/tracker.js';
 
@@ -39,14 +40,36 @@ $('set').innerHTML = alone ? `<div class="only"><div class="fig" aria-hidden="tr
 if (alone) showDrawing(document.querySelector('.only .fig'), `man_${queue[0]}_a`, by[queue[0]].loops).catch(() => {}); else drawStills();
 $('where').innerHTML = watched.length ? `${PLACE[queue.length > 1 && watched.some((id) => viewFor(id) === 'side') ? 'side' : viewFor(watched[0])]}, standing up, about knee high. Then go back 2 to 3 metres, so it sees your whole body.${watched.some(backNeedsSide) ? ' For push-ups, only the side view can also check your back.' : ''}` : 'No camera needed. Keep the phone where you can see it.';
 $('keeps').textContent = !watched.length ? '' : KEEPS ? 'The camera picture stays on this device. For testing, your body points (numbers, no picture) are saved on the computer.' : 'The camera picture stays on this device. Nothing is recorded or sent.';
+if (watched.length && localStorage.getItem('screen')) $('keeps').textContent = 'The camera picture stays on this device. Your big screen gets the count, the coach’s words and how far down or up you are.';
 $('whose').textContent = whose();
 if (GUEST) { $('whose').hidden = true; for (const a of document.querySelectorAll('[data-out]')) a.href = '/welcome'; }
 $('lang').value = (GUEST && sessionStorage.getItem('tongue')) || localStorage.getItem('coachlang') || localStorage.getItem('lang') || 'te-IN';
 if (!$('lang').value) $('lang').value = 'en-IN'; // the exercise voice is recorded in three languages
 if (watched.length) getTracker().then(() => note(`tracker ready, processor only: ${localStorage.getItem('nogpu') === '1'}`), (error) => { note(`tracker failed ${error}`); console.error(error); }); // gets ready while the person is still reading
 
+// ---- A TV or laptop as the big screen (screen.js). This device stays the camera ----
+const tv = createScreen({ heard: (on) => { quiet = on; hush(); }, press: (what) => $(what).click(), lost: (words) => { bigLine(); $('status').textContent = words; } });
+function bigLine() { const on = !!localStorage.getItem('screen'); $('big').textContent = on ? 'Your big screen is connected' : 'Show it on a TV or laptop'; }
+bigLine();
+if (watched.length) hasCamera().then((yes) => { $('nocam').hidden = yes; if (!yes) $('go').textContent = 'Try anyway'; });
+let quiet = false, out, spokenNow = null, saying = 0, telling = false;
+const hush = () => { if (out) out.gain.value = quiet ? 0 : 1; }; // the big screen speaks, so this device keeps time without sound
+// What the big screen needs to know, gathered once after everything that changed in this moment.
+function share() {
+  if (!tv || telling) return;
+  telling = true;
+  queueMicrotask(() => {
+    telling = false;
+    const lang = $('lang').value, base = { lang, own: ownOn, line: spokenNow };
+    if (!running) { if (!$('result').hidden) tv.tell({ ...base, mode: 'result', score: $('score').textContent, note: $('note').textContent, list: results.map((r) => [by[r.id].name, `${r.done}${r.unit}${r.watched && r.fault && tipText(r.fault) ? `. Next time: ${tipText(r.fault)}` : ''}`]) }); return; }
+    const now = Math.min(at, queue.length - 1), id = queue[now], r = results[now], // after the last one, its last count and "Done" are still to be told
+      rest = state === 'rest', set = setFor(id);
+    tv.tell({ ...base, mode: state, id, name: by[id].name, loops: !!by[id].loops, at: now + 1, of: queue.length, n: rest ? 0 : r?.done ?? 0, want: r?.want ?? set.goal ?? set.seconds, unit: r?.unit ?? '', watched: CHECKED.has(id), text: $('say').textContent, fix: $('room').classList.contains('fix'), left: rest ? Math.max(0, Math.round(REST - (performance.now() - since) / 1000)) : 0 });
+  });
+}
+
 // ---- Voice: every line is loaded before the start, so it plays at once ----
-let audio, clips = {}, clipsFor, voice = null, turn = {};
+let ownOn = false, audio, clips = {}, clipsFor, voice = null, turn = {};
 const RANK = { word: 1, count: 1, fix: 2, done: 3 };
 
 async function loadVoice(lang) {
@@ -57,6 +80,7 @@ async function loadVoice(lang) {
     (found[key] ??= [])[i] = { text, sound: await audio.decodeAudioData(mine.get(`${key}:${i}`) ?? await usual()) };
   })));
   clips = found;
+  ownOn = mine.size > 0; // a voice recorded on this phone cannot come out of the TV, so then the phone speaks
   clipsFor = lang;
 }
 
@@ -68,7 +92,10 @@ function speak([line, ...after]) {
   voice?.node.stop();
   const clip = options[(turn[line.key] = ((turn[line.key] ?? -1) + 1) % options.length)], node = audio.createBufferSource();
   node.buffer = clip.sound;
-  node.connect(audio.destination);
+  if (!out) { out = audio.createGain(); out.connect(audio.destination); hush(); }
+  node.connect(out);
+  spokenNow = [++saying, line.key, turn[line.key]];
+  share();
   const mine = (voice = { node, rank });
   node.onended = () => { if (voice === mine) { voice = null; speak(after); } };
   node.start();
@@ -77,7 +104,7 @@ function speak([line, ...after]) {
 // Fill the screen, unless that would cut off much of the person: then show the whole picture.
 function fit() { const box = [innerWidth, innerHeight - 220], a = video.videoWidth / video.videoHeight / (box[0] / box[1]); $('view').classList.toggle('whole', Math.max(a, 1 / a) > 1.35); }
 addEventListener('resize', () => { if (running) fit(); });
-function write(text, fix = false) { $('say').textContent = text; $('room').classList.toggle('fix', fix); }
+function write(text, fix = false) { $('say').textContent = text; $('room').classList.toggle('fix', fix); share(); }
 
 // ---- One exercise after the other ----
 let running = false, state = '', at = 0, hear, checker, stream, tracker, awake, since = 0, results = [], tape = [], took = [], lastTime = -1, beat = null, model, switching = false;
@@ -125,10 +152,11 @@ async function begin() {
   at = 0;
   running = true;
   startSet();
+  tv?.link(); // after the camera opened: browsers only tell their home address to a page that may use the camera
   requestAnimationFrame(tick);
 }
 
-const look_ = (name) => { state = name; $('room').classList.toggle('rest', name === 'rest'); $('room').classList.toggle('guide', name === 'guide'); };
+const look_ = (name) => { state = name; share(); $('room').classList.toggle('rest', name === 'rest'); $('room').classList.toggle('guide', name === 'guide'); };
 function showModel(id) { beat?.destroy(); beat = null; const mine = (model = {}); showDrawing($('model'), `man_${id}_a`, by[id].loops, () => model === mine).then((p) => { if (p) beat = p; }, console.error); }
 
 function startSet() {
@@ -211,6 +239,7 @@ function tick() {
   if (KEEPS) tape.push([Math.round(now), ...(points.image ?? []).flatMap((p, i) => [p.x, p.y, p.visibility ?? 1, points.world[i].x, points.world[i].y, points.world[i].z].map((v) => +v.toFixed(3)))]);
   const seen = checker.feed(points.world, points.image, now, video.videoWidth / video.videoHeight);
   draw(points.image, seen);
+  if (tv?.direct()) tv.depth(seen.status === 'ok' ? seen.deep : null, drawnBackwards(by[results[at]?.id]));
   react(seen, now);
 }
 
@@ -228,7 +257,7 @@ function react(seen, now) {
   const r = results[at], before = r.done;
   if (seen.held !== undefined) r.done = Math.min(r.want, Math.floor(seen.held));
   if (seen.event?.full) r.done = seen.event.n;
-  if (r.done !== before) $('count').textContent = r.done;
+  if (r.done !== before) { $('count').textContent = r.done; share(); }
   const said = hear(seen, now);
   speak(said);
   if (said.some((l) => l.kind === 'done')) { state = 'over'; next(true); }
@@ -292,6 +321,7 @@ function result(note) {
   $('note').hidden = !note;
   $('room').hidden = true;
   $('result').hidden = false;
+  share();
   if (note) $('then').hidden = true; else if (GUEST) invite(results.some((r) => r.done)); else import('/then.js').then((m) => m.showNext($('then'), leftOn(loadPlan(today) ?? plan, today, moves).length ? '' : 'exercise')).catch(console.error);
 }
 function invite(did) {
@@ -299,11 +329,11 @@ function invite(did) {
   $('then').hidden = false;
   $('then').innerHTML = `<div><h2>${did ? 'That one is on me.' : 'Not today? I have more.'}</h2><p>You are not logged in, so this set is not written down. Look at a whole week first, or log in and start your own.</p></div><div class="two"><a class="btn" href="/tour">Look around first</a><a class="btn open" href="/welcome#in">Continue with Google</a></div>`;
 }
-function stopNow(note = '') { if (!running) return; if (state === 'watch' || state === 'guide') endSet(); voice?.node.stop(); close(); result(note); }
+function stopNow(note = '') { if (!running) return; if (state === 'watch' || state === 'guide') endSet(); voice?.node.stop(); spokenNow = [++saying, 'hush', 0]; close(); result(note); }
 
 $('go').onclick = begin;
 $('stop').onclick = () => stopNow();
 $('hurt').onclick = () => stopNow('Stop here for today. Rest, and do not push through pain. If your chest hurts, you feel faint or cannot breathe well, call 112 now. If the pain stays, see a doctor.');
-$('skip').onclick = () => { voice?.node.stop(); voice = null; if (state === 'rest') startSet(); else if (state !== 'over') next(false); };
+$('skip').onclick = () => { if (!running) return; voice?.node.stop(); voice = null; if (state === 'rest') startSet(); else if (state !== 'over') next(false); };
 $('again').onclick = () => { $('result').hidden = true; $('setup').hidden = false; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopNow(); });

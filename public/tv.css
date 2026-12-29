@@ -1,0 +1,47 @@
+/* The big screen. Read from three metres away, so everything is sized by the screen (--u), and nothing important sits at the very edge, which many TVs cut off.
+   Older TV browsers: no inset, no aspect-ratio, no dvh, no :has. */
+@font-face { font-family: "Anek Latin"; src: url(/fonts/anek-latin.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; }
+:root { --u: 1vw; --u: min(1vw, 1.78vh); --paper: #edf1f2; --ink: #15202b; --pen: #1f3fae; --sun: #ffb300; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; } body { background: var(--pen); color: #fff; font: 500 calc(var(--u) * 1.9)/1.35 "Anek Latin", system-ui, sans-serif; overflow: hidden; }
+h1, #which, #count, #say, #code { font-weight: 750; font-stretch: 78%; letter-spacing: -.015em; line-height: .95; }
+button, .keys a { font: inherit; font-weight: 700; color: var(--ink); background: var(--sun); border: 0; border-radius: calc(var(--u) * .3); padding: calc(var(--u) * .9) calc(var(--u) * 1.8); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.2); } .keys * + *, .keys a { background: none; color: inherit; box-shadow: inset 0 0 0 calc(var(--u) * .18) currentColor; }
+:focus-visible { outline: calc(var(--u) * .4) solid #fff; outline-offset: calc(var(--u) * .35); }
+
+#small { display: none; }
+@media (max-width: 700px) and (orientation: portrait) { #small { display: block; padding: 2rem 1.4rem; font-size: 1.5rem; } #small a { color: var(--sun); font-weight: 700; } main { display: none !important; } }
+/* ---- waiting for the camera device ---- */
+.wait { height: 100%; padding: 0 calc(var(--u) * 6); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 33); column-gap: calc(var(--u) * 6); align-items: center; }
+.wait h1 { font-size: calc(var(--u) * 6.4); } .wait h1 span { white-space: nowrap; } .linked { grid-template-columns: minmax(0, 1fr); } .linked .card, .linked #steps { display: none; } .linked h1 { font-size: calc(var(--u) * 10); max-width: 9em; } #cam { font-size: calc(var(--u) * 2.3); font-weight: 650; color: var(--sun); margin: calc(var(--u) * 1.8) 0 calc(var(--u) * 1.4); }
+.wait ol { padding-left: 1.3em; margin-bottom: calc(var(--u) * 2.4); } .wait li { margin-bottom: calc(var(--u) * .8); padding-left: .3em; } .wait li b { font-weight: 750; white-space: nowrap; }
+.card { background: #fff; color: var(--ink); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.2) calc(var(--u) * 2.2); text-align: center; } .card svg { display: block; width: 100%; height: calc(var(--u) * 30.600); }
+#code { font-size: calc(var(--u) * 5); font-stretch: 100%; letter-spacing: .12em; padding-left: .12em; } .card button { margin-top: calc(var(--u) * 1.6); }
+.stale #qr, .stale #code { opacity: .12; }
+
+/* ---- exercising ---- */
+.room { height: 100%; background: var(--ink); display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) calc(var(--u) * 36); } #say { grid-row: 1; } .floor, .side { grid-row: 2; }
+.floor { position: relative; min-height: 0; } #guide { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#guide { display: flex; align-items: center; justify-content: center; background: #fff; } #guide canvas { position: static; width: auto; height: 100%; }
+.side { padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 3) calc(var(--u) * 2.4); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+#which { font-size: calc(var(--u) * 3.4); min-height: 1.9em; } #hint { font-size: calc(var(--u) * 1.500); margin-top: calc(var(--u) * 1); max-width: 22em; opacity: .8; } #count { display: block; font-size: calc(var(--u) * 17); line-height: .78; color: var(--sun); margin: calc(var(--u) * 1.2) 0 calc(var(--u) * .6); } .rest #count { color: #fff; } .long #count { font-size: calc(var(--u) * 15); }
+#goal { font-size: calc(var(--u) * 2.4); }
+#press { margin-top: auto; font-size: calc(var(--u) * 1.500); }
+#say { grid-column: 1 / -1; background: #fff; color: var(--ink); font-size: calc(var(--u) * 5); min-height: calc(var(--u) * 10.500); padding: calc(var(--u) * 1) calc(var(--u) * 5) calc(var(--u) * 1.600); display: flex; align-items: center; } .fix #say { background: var(--sun); }
+#say:lang(te), #say:lang(hi) { font-size: calc(var(--u) * 4.200); line-height: 1.2; }
+.done .keys { margin-top: calc(var(--u) * 3); }
+#louder { position: absolute; left: calc(var(--u) * 5); bottom: calc(var(--u) * 3); }
+
+/* ---- following along without a camera ---- */
+.solo #say { font-size: calc(var(--u) * 5.600); }
+.held .floor { opacity: .45; }
+.pick { height: 100%; padding: calc(var(--u) * 3.500) calc(var(--u) * 5); display: flex; flex-direction: column; } .pick .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: calc(var(--u) * 2.200); } .pick h1 { font-size: calc(var(--u) * 5.600); }
+#tongues { font-size: calc(var(--u) * 1.600); gap: calc(var(--u) * .8); } #tongues button { background: none; color: inherit; box-shadow: inset 0 0 0 calc(var(--u) * .18) currentColor; } #tongues [aria-pressed="true"] { background: #fff; color: var(--ink); }
+#sets { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 1.400); }
+#sets button { background: #fff; padding: calc(var(--u) * .6) calc(var(--u) * 1) calc(var(--u) * 1); display: flex; flex-direction: column; text-align: left; min-height: 0; min-width: 0; white-space: normal; line-height: 1.15; } #sets i { flex: 1; min-height: 0; display: flex; justify-content: center; } #sets canvas { height: 100%; width: auto; max-width: 100%; } #sets b { font-size: calc(var(--u) * 2.200); font-weight: 750; font-stretch: 84%; } #sets span { font-size: calc(var(--u) * 1.500); font-weight: 500; }
+#sets button:focus { outline: calc(var(--u) * .6) solid var(--sun); outline-offset: 0; } #back { align-self: flex-start; margin-top: calc(var(--u) * 1.800); background: none; color: inherit; padding-left: 0; text-decoration: underline; }
+
+/* ---- after the set ---- */
+.done { height: 100%; padding: calc(var(--u) * 6); } .done h1 { font-size: calc(var(--u) * 10); color: var(--sun); }
+.done ul { list-style: none; padding: 0; margin: calc(var(--u) * 3) 0; font-size: calc(var(--u) * 2.500); } .done li { padding: calc(var(--u) * .7) 0; border-top: 1px solid rgb(255 255 255 / .35); display: flex; gap: 2em; } .done li b { min-width: 14em; font-weight: 700; }

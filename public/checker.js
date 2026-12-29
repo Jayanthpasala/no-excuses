@@ -59,6 +59,8 @@ const EITHER = new Set(['squat', 'jump_squat', 'back_squat', 'front_squat', 'gob
 // but the shoulders clearly sink towards the hands, so that is measured. The line of the back cannot be seen from there.
 const HEAD_ON = new Set(['push_up', 'wide_push_up', 'decline_push_up', 'diamond_push_up', 'knee_push_up']);
 export const backNeedsSide = (id) => HEAD_ON.has(id);
+// Some drawings begin at the end of the movement: a jump squat is drawn from the bottom up.
+export const drawnBackwards = (m) => !!m && !m.loops && !RULES[m.id]?.hold && m.angles?.length === 2 && m.angles[1] > m.angles[0] !== !!RULES[m.id]?.open;
 export const viewFor = (id) => (FRONT.has(id) ? 'front' : EITHER.has(id) || HEAD_ON.has(id) ? 'any' : 'side');
 
 const PLACES = {

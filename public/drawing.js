@@ -137,7 +137,8 @@ function tick(now) {
   last = now;
   for (const p of playing) {
     const frames = Math.floor(p.data.op);
-    p.at += (Math.min(now - p.seen, 100) / 1000) * p.data.fr * p.speed; // a hidden page does not jump ahead
+    if (p.part != null) { const to = p.part * frames, left = to - p.at; p.at = Math.abs(left) < 0.1 ? to : p.at + left * (1 - Math.exp(-Math.min(now - p.seen, 100) / 60)); } // it goes where the person is, as fast on every screen
+    else p.at += (Math.min(now - p.seen, 100) / 1000) * p.data.fr * p.speed; // a hidden page does not jump ahead
     p.seen = now;
     const t = p.at % (p.loops ? frames : frames * 2);
     show(p, t > frames ? frames * 2 - t : t);
@@ -159,6 +160,11 @@ export async function showDrawing(box, name, loops, wanted = () => true, over) {
   }
   return {
     slow(on) { p.speed = on ? 0.35 : 1; },
+    run(on) { p.speed = on ? 1 : 0; },
+    restart(on) { p.at = 0; p.speed = on ? 1 : 0; show(p, 0); },
+    // Moves with a person. part: 0 at the start of the movement, 1 when they are all the way in it. Nothing: it shows the exercise by itself again.
+    follow(part) { if (loops) { p.speed = part == null || part > 0.1 ? 1 : 0; return; } if (part != null && p.part == null) { const round = p.at % (Math.floor(data.op) * 2); p.at = Math.min(round, Math.floor(data.op) * 2 - round); } p.part = part; p.speed = 1; if (part != null && !playing.has(p)) { playing.add(p); if (playing.size === 1) requestAnimationFrame(tick); } },
+    turns: () => (calm.matches ? null : p.at / (Math.floor(data.op) * (loops ? 1 : 2))), // whole rounds so far
     redraw() { if (!playing.has(p)) show(p, 0); },
     destroy() { playing.delete(p); canvas.remove(); },
   };

@@ -4,9 +4,9 @@
 
 You say "I am tired" in Telugu, Hindi, English or eight other Indian languages. The coach talks back, offers something smaller, and counts you through your phone camera. Half reps do not count.
 
-[![A coach who answers back: the 53 second film](docs/film.webp)](https://no-excuses-green.vercel.app/v/full-ea8ee7b660.mp4)
+[![A coach who answers back: the 77 second film](docs/film.webp)](https://no-excuses-green.vercel.app/v/full-ce881bcdc9.mp4)
 
-- **[Watch the film](https://no-excuses-green.vercel.app/v/full-ea8ee7b660.mp4)** (53 seconds)
+- **[Watch the film](https://no-excuses-green.vercel.app/v/full-ce881bcdc9.mp4)** (77 seconds), or **[in Telugu](https://no-excuses-green.vercel.app/v/telugu-e4783ed599.mp4)**, dubbed with the coach's own Sarvam voice
 - **[Try it without a login](https://no-excuses-green.vercel.app/tour)**: an example week, the real coach
 - **[Start your own](https://no-excuses-green.vercel.app)** with Google
 
@@ -29,6 +29,7 @@ Most fitness apps start when you start. The hard part comes before that, when yo
 ## What it does
 
 - **Watches and counts.** 27 exercises judged by the camera, 94 in the library. It corrects you during the rep, out loud.
+- **Goes on the TV.** Open `/tv` on a TV or laptop and scan the code. The phone is the camera, the big screen shows the count and a model that moves with you. Or follow along with no camera at all.
 - **Argues.** Refuse, and it offers a different exercise, and fewer of them. If you are ill or hurt, it stops joking and never pushes.
 - **Answers the phone.** A live two-minute call where either side can cut in.
 - **Does it for you.** "I had two idlis, drank four glasses of water, and move leg day to Friday" becomes three notes, each with an undo.
@@ -74,7 +75,7 @@ You can look around with an example week and no login. Your own notes need a Goo
 
 Your notes are kept in your browser and in a Firebase database in Mumbai, so they are there on your next phone. `firestore.rules` lets each person open only their own; the maker of the app, who runs the database, could technically see them. The app keeps working without a connection, and when two phones changed something at the same time, both changes are joined (`public/merge.js`). Logging out empties the phone. "Delete my account and data" removes everything.
 
-The camera picture never leaves your device while you exercise. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Live calls are the exception: Sarvam keeps their sound and words in our account, without your name, and the app says so before the first call. The weekly planner gets only counts and kinds of days, and its session at Sarvam is deleted once the plan arrives. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
+The camera picture never leaves your device while you exercise. A connected big screen gets only the count, the coach's words and how far you are into each movement. Your voice, food photos and lab reports go to Sarvam to be read, and we do not store them. Live calls are the exception: Sarvam keeps their sound and words in our account, without your name, and the app says so before the first call. The weekly planner gets only counts and kinds of days, and its session at Sarvam is deleted once the plan arrives. Sarvam's Document AI can keep a file for up to 45 days, so the app says that and asks before it sends a report.
 
 ## Set it up
 
@@ -100,6 +101,7 @@ It is plain JavaScript, HTML and CSS with no build step.
 | `public/checker.js` | Counts reps and checks form |
 | `public/coach.js` | Decides what the coach says, and when to stay quiet |
 | `public/live.js` | The camera page that joins the two |
+| `public/tv.js`, `screen.js`, `solo.js` | The big screen, the device that is its camera, and following along without one. `api/tv.js` and `api/_rooms.js` bring the two together |
 | `api/_agent.js`, `public/agent.js` | The coach that does everything: what was meant, what gets written, and undo |
 | `public/plan.js`, `habits.js`, `keep.js` | The week, the habits, and the notes on food and health |
 | `api/plan.js`, `public/planner.js` | The planner agent for next week, the rules it has to pass, and undo. `tools/make-planner.mjs` holds its instructions |

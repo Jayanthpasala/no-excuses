@@ -42,7 +42,7 @@ const T = `squat:quads glutes>hams inner|chair_squat:quads glutes>hams|jump_squa
 export const WORKS = Object.fromEntries(T.split('|').map((row) => { const [id, all] = row.split(':'), [main, help] = all.split('>'); return [id, { main: main.split(' '), help: help ? help.split(' ') : [] }]; }));
 
 export const nameOf = (m) => MUSCLES[m].split(',')[0];
-export const inWords = (list) => list.map((m, i) => (i ? nameOf(m)[0].toLowerCase() + nameOf(m).slice(1) : nameOf(m))).join(', ').replace(/, ([^,]*)$/, ' and $1');
+export const inWords = (list) => list.map((m, i) => (i ? nameOf(m)[0].toLowerCase() + nameOf(m).slice(1) : nameOf(m))).join(', ').replace(/, ((?!.* and )[^,]*)$/, ' and $1'); // "Forearms, neck and mid back": one "and" is enough
 
 const both = (inside) => `<g>${inside}</g><g transform="scale(-1 1)">${inside}</g>`;
 const half = (parts, lines, state) => both(`<path class="skin" d="${SKIN}"/>${parts.map(([m, d]) => `<path class="m ${state(m)}" data-m="${m}" d="${d}"/>`).join('')}<path class="fibre" d="${lines}"/>`);
