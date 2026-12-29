@@ -18,6 +18,7 @@ test('every service that costs money asks who it is before it spends', () => {
   for (const f of ['talk', 'photo', 'report', 'week', 'call']) { const t = fs.readFileSync(`api/${f}.js`, 'utf8'), at = (x) => { const i = t.indexOf(x, t.indexOf('async function POST')); assert.ok(i > 0, `${f}: ${x}`); return i; }; assert.ok(at('guard(') < at('person(request)') && at('person(request)') < at('pay(who.id')); }
 });
 test('every page of the app has the gate, before anything else runs', () => {
-  const open = ['welcome.html', 'tour.html', 'privacy.html', 'terms.html', 'credits.html', 'test.html'];
+  const open = ['welcome.html', 'tour.html', 'privacy.html', 'terms.html', 'credits.html', 'test.html', '404.html'];
+  assert.ok(!fs.readFileSync('public/404.html', 'utf8').includes('<script'), 'the page for wrong addresses only shows words');
   for (const f of fs.readdirSync('public').filter((x) => x.endsWith('.html') && !open.includes(x))) { const t = fs.readFileSync(`public/${f}`, 'utf8'); assert.ok(t.indexOf('<script src="/gate.js"') > 0 && t.indexOf('/gate.js') < t.indexOf('type="module"'), f); }
 });

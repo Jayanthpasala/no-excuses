@@ -31,6 +31,7 @@ async function start() {
   try { me = await ask({ do: 'open' }); } catch (error) { if (mine === round) stale(error.message); return; }
   if (mine !== round) return;
   $('where').textContent = `${location.host}/pair`;
+  $('addr').textContent = `${location.host}/tv`;
   $('qr').innerHTML = qrSvg(`${location.origin}/pair#${me.code}`);
   $('code').textContent = me.code;
   listen(mine);

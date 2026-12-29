@@ -73,4 +73,4 @@ button.play { text-align: left; } .play:disabled { opacity: .7; } .wide { width:
 @media (prefers-reduced-motion: reduce) { .mend.reading li::after { animation: none; } }
 @keyframes strike { from { background-size: 0 2.5px; } } @keyframes appear { from { opacity: 0; transform: translateY(-.3rem); } }
 .because { margin: 0; display: grid; gap: .5rem; max-width: 34rem; } .because dt { font-weight: 700; } .because dd { margin: 0; } .because dd + dt { margin-top: .2rem; } .tip { margin-top: .9rem; }
-.key { margin-top: .7rem; } .weekly h2.more { margin-top: 1.7rem; }
+.key { margin-top: .7rem; } .weekly h2.more { margin-top: 1.7rem; } .weekly h2.more + .rows { margin-top: .8rem; } .weekly .rows .link { white-space: nowrap; }

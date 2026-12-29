@@ -41,6 +41,9 @@ $('tongues').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) 
 draw();
 show('lat_pulldown'); // one from the gym, and below one for home: both calm drawings
 showDrawing($('squat'), 'woman_push_up_a', false).catch(console.error);
+$('tvhost').textContent = `${location.host}/tv`;
+// The small TV counts each whole squat the model does.
+showDrawing($('tvfig'), 'man_squat_a', false).then((model) => setInterval(() => { const n = Math.floor(model.turns() ?? 0) % 10 + 1; if ($('tvcount').textContent !== `${n}`) $('tvcount').textContent = n; }, 200)).catch(console.error);
 $('film').onerror = () => $('film').classList.add('gone'); // the film is not on GitHub
 $('film').onplay = () => sound?.pause();
 // The same film with the coach's Telugu voice. It goes on from where you were.

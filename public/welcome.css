@@ -20,7 +20,7 @@
 
 .see { background: var(--ink); color: #fff; padding: 2.6rem var(--edge) 2.8rem; } .see h2 { font-size: 2.9rem; } .see p { font-size: 1.15rem; line-height: 1.4; margin: .7rem 0 1.4rem; max-width: 34ch; }
 #dub { min-height: 48px; padding: .5rem 1.3rem; margin-bottom: 1.4rem; border: 2px solid #fff; border-radius: 2px; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; } #dub:hover { background: #fff; color: var(--ink); }
-.see video { display: block; width: 100%; aspect-ratio: 9 / 16; background: #000; } .see:has(video.gone) { display: none; }
+.see video { display: block; width: 100%; max-width: 25rem; aspect-ratio: 9 / 16; background: #000; } .see:has(video.gone) { display: none; }
 .does { padding: 1rem var(--edge) 0; }
 .one { display: grid; gap: .4rem; padding: 2.2rem 0; border-bottom: 1px solid var(--rule); }
 .one h2 { font-size: 2.3rem; } .one p { font-size: 1.15rem; line-height: 1.4; margin-top: .7rem; max-width: 36ch; }
@@ -54,3 +54,10 @@ footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; pad
 @media (min-width: 60rem) {
   .argue .enter { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.6rem; } .argue .enter .oops:not(:empty) { flex-basis: 100%; } .argue .enter > p:last-child { padding: 0; }
 }
+.argue .enter .oops:empty { position: absolute; }
+/* The coach on a TV: the same marigold floor and blue side as the real big screen. */
+.ontv { background: var(--steel); padding: 2.6rem var(--edge) 2.8rem; display: grid; gap: 2rem; } .ontv h2 { font-size: 2.9rem; } .ontv p { font-size: 1.15rem; line-height: 1.4; margin: .8rem 0 1.4rem; max-width: 36ch; } .ontv p b { overflow-wrap: anywhere; }
+.ontv .telly { container-type: inline-size; } .screen { display: grid; grid-template-columns: 1fr 32%; aspect-ratio: 16 / 9; border: 2.2cqi solid var(--ink); border-bottom-width: 3cqi; background: var(--pen); color: #fff; overflow: hidden; }
+.stage { position: relative; background: var(--sun); overflow: hidden; } .stage .fig { position: absolute; height: 104%; left: 50%; bottom: -4%; transform: translateX(-50%); }
+.score { display: grid; align-content: center; justify-items: center; font-size: 4.6cqi; font-weight: 650; line-height: 1.1; } .score b { font-size: 25cqi; font-weight: 780; font-stretch: 78%; line-height: .9; color: var(--sun); font-variant-numeric: tabular-nums; }
+@media (min-width: 60rem) { .ontv { grid-template-columns: 1fr minmax(0, 46rem); gap: 4rem; align-items: center; padding: 4.5rem 3rem; } .ontv h2 { font-size: clamp(3.6rem, 5vw, 5rem); } .ontv p { font-size: 1.4rem; margin: 1.4rem 0 1.8rem; } }

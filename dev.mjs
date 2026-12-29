@@ -36,7 +36,10 @@ async function sendFile(url, res, packed = false) {
     if (pack && !small[path]?.raw.equals(file)) small[path] = { raw: file, body: await promisify(gzip)(file, { level: 6 }) };
     res.writeHead(200, { ...HEADERS, 'content-type': type, ...(pack && { 'content-encoding': 'gzip' }) });
     res.end(pack ? small[path].body : file);
-  } catch { res.writeHead(404).end('Not found'); }
+  } catch {
+    if (extname(url.pathname)) return res.writeHead(404).end('Not found');
+    res.writeHead(404, { ...HEADERS, 'content-type': types['.html'] }).end(await readFile('public/404.html')); // like on the web
+  }
 }
 // A phone that closes the page in the middle of sending must not stop the app for everyone.
 const safely = (serve) => (req, res) => serve(req, res).catch((error) => { console.log('request stopped:', error.message); if (!res.headersSent) res.writeHead(500); res.end(); });

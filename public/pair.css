@@ -2,4 +2,5 @@
 .link2big p { font-size: 1.2rem; } .link2big form, .link2big .go { display: grid; gap: .9rem; } .link2big label { font-weight: 700; margin-top: .8rem; }
 .link2big input { font: 750 3rem/1 "Anek Latin", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--pen); width: 100%; min-width: 0; padding: .5rem .8rem .35rem; border: 0; border-bottom: 4px solid var(--pen); border-radius: 0; background: var(--white); }
 .link2big .go { margin: 1.4rem 0 1rem; } #status { color: var(--red); font-weight: 600; margin-top: 1rem; } #status:empty { display: none; }
-@media (min-width: 60rem) { .link2big { padding-top: 6vh; } }
+.onlap { display: none; }
+@media (min-width: 60rem) { .full .link2big { max-width: 40rem; padding: 8vh 2rem 2rem; } .link2big h1 { font-size: 4.6rem; } .link2big .btn { justify-self: start; min-width: 14rem; } .onphone { display: none; } .onlap { display: inline; } }
